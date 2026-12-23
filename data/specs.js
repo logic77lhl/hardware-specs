@@ -514,7 +514,7 @@ const DATA = {
   'dell-u2724d': { label: 'Dell · UltraSharp U2724D 规格', url: 'https://www.dell.com/en-us/shop/dell-ultrasharp-27-monitor-u2724d/apd/210-bksf' },
   'lg-27gp850b': { label: 'LG · UltraGear 27GP850-B 规格', url: 'https://www.lg.com/in/monitors/gaming/27gp850-b' },
   'aoc-q27g3xmn': { label: 'AOC · Q27G3XMN 规格', url: 'https://www.aoc.com/us/gaming/monitors/q27g3xmn' },
-  'aoc-24g2': { label: 'AOC · 24G2 规格', url: 'https://aoc.com/us/gaming/products/monitors/24g2/specification' },
+  'aoc-24g2': { label: 'AOC · 24G2/BK 规格', url: 'https://www.aoc.com/al/gaming/monitors/24g2_bk' },
   'asus-vg27aq3a': { label: 'ASUS · TUF Gaming VG27AQ3A 技术规格', url: 'https://www.asus.com/displays-desktops/monitors/tuf-gaming/tuf-gaming-vg27aq3a/techspec' },
   'asus-pa279crv': { label: 'ASUS · ProArt PA279CRV 技术规格', url: 'https://www.asus.com/displays-desktops/monitors/proart/proart-display-pa279crv/techspec' },
   'msi-274qrfqde2': { label: 'MSI · MAG 274QRF-QD E2 规格', url: 'https://www.msi.com/Monitor/MAG-274QRF-QD-E2/Specification' },
