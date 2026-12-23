@@ -24,6 +24,9 @@ const add = (label, url) => {
 for (const [k, s] of Object.entries(D.sources)) add('source:' + k, s.url);
 for (const [k, s] of Object.entries(D.benchSources)) add('bench:' + k, s.url);
 for (const g of D.benchmarks || []) add('benchmark:' + g.title, g.sourceUrl);
+for (const c of D.categories) {
+  for (const p of c.products) if (p.priceUrl) add('price:' + c.id + '/' + p.name, p.priceUrl);
+}
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 const TIMEOUT = 15000;

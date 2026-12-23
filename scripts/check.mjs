@@ -32,7 +32,14 @@ for (const c of D.categories) {
         if (!D.benchSources[v]) errors.push(`跑分源缺失: ${c.name}/${p.name}.${k} -> ${v}`);
       }
     }
-    // 5. bench 有值则必须能解析或在特殊白名单内
+    // 5. 价格字段：必须是数字或 N/A，且要有官方来源链接与口径标签
+    if (p.values.price !== undefined) {
+      const pv = String(p.values.price);
+      if (!/^\d+$/.test(pv) && pv !== 'N/A') errors.push(`价格格式异常: ${c.name}/${p.name} = ${pv}`);
+      if (!/^https:\/\//.test(p.priceUrl || '')) errors.push(`价格来源缺失: ${c.name}/${p.name}`);
+      if (!p.priceLabel) errors.push(`价格口径标签缺失: ${c.name}/${p.name}`);
+    }
+    // 6. bench 有值则必须能解析或在特殊白名单内
     if (p.bench) {
       for (const [k, v] of Object.entries(p.bench)) {
         if (v === null || v === undefined) continue;

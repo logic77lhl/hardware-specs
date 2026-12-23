@@ -207,7 +207,16 @@
         const v = p.values[f.key];
         const num = v != null && v !== '—' ? parseFloat(String(v).replace(/,/g, '')) : null;
         const sv = (num !== null && !isNaN(num)) ? num : (v || '');
-        html += `<td class="val col-num" data-v="${sv}">${v === undefined || v === '—' ? '<em>—</em>' : v}</td>`;
+        if (f.key === 'price') {
+          const isNA = v === undefined || v === '—' || v === 'N/A';
+          const shown = isNA ? '<em>N/A</em>' : v;
+          const cell = (!isNA && p.priceUrl)
+            ? `<a href="${p.priceUrl}" target="_blank" rel="noopener noreferrer" title="${p.priceLabel || '官方首发价来源'}">${shown}</a>`
+            : shown;
+          html += `<td class="val col-num price-cell" data-v="${sv}" title="${p.priceLabel || ''}">${cell}</td>`;
+        } else {
+          html += `<td class="val col-num" data-v="${sv}">${v === undefined || v === '—' ? '<em>—</em>' : v}</td>`;
+        }
       });
       // 跑分：GPU 独立三列，其余板块合并一列
       if (splitBench) {
@@ -236,6 +245,7 @@
     });
     html += `</tbody></table></div></div>`;
     html += `<div class="count">共 ${c.products.length} 个型号 · 悬停型号看说明 · 点击跑分或 ↗ 核对原文</div>`;
+    if (c.priceNote) html += `<div class="count price-note">${c.priceNote}</div>`;
 
     host.innerHTML = html;
 
@@ -307,6 +317,7 @@
             const na = parseFloat(va), nb = parseFloat(vb);
             let r;
             if (!isNaN(na) && !isNaN(nb)) r = na - nb;
+            else if (!isNaN(na) !== !isNaN(nb)) return isNaN(na) ? 1 : -1; // 数值优先，N/A / — 永远排最后
             else r = String(va).localeCompare(String(vb), 'zh-CN');
             return r * sortState.dir;
           });
@@ -510,6 +521,12 @@
         <h3>第三方基准 · 不混比不推算</h3>
         <p>跑分来自公开可追溯的权威第三方基准（PassMark、Geekbench 6、Blender Open Data 等），属于第三方数据、非厂商官方值，已在“跑分榜”逐组标注来源与测试版本。</p>
         <p>不同基准、版本、平台之间的分数不可横向混比；查不到可明确对应型号的分数一律标注 N/A，绝不按其他型号推算。</p>
+      </div>
+      <div class="info-card">
+        <span class="badge warn">价格口径</span>
+        <h3>首发官方价 · 不追实时波动</h3>
+        <p>CPU / GPU 的「首发价」为发布时的官方建议零售价（Intel RCP、AMD SEP、NVIDIA MSRP，美元），不是当前电商成交价；点击价格可直达官方来源核对。</p>
+        <p>Apple SoC、集成 GPU、OEM 笔记本、数据中心等无独立零售价的型号标 N/A，整机参考价或原因写在型号悬停说明中。</p>
       </div>
     </div>
     <div class="panel" style="margin-top:16px">
