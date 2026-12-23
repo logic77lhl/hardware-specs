@@ -162,8 +162,10 @@
     const benchCols = c.benchCols || [];
 
     // ===== 单一表格（按板块独立类名适配） =====
+    html += `<div class="scroll-hint">← 左右滑动查看全部列 →</div>`;
     html += `<div class="panel table-panel cat-${c.id}"><div class="table-wrap"><table class="spec">
-      <thead><tr><th class="col-model sortable" data-sort="name"><span class="th-in"><span class="th-label">型号</span><span class="th-unit">&nbsp;</span></span><span class="sort-arrow"></span></th>`;
+      <caption class="sr-only">${c.name} 型号规格对比表</caption>
+      <thead><tr><th scope="col" class="col-model sortable" data-sort="name"><span class="th-in"><span class="th-label">型号</span><span class="th-unit">&nbsp;</span></span><span class="sort-arrow"></span></th>`;
     c.fields.forEach((f) => {
       const cleanLabel = f.label.replace(/\s*[（(].*?[）)]/g, '').trim();
       const unit = f.unit || '\u00a0';
