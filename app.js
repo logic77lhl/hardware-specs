@@ -231,6 +231,11 @@
             ? `<a href="${p.priceUrl}" target="_blank" rel="noopener noreferrer" title="${p.priceLabel || '官方首发价来源'}">${shown}</a>`
             : shown;
           html += `<td class="val col-num price-cell" data-v="${sv}" title="${p.priceLabel || ''}">${cell}</td>`;
+        } else if (f.key === 'rtings') {
+          const isNA = v === undefined || v === 'N/A';
+          const sk = p.rtingsSrc && BSRC[p.rtingsSrc];
+          const shown = isNA ? '<em>N/A</em>' : (sk ? `<a href="${sk.url}" target="_blank" rel="noopener noreferrer" title="${sk.label}">${v}</a>` : v);
+          html += `<td class="val col-num rtings-cell" data-v="${isNA ? -1 : sv}">${shown}</td>`;
         } else {
           html += `<td class="val col-num" data-v="${sv}">${v === undefined || v === '—' ? '<em>—</em>' : v}</td>`;
         }
