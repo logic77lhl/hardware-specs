@@ -348,7 +348,7 @@ const DATA = {
     'tr-pa120se': { label: 'Thermalright · Peerless Assassin 120 SE', url: 'https://www.thermalright.com/product/peerless-assassin-120-se' },
     'noctua-u12a': { label: 'Noctua · NH-U12A', url: 'https://www.noctua.at/en/products/nh-u12a/specifications' },
     'arctic-lf3-240': { label: 'ARCTIC · Liquid Freezer III 240', url: 'https://www.arctic.de/us/Liquid-Freezer-III-240/ACFRE00134A' },
-    'bequiet-drp5': { label: 'be quiet! · Dark Rock Pro 5', url: 'https://www.bequiet.com/en-us/products/dark-rock-pro-5?variant=59230587453772' },
+    'bequiet-drp5': { label: 'be quiet! · Dark Rock Pro 5', url: 'https://www.bequiet.com/en/cpucooler/4466' },
     'nvidia-4090': { label: 'NVIDIA · RTX 4090 产品页', url: 'https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/' },
     'nvidia-4080s': { label: 'NVIDIA · RTX 4080 SUPER', url: 'https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family' },
     'nvidia-4070s': { label: 'NVIDIA · RTX 4070 SUPER', url: 'https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/' },
