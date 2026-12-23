@@ -7,6 +7,7 @@
 ## 特性
 
 - 纯静态：`index.html` + `styles.css` + `app.js` + `data/specs.js`，零外部请求，可离线浏览
+- 工作台布局：左侧固定导航与筛选（移动端抽屉），表头吸顶、型号列横向滚动固定，各板块独立分类色
 - 数据来源：规格取厂商官网/官方数据表；跑分取 PassMark / Geekbench 6 / Blender Open Data，逐条标注来源
 - 筛选与排序：品牌/形态/架构筛选，表头点击排序（升/降/取消三态）
 - 价格：CPU / GPU 标注首发官方建议零售价（USD，Intel RCP / AMD SEP / NVIDIA MSRP），非当前成交价；无独立零售价（Apple SoC、集成 GPU、OEM 笔记本、数据中心等）标 `N/A`，整机参考价写在型号悬停说明里

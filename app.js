@@ -7,48 +7,50 @@
   const CATS = DATA.categories;
   const byId = Object.fromEntries(CATS.map((c) => [c.id, c]));
 
-  /* ---------- 顶部导航 ---------- */
+  /* ---------- 左侧导航 ---------- */
   const nav = document.getElementById('nav');
-  CATS.forEach((c) => {
+  function addNavButton(id, label, count) {
     const b = document.createElement('button');
-    b.dataset.cat = c.id;
-    b.textContent = c.name;
-    b.addEventListener('click', () => switchView(c.id));
+    b.dataset.cat = id;
+    if (count) b.classList.add('cat-' + id);
+    b.innerHTML = `<span class="nav-dot${count ? '' : ' muted'}"></span><span class="nav-label">${label}</span>${count ? `<span class="nav-count">${count}</span>` : ''}`;
+    b.addEventListener('click', () => switchView(id));
     nav.appendChild(b);
-  });
-  // 迷你主机（若数据存在）
-  if (DATA.knowledge && DATA.knowledge.minipc) {
-    const miniBtn = document.createElement('button');
-    miniBtn.dataset.cat = 'minipc';
-    miniBtn.textContent = '迷你主机';
-    miniBtn.addEventListener('click', () => switchView('minipc'));
-    nav.appendChild(miniBtn);
   }
-  // 装机搭配（若数据存在）
-  if (DATA.compat) {
-    const compatBtn = document.createElement('button');
-    compatBtn.dataset.cat = 'compat';
-    compatBtn.textContent = '装机搭配';
-    compatBtn.addEventListener('click', () => switchView('compat'));
-    nav.appendChild(compatBtn);
-  }
-  // 跑分榜（若数据存在）
-  if (DATA.benchmarks && DATA.benchmarks.length) {
-    const benchBtn = document.createElement('button');
-    benchBtn.dataset.cat = 'benchmarks';
-    benchBtn.textContent = '跑分榜';
-    benchBtn.addEventListener('click', () => switchView('benchmarks'));
-    nav.appendChild(benchBtn);
-  }
-  const aboutBtn = document.createElement('button');
-  aboutBtn.dataset.cat = 'about';
-  aboutBtn.textContent = '关于';
-  aboutBtn.addEventListener('click', () => switchView('about'));
-  nav.appendChild(aboutBtn);
+  CATS.forEach((c) => addNavButton(c.id, c.name, c.products.length));
+  if (DATA.knowledge && DATA.knowledge.minipc) addNavButton('minipc', '迷你主机');
+  if (DATA.compat) addNavButton('compat', '装机搭配');
+  if (DATA.benchmarks && DATA.benchmarks.length) addNavButton('benchmarks', '跑分榜');
+  addNavButton('about', '关于');
 
-  // 顶栏版本标记（含跑分快照日）
-  document.getElementById('ver').textContent = '数据 ' + DATA.meta.updated +
+  // 顶栏 / 侧栏版本标记（含跑分快照日）
+  const verText = '数据 ' + DATA.meta.updated +
     (DATA.meta.benchUpdated ? ' · 跑分 ' + DATA.meta.benchUpdated.slice(5) : '');
+  document.querySelectorAll('.ver').forEach((el) => { el.textContent = verText; });
+
+  /* ---------- 侧栏默认面板：数据快照与口径 ---------- */
+  const sideFilters = document.getElementById('sideFilters');
+  const totalModels = CATS.reduce((n, c) => n + c.products.length, 0);
+  const totalSources = Object.keys(SRC).length;
+  const totalBenchSources = Object.keys(BSRC).length;
+  sideFilters.innerHTML = `
+    <div class="side-filter-pane" data-cat="__default">
+      <div class="side-block">
+        <div class="side-title">数据快照</div>
+        <div class="side-kv"><span>硬件板块</span><b>${CATS.length}</b></div>
+        <div class="side-kv"><span>精选型号</span><b>${totalModels}</b></div>
+        <div class="side-kv"><span>官方来源</span><b>${totalSources}</b></div>
+        <div class="side-kv"><span>跑分来源</span><b>${totalBenchSources}</b></div>
+      </div>
+      <div class="side-block">
+        <div class="side-title">口径</div>
+        <p class="side-copy">规格取厂商官网 / 官方数据表；跑分取 PassMark、Geekbench 6、Blender Open Data；价格为首发官方建议零售价，非当前成交价。</p>
+      </div>
+      <div class="side-block">
+        <div class="side-title">提示</div>
+        <p class="side-copy">进入具体板块后，这里会切换为该板块的筛选器、核心导读与量化维度。</p>
+      </div>
+    </div>`;
 
   /* ---------- 首页概览卡 ---------- */
   const cards = document.getElementById('overview-cards');
@@ -65,7 +67,6 @@
   });
 
   // 首页统计
-  const totalModels = CATS.reduce((n, c) => n + c.products.length, 0);
   document.getElementById('stat-models').textContent = totalModels;
   document.getElementById('stat-cats').textContent = CATS.length;
   document.getElementById('stat-brands').textContent = new Set(
@@ -92,17 +93,32 @@
     }
 
     const kicker = c.name === c.cnName ? c.name : c.name.toUpperCase() + ' · ' + c.cnName;
-    let html = `
-      <div class="view-head">
-        <div class="kicker">${kicker}</div>
-        <h2>${c.tagline}</h2>
-        <p>${c.intro}</p>
-      </div>`;
+    const filterDefs = c.filters || [{ key: 'brand', label: '品牌' }];
 
-    // 核心导读（默认折叠为一行，减少首屏篇幅）
+    function renderFilterGroup(f) {
+      const vals = [...new Set(c.products.map((p) => p[f.key]).filter(Boolean))];
+      let s = `<span class="flabel">${f.label}</span>`;
+      s += `<button class="chip active" data-filter="${f.key}" data-val="all">全部</button>`;
+      vals.forEach((v) => { s += `<button class="chip" data-filter="${f.key}" data-val="${v}">${v}</button>`; });
+      return s;
+    }
+
+    // ===== 侧栏：筛选器 + 核心导读 + 量化维度 + 板块知识 =====
+    let sideHtml = `<div class="side-block">
+      <div class="side-title">筛选<span class="side-count">${c.products.length} 型号</span></div>
+      <div class="filters filters-main">${renderFilterGroup(filterDefs[0])}`;
+    if (filterDefs.length > 1) sideHtml += `<button class="filter-toggle" type="button">更多筛选 ▾</button>`;
+    sideHtml += `</div>`;
+    if (filterDefs.length > 1) {
+      sideHtml += `<div class="filters filters-more" style="display:none">`;
+      filterDefs.slice(1).forEach((f) => { sideHtml += `<div class="filter-row">${renderFilterGroup(f)}</div>`; });
+      sideHtml += `</div>`;
+    }
+    sideHtml += `</div>`;
+
     if (c.primer) {
-      html += `<details class="panel dims-fold primer-fold">
-        <summary><span>核心导读 · 是什么 / 看什么 / 怎么选</span><span class="hint">点击展开</span></summary>
+      sideHtml += `<details class="side-fold primer-fold">
+        <summary><span>核心导读</span><span class="hint">是什么 / 看什么 / 怎么选</span></summary>
         <div class="primer">
           <div class="primer-row"><span class="pl">是什么</span><span class="pv">${c.primer.what}</span></div>
           <div class="primer-row"><span class="pl">核心看什么</span><span class="pv">${c.primer.core}</span></div>
@@ -112,56 +128,55 @@
       </details>`;
     }
 
-    // 维度说明（默认折叠，减少首屏文字）
-    html += `<details class="panel dims-fold">
-      <summary><span>量化维度 · 怎么读</span><span class="hint">${c.dimensions.length} 个维度 · 点击展开</span></summary>
+    sideHtml += `<details class="side-fold dims-fold">
+      <summary><span>量化维度</span><span class="hint">${c.dimensions.length} 个 · 怎么读</span></summary>
       <div class="dims">`;
     c.dimensions.forEach((d) => {
-      html += `<div class="dim"><div class="dk">${d.k}</div><div class="dd">${d.d}</div></div>`;
+      sideHtml += `<div class="dim"><div class="dk">${d.k}</div><div class="dd">${d.d}</div></div>`;
     });
-    html += `</div></details>`;
+    sideHtml += `</div></details>`;
 
-    // 知识折叠区（主板/硬盘页各自的相关常识，默认收起）
     const KN = DATA.knowledge || {};
     const knowMap = { motherboard: KN.motherboard, ssd: KN.storage };
     const kn = knowMap[c.id];
     if (kn) {
       const ks = SRC[kn.src] || BSRC[kn.src];
-      html += `<details class="panel dims-fold know-fold">
-        <summary><span>${kn.title}</span><span class="hint">点击展开 · ${kn.groups.length} 条</span></summary>
+      sideHtml += `<details class="side-fold know-fold">
+        <summary><span>${kn.title}</span><span class="hint">${kn.groups.length} 条</span></summary>
         <div class="know-body">`;
       kn.groups.forEach((g) => {
-        html += `<div class="know-row"><div class="kk">${g.k}</div><div class="kv">${g.v}</div></div>`;
+        sideHtml += `<div class="know-row"><div class="kk">${g.k}</div><div class="kv">${g.v}</div></div>`;
       });
-      html += `<div class="know-note">※ ${kn.note} ${ks ? `<a href="${ks.url}" target="_blank" rel="noopener noreferrer">来源 ↗</a>` : ''}</div>`;
-      html += `</div></details>`;
+      sideHtml += `<div class="know-note">※ ${kn.note} ${ks ? `<a href="${ks.url}" target="_blank" rel="noopener noreferrer">来源 ↗</a>` : ''}</div>`;
+      sideHtml += `</div></details>`;
     }
 
-    // 筛选器：首组常显，其余折叠（减少首屏噪音）
-    const filterDefs = c.filters || [{ key: 'brand', label: '品牌' }];
-    function renderFilterGroup(f) {
-      const vals = [...new Set(c.products.map((p) => p[f.key]).filter(Boolean))];
-      let s = `<span class="flabel">${f.label}</span>`;
-      s += `<button class="chip active" data-filter="${f.key}" data-val="all">全部</button>`;
-      vals.forEach((v) => { s += `<button class="chip" data-filter="${f.key}" data-val="${v}">${v}</button>`; });
-      return s;
-    }
-    html += `<div class="filters filters-main">${renderFilterGroup(filterDefs[0])}`;
-    if (filterDefs.length > 1) {
-      html += `<button class="filter-toggle" type="button">更多筛选 ▾</button>`;
-    }
-    html += `</div>`;
-    if (filterDefs.length > 1) {
-      html += `<div class="filters filters-more" style="display:none">`;
-      filterDefs.slice(1).forEach((f) => {
-        html += `<div class="filter-row">${renderFilterGroup(f)}</div>`;
-      });
-      html += `</div>`;
-    }
+    const pane = document.createElement('div');
+    pane.className = 'side-filter-pane cat-' + c.id;
+    pane.dataset.cat = c.id;
+    pane.style.display = 'none';
+    pane.innerHTML = sideHtml;
+    sideFilters.appendChild(pane);
+
+    // ===== 主区：板块头部 + 表格 =====
+    let html = `
+      <div class="view-head work-head">
+        <div class="view-head-main">
+          <div class="kicker"><span class="kicker-dot"></span>${kicker}</div>
+          <h2>${c.tagline}</h2>
+          <p>${c.intro}</p>
+        </div>
+        <div class="view-head-meta">
+          <div class="vh-stat"><b>${c.products.length}</b><span>型号</span></div>
+          <div class="vh-stat"><b>${new Set(c.products.map((p) => p.brand)).size}</b><span>品牌</span></div>
+          <div class="vh-stat"><b>${new Set(c.products.map((p) => p.src)).size}</b><span>规格源</span></div>
+        </div>
+      </div>`;
 
     const benchCols = c.benchCols || [];
 
     // ===== 单一表格（按板块独立类名适配） =====
+    html += `<div class="table-toolbar"><div class="result-count">共 <b>${c.products.length}</b> 个型号</div><div class="toolbar-hint">悬停型号看说明 · 点击跑分或 ↗ 核对原文</div></div>`;
     html += `<div class="scroll-hint">← 左右滑动查看全部列 →</div>`;
     html += `<div class="panel table-panel cat-${c.id}"><div class="table-wrap"><table class="spec">
       <caption class="sr-only">${c.name} 型号规格对比表</caption>
@@ -202,8 +217,8 @@
       const tip = [metaBits, p.note].filter(Boolean).join(' — ');
       html += `<tr data-filters="${fv}">`;
       html += `<td class="model" data-v-name="${p.name}" data-v-year="${p.year || 0}" title="${tip}">
-        <div class="mname"><span class="brand">${p.brand}</span><span class="mname-t">${p.name}</span>${badges}</div>
-        <div class="meta">${metaBits}</div>
+        <div class="mname"><span class="brand">${p.brand}</span><span class="mname-t">${p.name}</span></div>
+        <div class="meta"><span class="meta-text">${metaBits}</span>${badges}</div>
       </td>`;
       c.fields.forEach((f) => {
         const v = p.values[f.key];
@@ -246,14 +261,13 @@
       html += `</tr>`;
     });
     html += `</tbody></table></div></div>`;
-    html += `<div class="count">共 ${c.products.length} 个型号 · 悬停型号看说明 · 点击跑分或 ↗ 核对原文</div>`;
     if (c.priceNote) html += `<div class="count price-note">${c.priceNote}</div>`;
 
     host.innerHTML = html;
 
     // 更多筛选展开/收起
-    const ft = host.querySelector('.filter-toggle');
-    const fm = host.querySelector('.filters-more');
+    const ft = pane.querySelector('.filter-toggle');
+    const fm = pane.querySelector('.filters-more');
     if (ft && fm) {
       ft.addEventListener('click', () => {
         const open = fm.style.display !== 'none';
@@ -266,19 +280,23 @@
     // 筛选事件：同组互斥、不同组叠加（AND）
     const state = {};
     filterDefs.forEach((f) => { state[f.key] = 'all'; });
+    const countEl = host.querySelector('.result-count b');
     function applyFilter() {
+      let visible = 0;
       host.querySelectorAll('tbody tr').forEach((row) => {
         if (!row.dataset.filters) return;
         const fv = row.dataset.filters;
         const show = filterDefs.every((f) => state[f.key] === 'all' || (' ' + fv + ' ').includes(' ' + state[f.key] + ' '));
         row.style.display = show ? '' : 'none';
+        if (show) visible++;
       });
+      if (countEl) countEl.textContent = visible === c.products.length ? String(c.products.length) : visible + ' / ' + c.products.length;
     }
-    host.querySelectorAll('.chip').forEach((chip) => {
+    pane.querySelectorAll('.chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         const key = chip.dataset.filter, val = chip.dataset.val;
         state[key] = val;
-        host.querySelectorAll('.chip[data-filter="' + key + '"]').forEach((x) => x.classList.remove('active'));
+        pane.querySelectorAll('.chip[data-filter="' + key + '"]').forEach((x) => x.classList.remove('active'));
         chip.classList.add('active');
         applyFilter();
       });
@@ -542,12 +560,43 @@
 
   /* ---------- 视图切换 + 路由 ---------- */
   const validViews = ['home', 'about', ...CATS.map((c) => c.id), 'minipc', 'compat', 'benchmarks'];
+  const crumbNames = { home: '总览', minipc: '迷你主机', compat: '装机搭配', benchmarks: '跑分榜', about: '关于' };
+  CATS.forEach((c) => { crumbNames[c.id] = c.name + ' · ' + c.cnName; });
+  const crumbEl = document.getElementById('crumb');
+  const sidebar = document.getElementById('sidebar');
+  const scrim = document.getElementById('scrim');
+  function closeDrawer() {
+    sidebar.classList.remove('open');
+    scrim.classList.remove('show');
+    document.body.classList.remove('menu-open');
+  }
+  function openDrawer() {
+    sidebar.classList.add('open');
+    scrim.classList.add('show');
+    document.body.classList.add('menu-open');
+  }
+  document.getElementById('menuBtn').addEventListener('click', openDrawer);
+  document.getElementById('sideClose').addEventListener('click', closeDrawer);
+  scrim.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
   function switchView(id, updateHash) {
     if (!validViews.includes(id)) id = 'home';
     document.querySelectorAll('section.view').forEach((v) => v.classList.remove('active'));
     const target = document.getElementById('view-' + id);
     if (target) target.classList.add('active');
-    document.querySelectorAll('.nav button').forEach((b) => b.classList.toggle('active', b.dataset.cat === id));
+    document.querySelectorAll('.nav button').forEach((b) => {
+      const on = b.dataset.cat === id;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    // 侧栏切换：板块显示对应筛选/导读；其他视图显示数据快照
+    const hasPane = !!sideFilters.querySelector('.side-filter-pane[data-cat="' + id + '"]');
+    sideFilters.querySelectorAll('.side-filter-pane').forEach((p) => {
+      p.style.display = (p.dataset.cat === id || (!hasPane && p.dataset.cat === '__default')) ? '' : 'none';
+    });
+    if (crumbEl) crumbEl.textContent = crumbNames[id] || '总览';
+    closeDrawer();
     if (updateHash !== false) {
       const hash = id === 'home' ? '' : '#' + id;
       if (location.hash !== hash) history.replaceState(null, '', hash);
