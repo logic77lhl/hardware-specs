@@ -1,0 +1,21 @@
+name: Check Source Links
+
+on:
+  schedule:
+    # 每月 2 号 UTC 04:00（北京时间 12:00）
+    - cron: '0 4 2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 来源链接巡检（404/410 视为死链）
+        run: node scripts/check-links.mjs

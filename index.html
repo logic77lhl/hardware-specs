@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>硬件规格速览 · CPU / GPU / 内存 / 硬盘 / 主板 / 显示器</title>
+  <meta name="description" content="简洁、清晰、直观的电脑硬件量化指标速览。覆盖 CPU / GPU / 内存 / 硬盘 / 主板 / 显示器 / 电源 / 散热，按平台与代际分类，每个数字均标注厂商官方来源。静态、离线、零外部请求。">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">硬件规格速览<small>HARDWARE SPECS · 量化指标</small></div>
+      <nav class="nav" id="nav"><!-- JS 注入 --></nav>
+      <div class="topbar-meta"><span class="dot"></span><span class="ver" id="ver"></span> · 静态 · 官方来源</div>
+    </div>
+  </header>
+
+  <!-- 首页 -->
+  <section class="view" id="view-home">
+    <div class="wrap">
+      <div class="hero">
+        <div class="eyebrow">CPU · GPU · RAM · SSD · 主板 · 显示器 — 一张看得懂的规格表</div>
+        <h1>电脑硬件，<em>量化</em>看清。</h1>
+        <p class="lead">把分散在厂商官网里的规格，整理成简洁、清晰、直观的对比。按平台、代际与形态拆分，每个数字都能一键核对官方来源。</p>
+        <div class="hero-actions">
+          <button class="btn primary" id="btn-explore">开始浏览 →</button>
+          <button class="btn" id="btn-about">数据与来源说明</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="n" id="stat-cats">8</div><div class="l">硬件板块</div></div>
+          <div class="stat"><div class="n" id="stat-models">—</div><div class="l">精选型号</div></div>
+          <div class="stat"><div class="n" id="stat-brands">—</div><div class="l">厂商平台</div></div>
+          <div class="stat"><div class="n">0</div><div class="l">外部请求</div></div>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>全部板块</h2><span>点击进入，查看各自的量化维度与型号对比</span></div>
+      <div class="cards" id="overview-cards"><!-- JS 注入 --></div>
+    </div>
+  </section>
+
+  <!-- 各板块视图（内容由 JS 渲染） -->
+  <section class="view" id="view-cpu"><div class="wrap"></div></section>
+  <section class="view" id="view-gpu"><div class="wrap"></div></section>
+  <section class="view" id="view-ram"><div class="wrap"></div></section>
+  <section class="view" id="view-ssd"><div class="wrap"></div></section>
+  <section class="view" id="view-motherboard"><div class="wrap"></div></section>
+  <section class="view" id="view-monitor"><div class="wrap"></div></section>
+  <section class="view" id="view-psu"><div class="wrap"></div></section>
+  <section class="view" id="view-cooling"><div class="wrap"></div></section>
+
+  <!-- 迷你主机 -->
+  <section class="view" id="view-minipc"><div class="wrap"></div></section>
+
+  <!-- 装机搭配 -->
+  <section class="view" id="view-compat"><div class="wrap"></div></section>
+
+  <!-- 跑分榜 -->
+  <section class="view" id="view-benchmarks"><div class="wrap"></div></section>
+
+  <!-- 关于 -->
+  <section class="view" id="view-about"><div class="wrap"></div></section>
+
+  <footer>
+    <div class="wrap">
+      <div>硬件规格速览 · 非官方整理 · 数据以厂商最新官方规格为准</div>
+      <div>纯静态 · 零外部请求 · 可离线浏览 · 建议每 1–2 个月更新</div>
+    </div>
+  </footer>
+
+  <script src="data/specs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

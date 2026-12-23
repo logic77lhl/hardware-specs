@@ -1,0 +1,38 @@
+name: Update PassMark Benchmarks
+
+on:
+  schedule:
+    # 每月 1 号 UTC 03:00（北京时间 11:00）
+    - cron: '0 3 1 * *'
+  workflow_dispatch: # 支持在 Actions 页面手动点一下运行
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 抓取并更新 PassMark 跑分
+        run: node scripts/update-passmark.mjs
+
+      - name: 校验数据完整性
+        run: node scripts/check.mjs
+
+      - name: 提交变更
+        run: |
+          if [ -n "$(git status --porcelain data/specs.js)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/specs.js
+            git commit -m "chore: 自动更新 PassMark 跑分 ($(date -u +%Y-%m))"
+            git push
+          else
+            echo "无数据变更，跳过提交"
+          fi
