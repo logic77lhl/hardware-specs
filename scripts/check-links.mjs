@@ -8,7 +8,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+
+const execFileP = promisify(execFile);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sandbox = { window: {} };
@@ -30,17 +34,20 @@ for (const c of D.categories) {
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 const TIMEOUT = 15000;
+const CURL = process.platform === 'win32' ? 'curl.exe' : 'curl';
+const NULL_DEV = process.platform === 'win32' ? 'NUL' : '/dev/null';
 
+// 用系统 curl 而不是 Node fetch：Node 24 undici 在超时中断流时偶发 Parser.finish 断言崩溃
 async function probe(url) {
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), TIMEOUT);
   try {
-    const r = await fetch(url, { method: 'GET', headers: { 'User-Agent': UA, 'Accept': '*/*' }, redirect: 'follow', signal: ctl.signal });
-    return { status: r.status };
+    const { stdout } = await execFileP(CURL, [
+      '-sS', '-L', '--max-time', String(Math.ceil(TIMEOUT / 1000)),
+      '-o', NULL_DEV, '-w', '%{http_code}', '-A', UA, url,
+    ], { timeout: TIMEOUT + 5000, windowsHide: true, maxBuffer: 1024 * 1024 });
+    const code = parseInt(String(stdout).trim(), 10);
+    return code ? { status: code } : { error: 'no status' };
   } catch (e) {
-    return { error: e.name === 'AbortError' ? 'timeout' : (e.message || String(e)) };
-  } finally {
-    clearTimeout(t);
+    return { error: e.killed ? 'timeout' : (e.stderr ? String(e.stderr).trim().slice(0, 160) : (e.message || String(e))) };
   }
 }
 
