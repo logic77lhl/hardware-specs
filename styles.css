@@ -353,25 +353,33 @@ code { font-family: var(--mono); font-size: 11.5px; background: var(--surface-2)
 
 /* 内存：容量/速率/时序/带宽/电压居中，规范稍宽 */
 .cat-ram .col-model { width: 255px; min-width: 255px; }
-.cat-ram th[data-sort="capacity"] { min-width: 110px; }
-.cat-ram th[data-sort="bandwidth"] { min-width: 95px; }
+.cat-ram th[data-sort="timings"] { min-width: 125px; }
+.cat-ram th[data-sort="height"] { min-width: 62px; }
 .cat-ram th[data-sort="profile"] { min-width: 120px; }
 .cat-ram th[data-sort="profile"] + th, .cat-ram th[data-sort="profile"] ~ th { text-align: center; }
 
-/* 硬盘：顺序读写/随机IOPS 较长，独立给宽 */
+/* 硬盘：介质/接口/协议/颗粒/缓存/顺序读写/随机 IOPS 较长，独立给宽 */
 .cat-ssd .col-model { width: 210px; min-width: 210px; }
+.cat-ssd th[data-sort="media"], .cat-ssd th[data-sort="interface"] { min-width: 92px; }
+.cat-ssd th[data-sort="proto"] { min-width: 96px; }
+.cat-ssd th[data-sort="nand"] { min-width: 82px; }
+.cat-ssd th[data-sort="dram"] { min-width: 92px; }
 .cat-ssd th[data-sort="seq"] { min-width: 135px; }
 .cat-ssd th[data-sort="rand"] { min-width: 145px; }
 .cat-ssd th[data-sort="tbw"], .cat-ssd th[data-sort="warranty"] { min-width: 68px; }
+.cat-ssd td.val:nth-child(3), .cat-ssd td.val:nth-child(4), .cat-ssd td.val:nth-child(5), .cat-ssd td.val:nth-child(6), .cat-ssd td.val:nth-child(7) { white-space: normal; line-height: 1.45; }
 
 /* 主板：描述性列左对齐 */
 .cat-motherboard .col-model { width: 230px; min-width: 230px; max-width: 230px; }
 .cat-motherboard th[data-sort="chipset"] { min-width: 118px; }
-.cat-motherboard th[data-sort="support"] { min-width: 168px; }
-.cat-motherboard th[data-sort="sockets"] { min-width: 148px; }
+.cat-motherboard th[data-sort="support"] { min-width: 148px; }
+.cat-motherboard th[data-sort="sockets"] { min-width: 140px; }
+.cat-motherboard th[data-sort="power"] { min-width: 104px; }
+.cat-motherboard th[data-sort="net"] { min-width: 148px; }
+.cat-motherboard th[data-sort="m2"] { min-width: 136px; }
 .cat-motherboard th[data-sort="usb"] { min-width: 130px; }
-.cat-motherboard td.val:nth-child(2), .cat-motherboard td.val:nth-child(3), .cat-motherboard td.val:nth-child(4), .cat-motherboard td.val:nth-child(7), .cat-motherboard td.val:nth-child(8) { text-align: left; }
-.cat-motherboard td.val, .cat-motherboard .bench-cell { white-space: normal; line-height: 1.45; }
+.cat-motherboard td.val:nth-child(2), .cat-motherboard td.val:nth-child(3), .cat-motherboard td.val:nth-child(4), .cat-motherboard td.val:nth-child(5), .cat-motherboard td.val:nth-child(6), .cat-motherboard td.val:nth-child(8), .cat-motherboard td.val:nth-child(10), .cat-motherboard td.val:nth-child(11) { text-align: left; }
+.cat-motherboard td.val { white-space: normal; line-height: 1.45; }
 .cat-motherboard th[data-sort="pcie"] { min-width: 115px; }
 
 /* 显示器：接口/色域描述列左对齐、数值列居中 */
