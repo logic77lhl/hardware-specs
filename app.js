@@ -267,6 +267,7 @@
     });
     html += `</tbody></table></div></div>`;
     if (c.priceNote) html += `<div class="count price-note">${c.priceNote}</div>`;
+    if (c.benchNote) html += `<div class="count price-note">${c.benchNote}</div>`;
 
     host.innerHTML = html;
 
@@ -456,8 +457,9 @@
           cat.products.forEach((p) => {
             const raw = p.bench && p.bench[g.autoKey];
             if (!raw) return;
+            const star = String(raw).trim().endsWith('*');
             const n = parseFloat(String(raw).replace(/,/g, ''));
-            if (Number.isFinite(n)) dyn.push({ name: p.name, brand: p.brand, score: n });
+            if (Number.isFinite(n)) dyn.push({ name: p.name, brand: p.brand, score: n, star });
           });
           if (dyn.length) sourceItems = dyn;
         }
@@ -470,7 +472,7 @@
         rows += `<div class="bench-bar-row${idx >= TOP_N ? ' bench-extra' : ''}"${idx >= TOP_N ? ' style="display:none"' : ''}>
           <div class="bench-bar-name"><span class="brand">${x.brand}</span><span class="t">${x.name}</span></div>
           <div class="bench-bar-track"><div class="bench-bar-fill" style="width:${pct}%"></div></div>
-          <div class="bench-bar-score">${x.score.toLocaleString()}</div>
+          <div class="bench-bar-score">${x.score.toLocaleString()}${x.star ? '*' : ''}</div>
         </div>`;
       });
       const moreBtn = items.length > TOP_N
