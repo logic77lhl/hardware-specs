@@ -401,7 +401,7 @@ table.spec thead th.sortable:hover { color: var(--text); filter: brightness(.97)
 table.spec thead th.sorted-asc, table.spec thead th.sorted-desc { color: var(--cat, var(--accent)); background: var(--cat-soft, var(--accent-soft)); }
 table.spec thead th .th-in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
 table.spec thead th.align-left .th-in, table.spec thead th.col-model .th-in { align-items: flex-start; }
-table.spec thead th .th-label { font-size: 10.5px; line-height: 1.3; }
+table.spec thead th .th-label { font-size: 11px; line-height: 1.3; }
 table.spec thead th .th-unit { font-size: 9px; font-weight: 400; opacity: .65; line-height: 1.2; }
 table.spec thead th .sort-arrow { position: absolute; right: 3px; bottom: 2px; font-size: 8px; }
 
@@ -455,17 +455,28 @@ table.spec .bench-cell a:hover { color: var(--cat, var(--accent)); text-decorati
 .count { font-size: 11px; color: var(--muted); margin: 8px 2px 0; }
 .count.price-note { margin-top: 3px; color: var(--faint); }
 
-/* 少量板块长文本列最小宽度 */
-.cat-ssd td.val.align-left, .cat-motherboard td.val.align-left, .cat-monitor td.val.align-left { white-space: normal; line-height: 1.45; }
-.cat-motherboard .col-support { min-width: 140px; }
-.cat-motherboard .col-sockets { min-width: 132px; }
-.cat-motherboard .col-power { min-width: 110px; }
-.cat-motherboard .col-m2 { min-width: 130px; }
-.cat-motherboard .col-usb { min-width: 140px; }
-.cat-ssd .col-seq { min-width: 120px; }
-.cat-ssd .col-rand { min-width: 130px; }
-.cat-monitor .col-port { min-width: 145px; }
-.cat-monitor .col-hdr { min-width: 120px; }
+/* 长文本列固定紧凑宽度：避免 width:max-content 下单列被长串文本撑爆 */
+.cat-monitor td.col-hdr, .cat-monitor td.col-gamut, .cat-monitor td.col-port { white-space: normal; line-height: 1.3; }
+.cat-motherboard th.col-support, .cat-motherboard td.col-support { width: 126px; min-width: 126px; max-width: 126px; }
+.cat-motherboard th.col-sockets, .cat-motherboard td.col-sockets { width: 116px; min-width: 116px; max-width: 116px; }
+.cat-motherboard th.col-power, .cat-motherboard td.col-power { width: 108px; min-width: 108px; max-width: 108px; }
+.cat-motherboard th.col-m2, .cat-motherboard td.col-m2 { width: 110px; min-width: 110px; max-width: 110px; }
+.cat-motherboard th.col-usb, .cat-motherboard td.col-usb { width: 116px; min-width: 116px; max-width: 116px; }
+.cat-motherboard th.col-pcie, .cat-motherboard td.col-pcie { width: 98px; }
+
+.cat-ssd th.col-proto, .cat-ssd td.col-proto { width: 96px; }
+.cat-ssd th.col-seq, .cat-ssd td.col-seq { width: 116px; min-width: 116px; }
+.cat-ssd th.col-rand, .cat-ssd td.col-rand { width: 120px; min-width: 120px; }
+.cat-ssd th.col-interface, .cat-ssd td.col-interface { width: 84px; }
+.cat-ssd th.col-media, .cat-ssd td.col-media { width: 68px; }
+.cat-ssd th.col-dram, .cat-ssd td.col-dram { width: 92px; }
+
+.cat-monitor th.col-hdr, .cat-monitor td.col-hdr { width: 136px; min-width: 136px; max-width: 136px; }
+.cat-monitor th.col-brightness, .cat-monitor td.col-brightness { width: 92px; min-width: 92px; max-width: 92px; }
+.cat-monitor th.col-port, .cat-monitor td.col-port { width: 166px; min-width: 166px; max-width: 166px; }
+.cat-monitor th.col-gamut, .cat-monitor td.col-gamut { width: 114px; min-width: 114px; max-width: 114px; }
+.cat-monitor th.col-panel, .cat-monitor td.col-panel { width: 100px; min-width: 96px; }
+.cat-monitor th.col-refresh, .cat-monitor td.col-refresh { width: 92px; }
 
 /* ---------- 知识 / 迷你主机 ---------- */
 .know-body { padding: 4px 16px 12px; }
@@ -678,7 +689,7 @@ table.spec .tag.new, .new {
 /* ---------- 显示器 ClearMR 与口碑/讨论锚点 ---------- */
 table.spec th.col-refs { min-width: 138px; text-align: center; }
 table.spec th.col-refs .th-in { align-items: center; }
-.refs-cell { min-width: 138px; max-width: 180px; }
+.refs-cell { width: 150px; min-width: 138px; max-width: 150px; }
 .refs-wrap { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center; }
 table.spec .ref-chip, .refs-note .ref-chip {
   display: inline-block;
@@ -702,3 +713,118 @@ table.spec a.ref-forum, .refs-note .ref-forum {
   border: 1px solid var(--line-strong);
 }
 table.spec a.ref-forum:hover { color: var(--text); border-color: var(--muted); }
+
+/* ---------- 复合指标主次分层与紧凑标签（纯展示层） ---------- */
+.v-main { font-weight: 650; color: var(--text); }
+.v-sep { color: var(--faint); padding: 0 4px; font-weight: 400; }
+.v-sub { font-weight: 400; color: var(--muted); font-size: 10.5px; }
+
+.chipset-pill {
+  display: inline-block; font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+  padding: 2px 8px; border-radius: 6px; background: var(--cat-soft, var(--accent-soft));
+  color: var(--cat, var(--accent)); white-space: nowrap;
+}
+.usb-main { font-weight: 600; color: var(--text); font-size: 11px; }
+.usb-sub { color: var(--muted); font-size: 10px; margin-top: 2px; }
+.c-wrap { white-space: normal; line-height: 1.3; overflow-wrap: break-word; }
+
+.m2-cell { text-align: center; }
+.m2-num { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.15; }
+.m2-det { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+
+.panel-pill {
+  display: inline-block; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px; white-space: nowrap;
+}
+.p-oled { background: rgba(124, 58, 237, .12); color: #6d28d9; }
+.p-ips { background: var(--accent-soft); color: var(--accent); }
+.p-mini { background: var(--accent-2-soft); color: var(--accent-2); }
+.p-va { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line-strong); }
+@media (prefers-color-scheme: dark) {
+  .p-oled { background: rgba(167, 139, 250, .18); color: #c4b5fd; }
+}
+
+.hdr-wrap { text-align: left; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.hdr-main { font-size: 11.5px; font-weight: 650; color: var(--text); line-height: 1.25; }
+.hdr-main.weak { font-weight: 400; color: var(--faint); }
+.hdr-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+
+.b-main { font-weight: 700; font-size: 12.5px; color: var(--text); line-height: 1.2; }
+.b-main small { font-size: 9.5px; font-weight: 400; color: var(--faint); margin-left: 2px; }
+.b-sub { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.2; white-space: normal; }
+
+.gamut-wrap { font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.g-main { font-size: 11.5px; font-weight: 600; color: var(--text); }
+.g-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+.port-wrap { display: flex; flex-wrap: wrap; gap: 3px 4px; align-items: center; }
+.port-pill {
+  display: inline-block; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 10px; line-height: 1.3; padding: 1px 5px; border-radius: 4px;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
+  white-space: nowrap; font-weight: 500;
+}
+
+/* ---------- 显示紧凑度第二轮精修（固定内层盒宽 + 防继承 nowrap 撑宽） ---------- */
+.cat-ssd table.spec th, .cat-ssd table.spec td { padding-left: 6px; padding-right: 6px; }
+.cat-ssd th.col-model { width: 200px; min-width: 190px; max-width: 210px; }
+
+.media-tag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; line-height: 1.35; }
+.m-ssd { background: var(--accent-soft); color: var(--accent); }
+.m-hdd { background: var(--accent-2-soft); color: var(--accent-2); }
+
+.hz-wrap { width: 76px; white-space: normal; line-height: 1.25; margin: 0 auto; }
+.hz-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+.resp-wrap { width: 84px; white-space: normal; line-height: 1.28; margin: 0 auto; }
+.resp-main { font-weight: 600; color: var(--text); font-size: 11px; }
+.resp-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+.hdr-wrap { width: 124px; white-space: normal; }
+.gamut-wrap { width: 104px; white-space: normal; }
+.port-wrap { width: 152px; }
+.panel-wrap { width: 96px; margin: 0 auto; white-space: normal; }
+.panel-pill { white-space: normal; max-width: 96px; text-align: center; line-height: 1.3; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.panel-sub { font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.25; }
+.panel-sub.sub-mini { display: inline-block; color: #b45309; background: rgba(245, 158, 11, .14); font-weight: 600; padding: 0 5px; border-radius: 4px; }
+@media (prefers-color-scheme: dark) { .panel-sub.sub-mini { color: #fbbf24; background: rgba(245, 158, 11, .2); } }
+
+.motherboard-wrap { white-space: normal; }
+.cat-motherboard td.val, .cat-motherboard th.val { white-space: normal; }
+table.spec .cat-motherboard td.col-support { white-space: normal !important; text-align: left; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; }
+table.spec .cat-motherboard td.col-usb { white-space: normal !important; text-align: left; }
+
+/* ---------- 第三轮：内层定宽盒彻底锁住列宽，保证零内容溢出 ---------- */
+.proto-wrap { width: 80px; margin: 0 auto; white-space: normal; line-height: 1.25; }
+.proto-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+.nand-wrap { width: 64px; margin: 0 auto; text-align: center; font-size: 11px; }
+.sock-wrap { width: 98px; margin: 0 auto; font-size: 11px; }
+.pw-wrap { width: 90px; margin: 0 auto; white-space: normal; }
+.b-wrap { width: 80px; margin: 0 auto; white-space: normal; }
+
+.cat-ssd .v-sep { padding: 0 2px; }
+.cat-ssd th.col-seq, .cat-ssd td.col-seq { width: 112px; min-width: 108px; }
+.cat-ssd th.col-rand, .cat-ssd td.col-rand { width: 114px; min-width: 110px; }
+
+/* 型号列限宽：过长型号名内部省略（悬停 title 可看完整型号） */
+.cat-ssd th.col-model, .cat-ssd td.model { width: 205px !important; min-width: 195px !important; max-width: 205px !important; }
+.cat-ssd .model .mname { max-width: 100%; }
+.cat-ssd .model .mname-t { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 主板紧凑内边距与型号两行展示 */
+.cat-motherboard table.spec th, .cat-motherboard table.spec td { padding-left: 6px; padding-right: 6px; }
+.cat-motherboard th.col-model, .cat-motherboard td.model { width: 204px !important; min-width: 195px !important; max-width: 204px !important; }
+.cat-motherboard td.model { white-space: normal; }
+.cat-motherboard .model .mname { display: block; text-align: left; line-height: 1.35; }
+.cat-motherboard .model .mname .brand { margin-right: 5px; vertical-align: 1px; }
+.cat-motherboard .model .mname-t { white-space: normal; overflow-wrap: break-word; }
+
+.cat-motherboard th.col-support, .cat-motherboard td.col-support { width: 114px; min-width: 114px; max-width: 114px; }
+.cat-motherboard th.col-sockets, .cat-motherboard td.col-sockets { width: 110px; min-width: 110px; max-width: 110px; }
+.cat-motherboard th.col-power, .cat-motherboard td.col-power { width: 102px; min-width: 102px; max-width: 102px; }
+.cat-motherboard th.col-m2, .cat-motherboard td.col-m2 { width: 102px; min-width: 102px; max-width: 102px; }
+.cat-motherboard th.col-usb, .cat-motherboard td.col-usb { width: 112px; min-width: 112px; max-width: 112px; }
+.cat-motherboard th.col-pcie, .cat-motherboard td.col-pcie { width: 90px; min-width: 90px; }
+
+/* 修复部分 Chromium 版本 ::details-content content-visibility 失效导致折叠内容穿透到下方表格 */
+details:not([open]) > :not(summary) { display: none !important; }

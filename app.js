@@ -62,6 +62,114 @@
       .replace(/'/g, '&#39;');
   }
 
+  /* ---------- 展示层格式化（不改动原数据，只调整页面显示结构与主次层级） ---------- */
+  function formatValHtml(catId, key, v) {
+    const s = String(v);
+    if (s === '—' || s === 'N/A') return `<em>${esc(s)}</em>`;
+    const pair = (a, b) => `<span class="v-main">${esc(a)}</span><span class="v-sep">/</span><span class="v-sub">${esc(b)}</span>`;
+
+    if (catId === 'ssd') {
+      if ((key === 'seq' || key === 'rand') && s.includes(' / ')) {
+        const i = s.indexOf(' / ');
+        return pair(s.slice(0, i), s.slice(i + 3));
+      }
+      if (key === 'media') {
+        const shortM = s.includes('HDD') || s.includes('机械') ? 'HDD' : 'SSD';
+        return `<span class="media-tag ${shortM === 'HDD' ? 'm-hdd' : 'm-ssd'}">${shortM}</span>`;
+      }
+      if (key === 'proto') {
+        const c = s.replace(/ NVMe$/, '');
+        if (c.includes(' / ')) { const ps = c.split(/\s*\/\s*/); return `<div class="proto-wrap"><div class="v-main">${esc(ps[0])}</div><div class="proto-sub">${esc(ps.slice(1).join('/'))}</div></div>`; }
+        return `<div class="proto-wrap">${esc(c)}</div>`;
+      }
+      if (key === 'nand' && s.length > 5) return `<div class="c-wrap nand-wrap">${esc(s)}</div>`;
+      if (key === 'dram') return esc(s.replace('无 DRAM (HMB)', '无 (HMB)'));
+    }
+
+    if (catId === 'cpu' && key === 'cores' && s.includes('(')) {
+      const m = s.match(/^([^(]+)\s*(\(.*\))$/);
+      if (m) return `<span class="v-main">${esc(m[1].trim())}</span><span class="v-sub"> ${esc(m[2])}</span>`;
+    }
+
+    if (catId === 'motherboard') {
+      if (key === 'chipset') return `<span class="chipset-pill">${esc(s)}</span>`;
+      if (key === 'support') return `<div class="c-wrap">${esc(s.replace(/\s+\/\s+/g, '/'))}</div>`;
+      if (key === 'sockets') {
+        const m = s.match(/^(DDR\d+)\s*·\s*(.*)$/);
+        if (m) return `<div class="c-wrap sock-wrap"><span class="v-main">${esc(m[1])}</span> <span class="v-sub">${esc(m[2].replace(/\s*\/\s*/g, ' / '))}</span></div>`;
+      }
+      if (key === 'power') {
+        const m = s.match(/^([^(]+)\s*(\(.*\))$/);
+        if (m) return `<div class="c-wrap pw-wrap"><span class="v-main">${esc(m[1])}</span> <span class="v-sub">${esc(m[2])}</span></div>`;
+      }
+      if (key === 'm2') {
+        const m = s.match(/^(\d+)\s*\((.*)\)$/);
+        if (m) return `<div class="m2-cell"><div class="m2-num">${esc(m[1])}</div><div class="m2-det">${esc(m[2].replace(/\s+\+\s+/g, '+'))}</div></div>`;
+      }
+      if (key === 'usb') {
+        const parts = s.split(/\s+(?:\+|\/)\s+/);
+        if (parts.length > 1) return `<div class="c-wrap">${parts.map((pt, i) => `<div class="${i === 0 ? 'usb-main' : 'usb-sub'}">${esc(pt)}</div>`).join('')}</div>`;
+        return `<div class="c-wrap">${esc(s)}</div>`;
+      }
+    }
+
+    if (catId === 'monitor') {
+      if (key === 'panel') {
+        const pm = s.match(/^(.*?)\s*[（(](.*?)[）)]$/);
+        const base = (pm ? pm[1] : s).trim();
+        const plus = base.split(/\s*\+\s*/).filter(Boolean);
+        const main = plus[0];
+        const subs = [...plus.slice(1), ...(pm ? [pm[2]] : [])].filter(Boolean);
+        const cls = /OLED/i.test(main) ? 'p-oled' : /IPS/i.test(main) ? 'p-ips' : 'p-va';
+        return `<div class="panel-wrap"><span class="panel-pill ${cls}">${esc(main)}</span>${subs.map((t) => `<div class="panel-sub${/Mini/i.test(t) ? ' sub-mini' : ''}">${esc(t)}</div>`).join('')}</div>`;
+      }
+      if (key === 'refresh') {
+        const m = s.match(/^(\d+)\s*\((.*)\)$/);
+        if (m) return `<div class="hz-wrap"><div class="v-main">${esc(m[1])}</div><div class="hz-sub">${esc(m[2])}</div></div>`;
+        return `<span class="v-main">${esc(s)}</span>`;
+      }
+      if (key === 'response') {
+        if (s.length <= 5 && !s.includes(' ')) return esc(s);
+        const parts = s.split(/\s+\/\s+/);
+        return `<div class="resp-wrap">${parts.map((pt, i) => `<div class="${i === 0 ? 'resp-main' : 'resp-sub'}">${esc(pt)}</div>`).join('')}</div>`;
+      }
+      if (key === 'brightness') {
+        const wrapB = (headHtml, subTxt) => `<div class="b-wrap"><div class="b-main">${headHtml}</div>${subTxt ? `<div class="b-sub">${esc(subTxt)}</div>` : ''}</div>`;
+        if (s.includes('/')) {
+          const parts = s.split(/\s*\/\s*/);
+          const a = parts[0], b = parts.slice(1).join(' / ');
+          const ma = a.match(/^([\d,]+)\s*(.*)$/);
+          const head = ma ? esc(ma[1]) + (ma[2] ? `<small>${esc(ma[2])}</small>` : '') : esc(a);
+          return wrapB(head, b);
+        }
+        const m = s.match(/^([\d,]+)\s*(.*)$/);
+        if (m && m[2]) {
+          const tail = m[2];
+          const tag = (tail.match(/^(峰值|典型|标准|SDR|HDR)/) || [null, ''])[1] || '';
+          const paren = (tail.match(/[（(].*?[）)]/) || [''])[0];
+          return wrapB(esc(m[1]) + (tag ? `<small>${esc(tag)}</small>` : ''), paren || tail);
+        }
+        return wrapB(esc(s), '');
+      }
+      if (key === 'hdr') {
+        const parts = s.split(/\s*·\s*/).filter(Boolean);
+        const pm = parts[0].match(/^(.*?)[（(](.*?)[）)]$/);
+        const mainFinal = (pm ? pm[1] : parts[0]).replace('DisplayHDR True Black ', 'True Black ');
+        const extra = pm ? [pm[2], ...parts.slice(1)] : parts.slice(1);
+        const weak = /^(不支持|无 VESA|仅 HDR)/.test(mainFinal);
+        return `<div class="hdr-wrap"><div class="hdr-main${weak ? ' weak' : ''}">${esc(mainFinal)}</div>${extra.map((e) => `<div class="hdr-sub">${esc(e)}</div>`).join('')}</div>`;
+      }
+      if (key === 'gamut') {
+        const parts = s.split(' / ');
+        return `<div class="gamut-wrap">${parts.map((pt, i) => `<div class="${i === 0 ? 'g-main' : 'g-sub'}">${esc(pt)}</div>`).join('')}</div>`;
+      }
+      if (key === 'port') {
+        return `<div class="port-wrap">${s.split(/\s*·\s*/).filter(Boolean).map((pt) => `<span class="port-pill">${esc(pt)}</span>`).join('')}</div>`;
+      }
+    }
+    return esc(s);
+  }
+
   /* ---------- 语义化排序解析（修复 MB/GB、TB/年、分辨率等伪数值排序） ---------- */
   function parseSortValue(catId, fieldKey, raw) {
     if (raw === undefined || raw === null) return { type: 'empty', v: 0 };
@@ -140,7 +248,7 @@
 
   // 各板块默认列对齐（优先使用 specs.js 中字段自身的 align / sortable）
   const LEFT_FIELDS = {
-    ssd: new Set(['media', 'interface', 'proto', 'nand', 'dram', 'seq', 'rand']),
+    motherboard: new Set(['support', 'usb']),
     monitor: new Set(['hdr', 'gamut', 'port']),
     psu: new Set(['conn']),
     cooling: new Set(['spec', 'socket']),
@@ -250,7 +358,7 @@
   }
   function renderChipsetPanel(cs) {
     if (!cs || !cs.rows || !cs.rows.length) return '';
-    let h = `<details class="panel chipset-fold" open>
+    let h = `<details class="panel chipset-fold">
       <summary>
         <span>${esc(cs.title)}</span>
         <span class="hint">${esc(cs.subtitle || '点击折叠/展开')}</span>
@@ -410,7 +518,7 @@
 
     // ===== 主区：板块头部 +（可选芯片组速查）+ 工具栏 + 表格 =====
     const benchCols = c.benchCols || [];
-    const splitBench = benchCols.length >= 3; // CPU 与 GPU 均为 3 个跑分列，独立成列
+    const splitBench = benchCols.length >= 2; // 有 2 个及以上跑分源时拆成独立可排序列（CPU / GPU / 内存 / 硬盘一致）
 
     let html = `
       <div class="view-head work-head">
@@ -452,8 +560,11 @@
           <th scope="col" class="col-model sortable" data-sort="name" aria-sort="none"><span class="th-in"><span class="th-label">型号</span><span class="th-unit">&nbsp;</span></span><span class="sort-arrow"></span></th>`;
 
     c.fields.forEach((f) => {
-      const cleanLabel = f.label.replace(/\s*[（(].*?[）)]/g, '').trim();
-      const unit = f.unit || '\u00a0';
+      const parenM = f.label.match(/[（(]([^（）()]+)[）)]/);
+      const cleanLabel = f.label.replace(/\s*[（(].*?[）)]/g, '').trim()
+        .replace(/\s*\/\s*/g, '/').replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2');
+      const unitRaw = f.unit || (parenM ? parenM[1] : '\u00a0');
+      const unit = unitRaw.replace(/\s*\/\s*/g, '/');
       const align = fieldAlign(c.id, f);
       const sortable = fieldSortable(c.id, f);
       html += `<th scope="col" class="col-${esc(f.key)} col-num align-${align}${sortable ? ' sortable' : ''}"${sortable ? ` data-sort="${esc(f.key)}" aria-sort="none"` : ''} title="${esc(f.label)}"><span class="th-in"><span class="th-label">${esc(cleanLabel)}</span><span class="th-unit">${esc(unit)}</span></span>${sortable ? '<span class="sort-arrow"></span>' : ''}</th>`;
@@ -467,8 +578,10 @@
         const shortTag = /PassMark/i.test(b.short) ? 'PM'
           : /GB6/i.test(b.short) ? 'G6'
           : /Blender/i.test(b.short) ? 'BL'
+          : /顺序读/.test(b.short) ? '读速'
+          : /延迟/.test(b.short) ? '延迟'
           : b.short.slice(0, 3);
-        html += `<th scope="col" class="col-bench col-num sortable" data-sort="bench${bi}" aria-sort="none" title="${esc(b.short)}"><span class="th-in"><span class="th-label">${esc(shortTag)}</span><span class="th-unit">&nbsp;</span></span><span class="sort-arrow"></span></th>`;
+        html += `<th scope="col" class="col-bench col-num sortable" data-sort="bench${bi}" aria-sort="none" title="${esc(b.short)}"><span class="th-in"><span class="th-label">${esc(shortTag)}</span><span class="th-unit">${esc(b.unit || '\u00a0')}</span></span><span class="sort-arrow"></span></th>`;
       });
     } else if (benchCols.length) {
       const benchShort = benchCols.map((b) => {
@@ -491,7 +604,8 @@
     const rowRecords = [];
 
     c.products.forEach((p, idx) => {
-      const metaBits = [p.form, p.socket, p.year].filter(Boolean).join(' · ');
+      const brandShort = String(p.brand).replace(/^([\u4e00-\u9fa5]+)\s+[A-Z][A-Za-z]+$/, '$1');
+      const metaBits = [c.id === 'ssd' ? null : p.form, p.socket, p.year].filter(Boolean).join(' · ');
       const badges = [
         p.gen ? `<span class="gen">${esc(p.gen)}</span>` : '',
         p.tag ? `<span class="tag${p.tagHot ? ' hot' : ''}">${esc(p.tag)}</span>` : '',
@@ -503,7 +617,7 @@
       let rowHtml = `<tr data-idx="${idx}">`;
       rowHtml += `<td class="cmp-cell"><input type="checkbox" class="cmp-cb" data-name="${esc(p.name)}" aria-label="加入对比：${esc(p.brand)} ${esc(p.name)}"></td>`;
       rowHtml += `<td class="model" title="${esc(tip)}">
-        <div class="mname"><span class="brand">${esc(p.brand)}</span><span class="mname-t">${esc(p.name)}</span></div>
+        <div class="mname" title="${esc(p.brand)} ${esc(p.name)}"><span class="brand">${esc(brandShort)}</span><span class="mname-t">${esc(p.name)}</span></div>
         <div class="meta"><span class="meta-text">${esc(metaBits)}</span>${badges}</div>
       </td>`;
 
@@ -535,7 +649,10 @@
           const shown = isNA ? '<em>—</em>' : `<a href="${esc(cmUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(tipCm)}">${esc(v)}</a>`;
           rowHtml += `<td class="val col-num align-${align} clearmr-cell">${shown}${mark}</td>`;
         } else {
-          rowHtml += `<td class="val col-num align-${align}">${v === undefined || v === '—' ? '<em>—</em>' : esc(v)}${mark}</td>`;
+          const txt = v === undefined ? '—' : String(v);
+          const vHtml = txt === '—' ? '<em>—</em>' : formatValHtml(c.id, f.key, txt);
+          const tipAttr = (c.id === 'ssd' || c.id === 'monitor' || c.id === 'motherboard') ? ` title="${esc(txt)}"` : '';
+          rowHtml += `<td class="val col-num align-${align} col-${esc(f.key)}"${tipAttr}>${vHtml}${mark}</td>`;
         }
         if (c.id === 'monitor' && f.key === 'res') {
           const ppi = DERIVED.ppi(v, p.values.size);
