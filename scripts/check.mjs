@@ -61,6 +61,25 @@ for (const c of D.categories) {
       }
     }
 
+    // 5b. ClearMR 与口碑/讨论延伸链接校验
+    if (p.values.clearmr !== undefined) {
+      const cv = String(p.values.clearmr);
+      if (cv !== '—' && !/^\d+$/.test(cv)) errors.push(`ClearMR 格式异常: ${c.name}/${p.name} = ${cv}`);
+    }
+    if (p.refs !== undefined) {
+      if (!Array.isArray(p.refs)) errors.push(`refs 必须为数组: ${c.name}/${p.name}`);
+      else {
+        const seenRefUrl = new Set();
+        for (const r of p.refs) {
+          if (!r || !r.label || !r.short || !/^https:\/\//.test(r.url || '') || !['review', 'forum'].includes(r.kind)) {
+            errors.push(`refs 条目格式异常: ${c.name}/${p.name} -> ${JSON.stringify(r)}`);
+          }
+          if (seenRefUrl.has(r.url)) errors.push(`refs 链接重复: ${c.name}/${p.name} -> ${r.url}`);
+          seenRefUrl.add(r.url);
+        }
+      }
+    }
+
     // 6. bench 格式校验
     if (p.bench) {
       for (const [k, v] of Object.entries(p.bench)) {
@@ -122,6 +141,16 @@ if (byId.ssd) {
       for (const k of Object.keys(p.cellNotes)) {
         if (!byId.ssd.fields.some((f) => f.key === k)) errors.push(`口径注释字段无效: ${p.name} -> ${k}`);
       }
+    }
+  }
+}
+
+// 9c. 显示器口碑/认证字段约束
+if (byId.monitor) {
+  if (!byId.monitor.fields.some((f) => f.key === 'clearmr')) errors.push('显示器缺少 clearmr 字段');
+  for (const p of byId.monitor.products) {
+    for (const k of Object.keys(p.cellNotes || {})) {
+      if (!byId.monitor.fields.some((f) => f.key === k)) errors.push(`显示器口径注释字段无效: ${p.name} -> ${k}`);
     }
   }
 }

@@ -674,3 +674,31 @@ table.spec .tag.new, .new {
 .changelog-row b { font-size: 13px; }
 .changelog-row p { margin: 3px 0 0; color: var(--muted); line-height: 1.6; }
 .cl-date { flex: none; font-family: var(--mono); font-size: 11px; color: var(--accent); }
+
+/* ---------- 显示器 ClearMR 与口碑/讨论锚点 ---------- */
+table.spec th.col-refs { min-width: 138px; text-align: center; }
+table.spec th.col-refs .th-in { align-items: center; }
+.refs-cell { min-width: 138px; max-width: 180px; }
+.refs-wrap { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center; }
+table.spec .ref-chip, .refs-note .ref-chip {
+  display: inline-block;
+  font-size: 10.5px;
+  line-height: 1.35;
+  padding: 1px 6px;
+  border-radius: 5px;
+  white-space: nowrap;
+  text-decoration: none;
+  font-weight: 600;
+}
+table.spec a.ref-review, .refs-note .ref-review {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid transparent;
+}
+table.spec a.ref-review:hover { border-color: var(--accent); }
+table.spec a.ref-forum, .refs-note .ref-forum {
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+}
+table.spec a.ref-forum:hover { color: var(--text); border-color: var(--muted); }

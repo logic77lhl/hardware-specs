@@ -45,7 +45,8 @@
     tbw: '↑ 耐久（HDD 为 TB/年，勿与 SSD TBW 混比）', warranty: '↑ 质保年限',
     refresh: '↑ 越高越流畅（注意原生/超频口径）', response: '↓ 越低拖影越少（注意 GtG/MPRT 口径）',
     brightness: '↑ 越高越亮（注意 APL 窗口口径）', rtings: '↑ RTINGS 实测总分（同方法版本内）',
-    noise: '↓ 越低越安静', ppi: '↑ 像素密度越高越细腻'
+    noise: '↓ 越低越安静', ppi: '↑ 像素密度越高越细腻',
+    clearmr: '↑ ClearMR 数字等级越高，CMR（清晰/模糊像素比）越高，拖影越少（VESA 分级，非响应时间 ms）'
   };
 
   const CAT_UI = {}; // 各板块状态与回调，供 URL 同步与对比抽屉使用
@@ -479,10 +480,14 @@
       const benchTitle = benchCols.map((b) => b.short).join(' / ');
       html += `<th scope="col" class="col-bench col-num sortable" data-sort="bench" aria-sort="none" title="${esc(benchTitle)}"><span class="th-in"><span class="th-label">跑分</span><span class="th-unit">${esc(benchShort)}</span></span><span class="sort-arrow"></span></th>`;
     }
+    if (c.id === 'monitor') {
+      html += `<th scope="col" class="col-refs"><span class="th-in"><span class="th-label">口碑 / 讨论</span><span class="th-unit">延伸核对</span></span></th>`;
+    }
     html += `<th scope="col" class="col-src"><span class="th-in"><span class="th-label">来源</span><span class="th-unit">&nbsp;</span></span></th></tr></thead><tbody>`;
 
     // 同步建立结构化行索引（杜绝空格子串撞车）
-    const totalCols = 3 + c.fields.length + (c.id === 'monitor' ? 1 : 0) + (splitBench ? benchCols.length : (benchCols.length ? 1 : 0));
+    // 3 = 对比勾选 + 型号 + 官方来源；显示器额外 2 列 = 派生 PPI + 口碑/讨论
+    const totalCols = 3 + c.fields.length + (c.id === 'monitor' ? 2 : 0) + (splitBench ? benchCols.length : (benchCols.length ? 1 : 0));
     const rowRecords = [];
 
     c.products.forEach((p, idx) => {
@@ -523,6 +528,12 @@
           const sk = p.rtingsSrc && BSRC[p.rtingsSrc];
           const shown = isNA ? '<em>N/A</em>' : (sk ? `<a href="${esc(sk.url)}" target="_blank" rel="noopener noreferrer" title="${esc(sk.label)}">${esc(v)}</a>` : esc(v));
           rowHtml += `<td class="val col-num align-${align} rtings-cell">${shown}${mark}</td>`;
+        } else if (f.key === 'clearmr') {
+          const isNA = v === undefined || v === '—' || v === 'N/A';
+          const cmUrl = c.clearmrUrl || 'https://www.clearmr.org/certified-products/';
+          const tipCm = 'VESA ClearMR 官方公开认证表（ClearMR 等级为 CMR 清晰/模糊像素比量级，非响应时间 ms）' + (cn ? ' · ' + cn : '');
+          const shown = isNA ? '<em>—</em>' : `<a href="${esc(cmUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(tipCm)}">${esc(v)}</a>`;
+          rowHtml += `<td class="val col-num align-${align} clearmr-cell">${shown}${mark}</td>`;
         } else {
           rowHtml += `<td class="val col-num align-${align}">${v === undefined || v === '—' ? '<em>—</em>' : esc(v)}${mark}</td>`;
         }
@@ -552,6 +563,13 @@
         sortMap.bench = parseSortValue(c.id, benchCols[0].key, p.bench && p.bench[benchCols[0].key]);
         rowHtml += `<td class="bench-cell col-num">${benchParts.join('')}</td>`;
       }
+      if (c.id === 'monitor') {
+        const refs = Array.isArray(p.refs) ? p.refs : [];
+        const rhtml = refs.length
+          ? `<div class="refs-wrap">` + refs.map((r) => `<a class="ref-chip ref-${esc(r.kind || 'forum')}" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="${esc(r.label)} · 核对于 ${esc(c.refsDate || DATA.meta.updated)}">${esc(r.short)}</a>`).join('') + `</div>`
+          : '<em>—</em>';
+        rowHtml += `<td class="refs-cell">${rhtml}</td>`;
+      }
       const s = SRC[p.src];
       rowHtml += `<td class="src"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.label)}">↗</a></td>`;
       rowHtml += `</tr>`;
@@ -566,6 +584,7 @@
       }
       const searchText = [
         p.name, p.brand, p.form, p.socket, p.chipset, p.gen, p.tag, p.note,
+        ...(Array.isArray(p.refs) ? p.refs.map((r) => r.label + ' ' + r.short) : []),
         ...Object.values(p.values || {})
       ].filter(Boolean).join(' ').toLowerCase();
       rowRecords.push({ idx, filterMap, sortMap, searchText });
@@ -578,6 +597,9 @@
     }
     if (c.fields.some((f) => f.key === 'price')) {
       html += `<div class="count price-note">价格口径：仅收录厂商官网一手标价或官方首发建议零售价，并标注核对日期；N/A 表示尚未核实，不抓第三方实时电商价，也不代表无价。</div>`;
+    }
+    if (c.id === 'monitor') {
+      html += `<div class="count price-note refs-note">口碑 / 讨论图例：<span class="ref-chip ref-review">实测</span> 第三方评测 / 设置指南（各站方法独立，分数不混算） · <span class="ref-chip ref-forum">讨论</span> 社区帖子 / 用户视频（个体体验参考，非故障率或热度统计） · 链接核对于 ${esc(c.refsDate || DATA.meta.updated)}</div>`;
     }
     if (c.priceNote) html += `<div class="count price-note">${esc(c.priceNote)}</div>`;
     if (c.benchNote) html += `<div class="count price-note">${esc(c.benchNote)}</div>`;
@@ -752,6 +774,7 @@
         if (c.id === 'monitor') {
           const i = cols.findIndex((x) => x.key === 'res');
           cols.splice(i + 1, 0, { key: 'ppi', label: 'PPI (派生)' });
+          cols.push({ key: 'refs', label: '口碑与讨论' });
         }
         benchCols.forEach((b) => cols.push({ key: 'bench_' + b.key, label: b.short }));
         cols.push({ key: 'src', label: '官方来源' });
@@ -763,6 +786,7 @@
         if (key === 'ppi') { const v = DERIVED.ppi(p.values.res, p.values.size); return v === null ? '—' : String(v); }
         if (key.startsWith('bench_')) return (p.bench && p.bench[key.slice(6)]) || 'N/A';
         if (key === 'src') return (SRC[p.src] && SRC[p.src].url) || '';
+        if (key === 'refs') return Array.isArray(p.refs) && p.refs.length ? p.refs.map((r) => r.label + ' ' + r.url).join(' ; ') : '—';
         const v = p.values[key];
         return v === undefined || v === null ? '—' : String(v);
       },
@@ -891,7 +915,7 @@
     const cat = ui.cat;
     const sel = cmpSelection[catId] || [];
     const items = sel.map((n) => cat.products.find((p) => p.name === n)).filter(Boolean);
-    const cols = ui.columns().filter((c) => c.key !== 'src');
+    const cols = ui.columns().filter((c) => c.key !== 'src' && c.key !== 'refs');
 
     let head = `<tr><th>对比项</th>${items.map((p) => `<th><span class="brand">${esc(p.brand)}</span><br>${esc(p.name)}</th>`).join('')}</tr>`;
     let rows = '';
