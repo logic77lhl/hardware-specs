@@ -527,6 +527,15 @@ const DATA = {
     'asus-z890-i': { label: 'ASUS ROG · Strix Z890-I Gaming WiFi 技术规格', url: 'https://rog.asus.com/motherboards/rog-strix/rog-strix-z890-i-gaming-wifi/' },
     'asus-b850m-plus': { label: 'ASUS · TUF Gaming B850M-PLUS WiFi 技术规格', url: 'https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b850m-plus-wifi/' },
     'asus-h810m-a': { label: 'ASUS · PRIME H810M-A 技术规格', url: 'https://www.asus.com/motherboards-components/motherboards/prime/prime-h810m-a/' },
+    'gigabyte-b850-elite': { label: 'GIGABYTE · B850 AORUS ELITE WIFI7 规格', url: 'https://www.gigabyte.com/Motherboard/B850-AORUS-ELITE-WIFI7-rev-1x' },
+    'asrock-b850-sl': { label: 'ASRock · B850 Steel Legend WiFi 规格', url: 'https://www.asrock.com/mb/AMD/B850%20Steel%20Legend%20WiFi/index.asp' },
+    'msi-x870e-carbon': { label: 'MSI · MPG X870E CARBON WIFI 规格', url: 'https://www.msi.com/Motherboard/MPG-X870E-CARBON-WIFI' },
+    'sf-leadex7-850': { label: 'Super Flower · LEADEX VII XG 850W', url: 'https://www.super-flower.com.tw/product-detail.php?id=129&lang=en&category=25' },
+    'fsp-vitagm-850': { label: 'FSP · VITA GM 850W 规格', url: 'https://www.fsplifestyle.com/en/product/VITAGM850W.html' },
+    'cm-mwe850-v3': { label: 'Cooler Master · MWE Gold 850 V3 ATX 3.1', url: 'https://www.coolermaster.com/en-global/products/mwe-gold-850-v3-atx-3-1/' },
+    'tt-gt-850': { label: 'Thermaltake · Toughpower GT 850W ATX 3.1', url: 'https://www.thermaltake.com/toughpower-gt-850w-atx-3-1.html' },
+    'seasonic-focus-gx750': { label: 'Seasonic · FOCUS GX-750 ATX 3.1', url: 'https://seasonic.com/focus-gx-atx-3-1/' },
+    'msi-a750gl': { label: 'MSI · MAG A750GL PCIE5', url: 'https://www.msi.com/Power-Supply/MAG-A750GL-PCIE5' },
   'gigabyte-a620m-gaming-x': { label: 'GIGABYTE · A620M GAMING X 规格', url: 'https://www.gigabyte.com/Motherboard/A620M-GAMING-X-rev-10/sp' },
   'msi-b760m-a-ddr4': { label: 'MSI · PRO B760M-A WIFI DDR4 规格', url: 'https://www.msi.com/Motherboard/PRO-B760M-A-WIFI-DDR4/Specification' },
     /* 电源 */
@@ -1191,6 +1200,126 @@ const DATA = {
           { platform: 'Intel', socket: 'LGA1700', chipset: 'H610', mem: 'D4/D5*', cpuOc: 'no', memOc: 'no', gpu5: 'no', nvme5: 'no', usb4: 'no', tier: '上代入门 · 无超频 / 单 M.2' },
         ],
       },
+      brandGuide: {
+        "title": "主板厂商格局 · 产品线定位与选购优先级",
+        "subtitle": "华硕 / 微星 / 技嘉 / 华擎四大一线 + 其他厂商",
+        "sections": [
+          {
+            "heading": "四大一线传统厂商与产品线",
+            "type": "cards",
+            "items": [
+              {
+                "name": "华硕 ASUS",
+                "tag": "一线头部",
+                "desc": "全球主板头部品牌，BIOS 与产品线最完整。",
+                "lines": [
+                  "ROG · 旗舰/电竞",
+                  "TUF Gaming · 中高端耐用",
+                  "PRIME · 主流家用办公"
+                ]
+              },
+              {
+                "name": "微星 MSI",
+                "tag": "一线电竞",
+                "desc": "与华硕并列的一线主力，电竞与供电口碑突出。",
+                "lines": [
+                  "MEG · 旗舰高端",
+                  "MPG · 中高端电竞",
+                  "MAG · 主流电竞（战斧/迫击炮）",
+                  "PRO · 商用办公"
+                ]
+              },
+              {
+                "name": "技嘉 GIGABYTE",
+                "tag": "一线老牌",
+                "desc": "传统一线主板大厂，产品覆盖面极广。",
+                "lines": [
+                  "AORUS · 高端电竞（雕牌）",
+                  "GAMING · 游戏主流",
+                  "UD · 耐用主流",
+                  "AERO · 创作者定位"
+                ]
+              },
+              {
+                "name": "华擎 ASRock",
+                "tag": "一线特色",
+                "desc": "性价比与特色产品突出，ITX / 小众 / 工作站常见。",
+                "lines": [
+                  "Taichi · 高端旗舰",
+                  "Steel Legend · 中高端",
+                  "Pro RS · 主流性价比",
+                  "Phantom Gaming · 电竞"
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "其他值得了解的厂商",
+            "type": "table",
+            "headers": [
+              "厂商",
+              "定位与特点"
+            ],
+            "rows": [
+              [
+                "七彩虹 Colorful",
+                "国内市场较强，主板与显卡均有完整布局"
+              ],
+              [
+                "映泰 BIOSTAR",
+                "老牌主板厂商，覆盖入门消费与工控领域"
+              ],
+              [
+                "铭瑄 MAXSUN",
+                "国内性价比装机市场常见"
+              ],
+              [
+                "昂达 ONDA",
+                "主打入门级消费市场"
+              ],
+              [
+                "梅捷 SOYO",
+                "国内入门级装机市场"
+              ],
+              [
+                "精英 ECS",
+                "老牌主板与整机硬件厂商"
+              ]
+            ]
+          },
+          {
+            "heading": "按装机优先级快速关注",
+            "type": "table",
+            "headers": [
+              "定位需求",
+              "优先关注的厂商"
+            ],
+            "rows": [
+              [
+                "高端旗舰",
+                "华硕、微星、技嘉、华擎"
+              ],
+              [
+                "中高端游戏",
+                "华硕、微星、技嘉"
+              ],
+              [
+                "主流家用",
+                "华硕、微星、技嘉、华擎"
+              ],
+              [
+                "性价比装机",
+                "七彩虹、铭瑄、映泰"
+              ],
+              [
+                "ITX / 小型主机",
+                "华硕、技嘉、华擎、微星"
+              ]
+            ]
+          }
+        ],
+        "note": "提示：选主板不能只看品牌 Logo，务必结合 CPU 插槽、芯片组、供电相数、内存类型、BIOS 与扩展接口综合判断。"
+      },
       filters: [{ key: 'platform', label: '平台' }, { key: 'socket', label: '插槽' }, { key: 'ddr', label: '内存' }, { key: 'form', label: '板型' }, { key: 'wifi', label: '无线' }, { key: 'brand', label: '品牌' }, { key: 'chipset', label: '芯片组' }],
       fields: [
         { key: 'chipset', label: '芯片组', align: 'center' },
@@ -1255,6 +1384,21 @@ const DATA = {
           name: 'A620M Gaming X', brand: 'GIGABYTE', platform: 'AMD', socket: 'AM5', chipset: 'A620', ddr: 'DDR5', form: 'Micro-ATX', wifi: '无', year: '2023', src: 'gigabyte-a620m-gaming-x',
           values: { chipset: 'A620', support: 'Ryzen 9000 / 8000 / 7000', sockets: 'DDR5 · 4槽 / 256GB', power: '8+2+1', lan: '1GbE', wifi: '无', pcie: 'PCIe 4.0 x16', m2: '1 (1×G4)', usb: 'USB 5G C', sata: '4', form: 'Micro-ATX' },
           note: 'AM5 入门板；A620 不支持 CPU 超频；单 M.2 插槽；AX 版另带无线。',
+        },
+        {
+          name: 'MPG X870E Carbon WiFi', brand: 'MSI', platform: 'AMD', socket: 'AM5', chipset: 'X870E', ddr: 'DDR5', form: 'ATX', wifi: 'Wi-Fi 7', year: '2024', src: 'msi-x870e-carbon',
+          values: { chipset: 'X870E', support: 'Ryzen 9000 / 8000 / 7000', sockets: 'DDR5 · 4槽 / 256GB', power: '18+2+1 (110A)', lan: '5GbE', wifi: 'Wi-Fi 7', pcie: 'PCIe 5.0 x16', m2: '4 (2×G5 + 2×G4)', usb: '2×USB4 40G', sata: '4', form: 'ATX' },
+          note: '微星 MPG 次旗舰；双有线（5GbE + 2.5GbE）+ Wi-Fi 7 / BT5.4；2×后置 USB4 40Gbps；2×Gen5 M.2。',
+        },
+        {
+          name: 'B850 AORUS Elite WiFi7', brand: 'GIGABYTE', platform: 'AMD', socket: 'AM5', chipset: 'B850', ddr: 'DDR5', form: 'ATX', wifi: 'Wi-Fi 7', year: '2025', src: 'gigabyte-b850-elite',
+          values: { chipset: 'B850', support: 'Ryzen 9000 / 8000 / 7000', sockets: 'DDR5 · 4槽 / 256GB', power: '14+2+2 (60A)', lan: '2.5GbE', wifi: 'Wi-Fi 7', pcie: 'PCIe 5.0 x16', m2: '3 (1×G5 + 2×G4)', usb: '后置USB-C 10G*', sata: '4', form: 'ATX' },
+          note: '技嘉 AORUS 主流雕；14+2+2 数字供电；2.5GbE + Wi-Fi 7 定向天线；快拆显卡槽与 M.2 散热装甲。*无板载 USB4。',
+        },
+        {
+          name: 'B850 Steel Legend WiFi', brand: 'ASRock', platform: 'AMD', socket: 'AM5', chipset: 'B850', ddr: 'DDR5', form: 'ATX', wifi: 'Wi-Fi 7', year: '2025', src: 'asrock-b850-sl',
+          values: { chipset: 'B850', support: 'Ryzen 9000 / 8000 / 7000', sockets: 'DDR5 · 4槽 / 256GB', power: '14+2+1 (80A)', lan: '2.5GbE', wifi: 'Wi-Fi 7', pcie: 'PCIe 5.0 x16', m2: '4 (1×G5 + 3×G4)', usb: '后置20G C / 前置20G C*', sata: '4', form: 'ATX' },
+          note: '华擎钢铁传奇白色主板；4×M.2（1×Gen5 + 3×Gen4）；Wi-Fi 7 + 2.5GbE；*无板载 USB4（具体后置口率以官网规格表为准）。',
         },
         {
           name: 'MAG Z890 Tomahawk WiFi', brand: 'MSI', platform: 'Intel', socket: 'LGA1851', chipset: 'Z890', ddr: 'DDR5', form: 'ATX', wifi: 'Wi-Fi 7', year: '2024', src: 'msi-z890',
@@ -1397,47 +1541,298 @@ const DATA = {
 
     {
       id: 'psu', name: '电源', cnName: '电源 PSU',
-      tagline: '稳定供电的底座',
-      summary: '额定功率、80 PLUS 认证、ATX 3.1 / PCIe 5.1 接口、质保。',
-      intro: '电源量化看额定功率、转换效率认证（80 PLUS）、ATX 规范版本与新显卡所需的 12V-2×6（PCIe 5.1）接口，以及质保年限。',
+      tagline: '稳定供电的底座 · 认准平台用料与 OEM 背景',
+      summary: '额定功率、80 PLUS / Cybenetics 认证、ATX 3.1 / 12V-2×6 接口、质保与幕后代工格局。',
+      intro: '电源品牌不等于实际制造商——选电源优先看平台用料、ATX 3.1 / 原生 12V-2×6、保护机制与长质保。下表覆盖 8 大主流品牌，并附国内外品牌与 OEM/ODM 制造商速查。',
       primer: {
         what: '把市电转成各部件需要的直流电。最容易被忽视、但出问题最致命的部件——劣质电源可能烧毁整机。',
-        core: '额定功率要覆盖整机峰值并留 20–30% 余量；80 PLUS / Cybenetics 认证代表转换效率（金牌/白金更省电低热）；ATX 3.1 / PCIe 5.1 支持新显卡瞬时功耗；原生 12V-2×6 接口可直连 RTX 50 系。',
-        diff: 'ATX 3.0/3.1 是为新显卡（12VHPWR / 12V-2×6）设计的规范，老 ATX 2.x 电源需转接线。注意区分 RM1000x 2024 版（ATX 3.1）与旧版（3.0）、Pure Power 12 M（3.0）与 Pure Power 12（3.1）。',
-        choose: '按 CPU+GPU 峰值功耗加 100–200W 余量选：主流配置 650–850W，高端 RTX 5090 配置建议 1000W 以上。优先 ATX 3.1 + 原生 12V-2×6，认准金牌以上认证与长质保。'
+        core: '按 CPU + GPU 峰值功耗留 20–30% 余量；优先 ATX 3.1 + 原生 12V-2×6；认准 80 PLUS / Cybenetics 金牌及以上与完整保护机制（OCP/OVP/UVP/OPP/SCP/OTP）。',
+        diff: 'ATX 3.0/3.1 为新一代显卡瞬时功耗设计。注意同一品牌不同系列/批次可能换用不同代工平台，买前核对具体型号（如 RM1000x 2024 版为 ATX 3.1，旧版为 3.0）。',
+        choose: '主流配置 650–850W，高端 RTX 5090 配置建议 1000W 以上。优先选 7–10 年及以上质保的产品，平台与用料比品牌 Logo 更重要。',
       },
       dimensions: [
-        { k: '额定功率', d: '持续输出功率（W），需覆盖整机峰值并留余量。' },
-        { k: '80 PLUS 认证', d: '转换效率等级（金牌/白金等），越高越省电低热。' },
-        { k: 'ATX 规范', d: 'ATX 3.0/3.1 支持新显卡瞬时功耗与 12V-2×6 接口。' },
-        { k: '接口', d: '12V-2×6 (PCIe 5.1) 供电接口数量，决定能否直连新卡。' },
-        { k: '质保', d: '质保年限，反映用料与厂商信心。' }
+        { k: '额定功率', d: '持续输出功率（W），需覆盖整机峰值并留 20–30% 余量。' },
+        { k: '80 PLUS / Cybenetics', d: '转换效率等级（金牌/白金/钛金），仅反映效率，不等同于整体用料品质。' },
+        { k: 'ATX 规范', d: 'ATX 3.0/3.1 支持新显卡瞬时峰值功耗与 12VHPWR / 12V-2×6 接口。' },
+        { k: '12V-2×6 接口', d: 'PCIe 5.1 改良供电口，安全性优于早期 12VHPWR；注意核对单线额定功率（450W / 600W）。' },
+        { k: '平台与代工属性', d: '区分自有研发制造（海韵/振华/全汉等）与品牌方委托 OEM/ODM 定制。' },
+        { k: '质保', d: '通常建议优先考虑 7–10 年及以上质保的产品。' },
       ],
-      filters: [{ key: 'brand', label: '品牌' }],
+      brandGuide: {
+        "title": "电源品牌、幕后 OEM/ODM 制造商与 6 步选购优先级",
+        "subtitle": "品牌 ≠ 实际制造商 · 覆盖 8 大主流品牌 / 国内品牌 / 上游代工",
+        "sections": [
+          {
+            "heading": "主流 DIY 电源品牌与代表系列",
+            "type": "cards",
+            "items": [
+              {
+                "name": "海韵 Seasonic",
+                "tag": "自有+代工",
+                "desc": "老牌专业电源厂商，既做自有品牌也为他人代工，高端口碑极高。",
+                "lines": [
+                  "PRIME（钛金/白金旗舰）",
+                  "VERTEX（ATX 3.1 高端）",
+                  "FOCUS（主流金牌）"
+                ]
+              },
+              {
+                "name": "海盗船 Corsair",
+                "tag": "中高端主力",
+                "desc": "DIY 中高端市场份额高，型号覆盖清晰。",
+                "lines": [
+                  "AX / HX（旗舰/高端）",
+                  "RMx / RM（主流金牌）"
+                ]
+              },
+              {
+                "name": "振华 Super Flower",
+                "tag": "自有平台",
+                "desc": "台湾老牌电源厂商，以自有平台技术与高端用料闻名。",
+                "lines": [
+                  "LEADEX VII（ATX 3.1 金牌）",
+                  "LEADEX 系列"
+                ]
+              },
+              {
+                "name": "全汉 FSP",
+                "tag": "自有+OEM",
+                "desc": "老牌设计制造商，覆盖消费级、工业级与服务器电源。",
+                "lines": [
+                  "VITA GM（ATX 3.1 主流）",
+                  "Hydro Ti / PTM 系列"
+                ]
+              },
+              {
+                "name": "酷冷至尊 Cooler Master",
+                "tag": "综合 DIY",
+                "desc": "覆盖中端到高端，电源/散热/机箱全线布局。",
+                "lines": [
+                  "MWE Gold V3（主流 ATX 3.1）",
+                  "V / GX 系列"
+                ]
+              },
+              {
+                "name": "be quiet!",
+                "tag": "德国静音",
+                "desc": "主打低噪音表现，中高端定位明确。",
+                "lines": [
+                  "Dark Power（钛金旗舰）",
+                  "Straight Power / Pure Power"
+                ]
+              },
+              {
+                "name": "曜越 Thermaltake",
+                "tag": "产品线丰富",
+                "desc": "覆盖主流至高端，雪白版与 ATX 3.1 型号齐全。",
+                "lines": [
+                  "Toughpower GF / GT 系列"
+                ]
+              },
+              {
+                "name": "微星 MSI",
+                "tag": "板卡联动",
+                "desc": "电源线完整，与自家主板/机箱生态配套。",
+                "lines": [
+                  "MPG A-G（中高端）",
+                  "MAG A-GL（主流）"
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "国内常见电源品牌",
+            "type": "table",
+            "headers": [
+              "品牌",
+              "特点"
+            ],
+            "rows": [
+              [
+                "长城 Great Wall",
+                "老牌电源厂商，覆盖消费级与工业级"
+              ],
+              [
+                "航嘉 Huntkey",
+                "国内知名度高，产品覆盖面广"
+              ],
+              [
+                "鑫谷 Segotep",
+                "主流与性价比装机市场常见"
+              ],
+              [
+                "安钛克 Antec",
+                "老牌 DIY 品牌"
+              ],
+              [
+                "利民 Thermalright",
+                "以散热器闻名，也布局电源产品"
+              ],
+              [
+                "九州风神 DeepCool",
+                "散热、机箱、电源多线布局"
+              ]
+            ]
+          },
+          {
+            "heading": "真正值得关注的幕后制造商（OEM / ODM）",
+            "type": "table",
+            "headers": [
+              "制造商",
+              "说明"
+            ],
+            "rows": [
+              [
+                "海韵 Seasonic",
+                "自有品牌，同时也为多家高端品牌代工"
+              ],
+              [
+                "全汉 FSP",
+                "自有品牌及消费/工业/服务器 OEM·ODM"
+              ],
+              [
+                "振华 Super Flower",
+                "自有品牌及部分代工业务"
+              ],
+              [
+                "台达 Delta",
+                "大型专业电源制造商"
+              ],
+              [
+                "群光 Chicony",
+                "电源及电子产品制造商"
+              ],
+              [
+                "伟创力 Flex",
+                "大型电子制造服务商"
+              ],
+              [
+                "康舒 AcBel",
+                "专业电源制造商"
+              ]
+            ]
+          },
+          {
+            "heading": "买电源 6 步优先级",
+            "type": "table",
+            "headers": [
+              "顺序",
+              "关注点",
+              "说明"
+            ],
+            "rows": [
+              [
+                "1",
+                "平台与实际用料",
+                "比品牌 Logo 更重要；同品牌不同系列/批次可能换平台"
+              ],
+              [
+                "2",
+                "ATX 3.0 / ATX 3.1",
+                "关系新一代显卡瞬时峰值功耗与 12V-2×6 供电安全"
+              ],
+              [
+                "3",
+                "80 PLUS / Cybenetics",
+                "代表转换效率（省电低热），但不代表整体品质"
+              ],
+              [
+                "4",
+                "保护机制",
+                "核对是否齐全：OCP / OVP / UVP / OPP / SCP / OTP"
+              ],
+              [
+                "5",
+                "质保年限",
+                "建议优先考虑 7–10 年及以上质保的产品"
+              ],
+              [
+                "6",
+                "实际功率余量",
+                "结合 CPU + GPU 峰值功耗留 20–30% 余量"
+              ]
+            ]
+          }
+        ],
+        "note": "注：由于同一品牌不同批次/型号可能采用不同代工方案，未逐款拆解核实的型号不在数据表中强行标注具体代工厂名，仅区分「自有研发制造」与「品牌定制/OEM」。"
+      },
+      filters: [{ key: 'brand', label: '品牌' }, { key: 'wattCat', label: '功率档' }, { key: 'atx', label: '规范' }],
       fields: [
-        { key: 'watt', label: '功率', unit: 'W' },
-        { key: 'cert', label: '认证' },
-        { key: 'atx', label: '规范' },
-        { key: 'conn', label: '12V-2×6' },
-        { key: 'warranty', label: '质保', unit: '年' }
+        { key: 'watt', label: '功率', unit: 'W', align: 'center' },
+        { key: 'cert', label: '认证', align: 'center', sortable: false },
+        { key: 'atx', label: '规范', align: 'center' },
+        { key: 'conn', label: '12V-2×6', align: 'left', sortable: false },
+        { key: 'maker', label: '制造属性', align: 'center', sortable: false },
+        { key: 'warranty', label: '质保', unit: '年', align: 'center' },
       ],
       products: [
-        { name: 'RM850x (2024)', brand: 'Corsair', year: '2024', src: 'corsair-rm850x', values: { watt: '850', cert: 'Cybenetics 金牌', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6 (600W)', warranty: '10' }, note: '2024 版 ATX 3.1 / Cybenetics 金牌（零售常称 80PLUS 金牌）；原生 12V-2×6。' },
-        { name: 'PRIME TX-1000', brand: 'Seasonic', year: '2021', src: 'seasonic-tx1000', values: { watt: '1000', cert: '80PLUS 钛金', atx: 'ATX 3.0', conn: '12VHPWR (600W)', warranty: '12' }, note: '钛金旗舰；1000W 为上一代 ATX 3.0 + 12VHPWR（非原生 12V-2×6）；12 年质保。' },
-        { name: 'Dark Power 13 1000W', brand: 'be quiet!', year: '2023', src: 'bequiet-dp13', values: { watt: '1000', cert: '80PLUS 钛金', atx: 'ATX 3.1', conn: '1× 12V-2×6 (600W)', warranty: '10' }, note: '当前官方页为 ATX 3.1 + 12V-2×6；早期批次为 3.0 + 12VHPWR，购买核对批次。' },
-        { name: 'MPG A850G PCIE5', brand: 'MSI', year: '2022', src: 'msi-a850g', values: { watt: '850', cert: '80PLUS 金牌', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6 (600W)', warranty: '10' }, note: '当前官方页 ATX 3.1 READY + 原生 12V-2×6；早期批次为 ATX 3.0。' },
-        { name: 'RM1000x (2024)', brand: 'Corsair', year: 2024, src: 'corsair-rm1000x',
-          values: { watt: '1000', cert: 'Cybenetics 金牌', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6 (600W)', warranty: '10' },
-          note: '2024 版为 ATX 3.1 / Cybenetics 金牌；旧版为 ATX 3.0 / 80PLUS 金牌，勿混淆。' },
-        { name: 'VERTEX GX-850', brand: 'Seasonic', year: 2024, src: 'seasonic-vertex',
-          values: { watt: '850', cert: '80PLUS 金牌', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6', warranty: '12' },
-          note: 'Cybenetics 效率白金、噪音 A；135mm FDB 风扇；12 年质保。' },
-        { name: 'Pure Power 12 M 850W', brand: 'be quiet!', year: 2023, src: 'bequiet-pp12m',
-          values: { watt: '850', cert: '80PLUS 金牌', atx: 'ATX 3.0', conn: '支持 PCIe 5.1 显卡', warranty: '10' },
-          note: '注意：不带 M 的 Pure Power 12 850W 才是 ATX 3.1 版本；12V-2×6 字样官网未明确。' }
-      ]
+        {
+          name: 'PRIME TX-1000', brand: 'Seasonic', wattCat: '1000W', atx: 'ATX 3.0', year: '2021', src: 'seasonic-tx1000',
+          values: { watt: '1000', cert: '80PLUS 钛金', atx: 'ATX 3.0', conn: '12VHPWR (600W)', maker: '自有（海韵）', warranty: '12' },
+          note: '钛金旗舰；1000W 为上一代 ATX 3.0 + 12VHPWR（非原生 12V-2×6）；12 年质保。',
+        },
+        {
+          name: 'Dark Power 13 1000W', brand: 'be quiet!', wattCat: '1000W', atx: 'ATX 3.1', year: '2023', src: 'bequiet-dp13',
+          values: { watt: '1000', cert: '80PLUS 钛金', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6 (600W)', maker: '品牌定制/OEM', warranty: '10' },
+          note: '当前官方页为 ATX 3.1 + 12V-2×6；早期批次为 3.0 + 12VHPWR，购买核对批次。',
+        },
+        {
+          name: 'RM1000x (2024)', brand: 'Corsair', wattCat: '1000W', atx: 'ATX 3.1', year: '2024', src: 'corsair-rm1000x',
+          values: { watt: '1000', cert: 'Cybenetics 金牌', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6 (600W)', maker: '品牌定制/OEM', warranty: '10' },
+          note: '2024 版为 ATX 3.1 / Cybenetics 金牌；旧版为 ATX 3.0 / 80PLUS 金牌，勿混淆。',
+        },
+        {
+          name: 'VERTEX GX-850', brand: 'Seasonic', wattCat: '850W', atx: 'ATX 3.1', year: '2024', src: 'seasonic-vertex',
+          values: { watt: '850', cert: '80PLUS 金牌', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6', maker: '自有（海韵）', warranty: '12' },
+          note: 'Cybenetics 效率白金、噪音 A；135mm FDB 风扇；12 年质保。',
+        },
+        {
+          name: 'RM850x (2024)', brand: 'Corsair', wattCat: '850W', atx: 'ATX 3.1', year: '2024', src: 'corsair-rm850x',
+          values: { watt: '850', cert: 'Cybenetics 金牌', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6 (600W)', maker: '品牌定制/OEM', warranty: '10' },
+          note: '2024 版 ATX 3.1 / Cybenetics 金牌（零售常称 80PLUS 金牌）；原生 12V-2×6。',
+        },
+        {
+          name: 'Leadex VII XG 850W', brand: 'Super Flower', wattCat: '850W', atx: 'ATX 3.1', year: '2024', src: 'sf-leadex7-850',
+          values: { watt: '850', cert: '80PLUS 金牌*', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6 (600W)', maker: '自有（振华）', warranty: '10' },
+          note: '*同时获 Cybenetics 白金认证；全日系 105°C 电容；140mm FDB 启停风扇。',
+        },
+        {
+          name: 'VITA GM 850W', brand: 'FSP', wattCat: '850W', atx: 'ATX 3.1', year: '2024', src: 'fsp-vitagm-850',
+          values: { watt: '850', cert: '80PLUS 金牌', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6 (600W)', maker: '自有（全汉）', warranty: '10' },
+          note: 'Cybenetics 金牌 / 噪音 A；105°C 日系主电容；全套工业级保护（OCP/OVP/OPP/OTP/SCP/UVP）。',
+        },
+        {
+          name: 'MPG A850G PCIE5', brand: 'MSI', wattCat: '850W', atx: 'ATX 3.1', year: '2022', src: 'msi-a850g',
+          values: { watt: '850', cert: '80PLUS 金牌', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6 (600W)', maker: '品牌定制/OEM', warranty: '10' },
+          note: '当前官方页 ATX 3.1 READY + 原生 12V-2×6；早期批次为 ATX 3.0。',
+        },
+        {
+          name: 'MWE Gold 850 V3 ATX 3.1', brand: 'Cooler Master', wattCat: '850W', atx: 'ATX 3.1', year: '2024', src: 'cm-mwe850-v3',
+          values: { watt: '850', cert: '80PLUS 金牌', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6 (450W)', maker: '品牌定制/OEM', warranty: '10' },
+          note: '主流性价比 ATX 3.1 金牌；全模组版享 10 年质保（注意单线标注 450W，另有非模组区域版）。',
+        },
+        {
+          name: 'Toughpower GT 850W', brand: 'Thermaltake', wattCat: '850W', atx: 'ATX 3.1', year: '2024', src: 'tt-gt-850',
+          values: { watt: '850', cert: '80PLUS 金牌', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6 (600W)', maker: '品牌定制/OEM', warranty: '5' },
+          note: '定位亲民的全模组 ATX 3.1 金牌（另有白色 Snow 版）；120mm 液压启停风扇；5 年质保。',
+        },
+        {
+          name: 'Pure Power 12 M 850W', brand: 'be quiet!', wattCat: '850W', atx: 'ATX 3.0', year: '2023', src: 'bequiet-pp12m',
+          values: { watt: '850', cert: '80PLUS 金牌', atx: 'ATX 3.0', conn: '支持 PCIe 5.1 显卡', maker: '品牌定制/OEM', warranty: '10' },
+          note: '注意：不带 M 的 Pure Power 12 850W 才是 ATX 3.1；12V-2×6 字样官网未明确。',
+        },
+        {
+          name: 'FOCUS GX-750 (ATX 3.1)', brand: 'Seasonic', wattCat: '750W', atx: 'ATX 3.1', year: '2024', src: 'seasonic-focus-gx750',
+          values: { watt: '750', cert: '80PLUS 金牌', atx: 'ATX 3.1', conn: '1× 原生 12V-2×6', maker: '自有（海韵）', warranty: '10' },
+          note: '750W 经典升级 ATX 3.1；140mm 短机身 + OptiSink 散热设计；全套保护机制；10 年质保。',
+        },
+        {
+          name: 'MAG A750GL PCIE5', brand: 'MSI', wattCat: '750W', atx: 'ATX 3.0/3.1*', year: '2023', src: 'msi-a750gl',
+          values: { watt: '750', cert: '80PLUS 金牌', atx: 'ATX 3.0/3.1*', conn: '1× 16-pin (12VHPWR/2×6)', maker: '品牌定制/OEM', warranty: '10' },
+          note: '*早期批次 ATX 3.0 / 12VHPWR，新批次适配 ATX 3.1 / 12V-2×6；全模组 120mm FDB 风扇。',
+        },
+      ],
     },
-
     {
       id: 'cooling', name: '散热', cnName: '散热器',
       tagline: '压制功耗与噪音',

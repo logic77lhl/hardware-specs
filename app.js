@@ -220,6 +220,41 @@
     return h;
   }
 
+  /* ---------- 厂商格局 / 选购指南渲染（主板 / 电源等） ---------- */
+  function renderBrandGuide(bg) {
+    if (!bg || !bg.sections || !bg.sections.length) return '';
+    let h = `<details class="panel brand-guide-fold">
+      <summary>
+        <span>${esc(bg.title)}</span>
+        <span class="hint">${esc(bg.subtitle || '点击展开')}</span>
+      </summary>
+      <div class="bg-body">`;
+    bg.sections.forEach((sec) => {
+      h += `<div class="bg-sec"><div class="bg-heading">${esc(sec.heading)}</div>`;
+      if (sec.type === 'cards') {
+        h += `<div class="bg-cards">`;
+        sec.items.forEach((it) => {
+          h += `<div class="bg-card">
+            <div class="bg-card-hd"><b>${esc(it.name)}</b><span class="brand-pill">${esc(it.tag)}</span></div>
+            <div class="bg-card-desc">${esc(it.desc)}</div>
+            <ul class="bg-lines">${it.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+          </div>`;
+        });
+        h += `</div>`;
+      } else if (sec.type === 'table') {
+        h += `<div class="bg-table-wrap"><table class="spec bg-table"><thead><tr>${sec.headers.map((th) => `<th class="align-left">${esc(th)}</th>`).join('')}</tr></thead><tbody>`;
+        sec.rows.forEach((row) => {
+          h += `<tr>${row.map((cell, ci) => `<td class="align-left${ci === 0 ? ' bg-k' : ''}">${esc(cell)}</td>`).join('')}</tr>`;
+        });
+        h += `</tbody></table></div>`;
+      }
+      h += `</div>`;
+    });
+    if (bg.note) h += `<div class="chipset-note">${esc(bg.note)}</div>`;
+    h += `</div></details>`;
+    return h;
+  }
+
   /* ---------- 渲染单个部件视图 ---------- */
   function renderCategory(c) {
     const host = document.querySelector('#view-' + c.id + ' .wrap');
@@ -329,6 +364,7 @@
       </div>`;
 
     if (c.chipsets) html += renderChipsetPanel(c.chipsets);
+    if (c.brandGuide) html += renderBrandGuide(c.brandGuide);
 
     html += `
       <div class="table-toolbar">
