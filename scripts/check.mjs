@@ -113,11 +113,40 @@ if (D.knowledge) {
   }
 }
 
+// 9b. 硬盘命名与口径注释
+if (byId.ssd) {
+  for (const p of byId.ssd.products) {
+    if (!/\d+(GB|TB)/i.test(p.name)) errors.push(`硬盘型号名缺容量档: ${p.name}`);
+    if (p.cellNotes) {
+      for (const k of Object.keys(p.cellNotes)) {
+        if (!byId.ssd.fields.some((f) => f.key === k)) errors.push(`口径注释字段无效: ${p.name} -> ${k}`);
+      }
+    }
+  }
+}
+
 // 10. 孤儿来源提醒
 const orphanSrc = Object.keys(D.sources).filter((k) => !usedSrc.has(k));
 const orphanBench = Object.keys(D.benchSources).filter((k) => !usedBench.has(k));
 if (orphanSrc.length) warnings.push(`未引用官方源 (${orphanSrc.length}): ${orphanSrc.join(', ')}`);
 if (orphanBench.length) warnings.push(`未引用跑分源 (${orphanBench.length}): ${orphanBench.join(', ')}`);
+
+// 11. README 统计与数据一致
+const readmePath = path.join(ROOT, 'README.md');
+if (fs.existsSync(readmePath)) {
+  const readme = fs.readFileSync(readmePath, 'utf8');
+  const m = readme.match(/\*\*(\d+)\s*板块\s*\/\s*(\d+)\s*型号\s*\/\s*(\d+)\s*官方源\s*\/\s*(\d+)\s*跑分源\*\*/);
+  const actual = [
+    D.categories.length,
+    D.categories.reduce((n, c) => n + c.products.length, 0),
+    Object.keys(D.sources).length,
+    Object.keys(D.benchSources).length
+  ];
+  if (!m) warnings.push('README 未找到「板块 / 型号 / 官方源 / 跑分源」统计行');
+  else if (m.slice(1).map(Number).join('/') !== actual.join('/')) {
+    errors.push(`README 统计与数据不一致：README=${m.slice(1).join('/')}，实际=${actual.join('/')}`);
+  }
+}
 
 if (warnings.length) {
   console.warn('[check] 提示 ' + warnings.length + ' 条:');

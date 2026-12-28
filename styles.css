@@ -407,15 +407,19 @@ table.spec thead th .sort-arrow { position: absolute; right: 3px; bottom: 2px; f
 
 table.spec tbody tr:hover { background: var(--surface-hover); }
 table.spec tbody tr:last-child td { border-bottom: 0; }
-table.spec th.col-model, table.spec td.model {
-  position: sticky; left: 0; z-index: 3; background: var(--surface);
+table.spec th.col-model, table.spec td.model,
+table.spec th.col-cmp, table.spec td.cmp-cell {
+  position: sticky; z-index: 3; background: var(--surface);
   box-shadow: 1px 0 0 var(--line);
 }
-table.spec thead th.col-model { z-index: 8; background: var(--surface-2); box-shadow: inset 0 -1px 0 var(--line), 1px 0 0 var(--line); }
+table.spec th.col-cmp, table.spec td.cmp-cell { left: 0; width: 38px; min-width: 38px; max-width: 38px; text-align: center; padding-left: 6px; padding-right: 6px; }
+table.spec th.col-model, table.spec td.model { left: 38px; }
+table.spec thead th.col-model, table.spec thead th.col-cmp { z-index: 8; background: var(--surface-2); box-shadow: inset 0 -1px 0 var(--line), 1px 0 0 var(--line); }
 table.spec thead th.col-model.sorted-asc, table.spec thead th.col-model.sorted-desc { background: var(--cat-soft, var(--accent-soft)); }
-table.spec tbody tr:hover td.model { background: var(--surface-hover); }
+table.spec tbody tr:hover td.model, table.spec tbody tr:hover td.cmp-cell { background: var(--surface-hover); }
 
 table.spec .col-model { width: 225px; min-width: 215px; max-width: 245px; }
+table.spec .cmp-cb { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; vertical-align: middle; }
 table.spec .model { white-space: nowrap; padding-left: 10px; }
 table.spec .model .mname { display: flex; align-items: center; gap: 5px; font-weight: 650; font-size: 12.5px; }
 table.spec .model .meta { display: flex; align-items: center; gap: 4px; max-width: 100%; overflow: hidden; font-size: 10px; color: var(--faint); margin-top: 2px; }
@@ -568,4 +572,92 @@ table.spec .bench-cell a:hover { color: var(--cat, var(--accent)); text-decorati
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- 口径角标 / 导出按钮 / 多选对比 ---------- */
+.caveat {
+  color: var(--accent-2);
+  font-weight: 700;
+  font-size: 10px;
+  margin-left: 2px;
+  cursor: help;
+  vertical-align: super;
+}
+.tool-btn {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tool-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.compare-bar {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+  z-index: 90; width: min(92vw, 860px);
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 12px; box-shadow: 0 10px 36px rgba(0, 0, 0, .18);
+}
+.compare-bar[hidden] { display: none; }
+.cmp-bar-inner { display: flex; align-items: center; gap: 10px; padding: 10px 14px; flex-wrap: wrap; }
+.cmp-bar-title { font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.cmp-chips { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.cmp-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--accent-soft); color: var(--accent);
+  border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 600;
+}
+.cmp-chip button { border: 0; background: none; color: inherit; cursor: pointer; font-size: 13px; line-height: 1; padding: 0; }
+.cmp-bar-actions { display: flex; gap: 6px; }
+.cmp-btn {
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--text);
+  border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 12px; cursor: pointer;
+}
+.cmp-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.cmp-btn.primary:hover { background: var(--accent-hover); }
+.cmp-btn:disabled { opacity: .45; cursor: not-allowed; }
+.compare-modal {
+  position: fixed; inset: 0; z-index: 100; display: none;
+  background: rgba(10, 18, 14, .55); padding: 24px;
+}
+.compare-modal.open { display: flex; align-items: center; justify-content: center; }
+.cmp-dialog {
+  width: min(96vw, 1180px); max-height: 90vh; display: flex; flex-direction: column;
+  background: var(--surface); border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+  overflow: hidden;
+}
+.cmp-dialog-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.cmp-dialog-hd h3 { margin: 0 0 4px; font-size: 16px; }
+.cmp-dialog-hd p { margin: 0; font-size: 11.5px; color: var(--muted); }
+.cmp-close { border: 0; background: none; font-size: 22px; line-height: 1; color: var(--muted); cursor: pointer; }
+.cmp-dialog-body { overflow: auto; flex: 1; }
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.cmp-table th, .cmp-table td { border-bottom: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+.cmp-table thead th { position: sticky; top: 0; background: var(--surface-2); z-index: 2; font-size: 12.5px; }
+.cmp-table tbody th { width: 160px; font-weight: 600; color: var(--muted); background: var(--surface-2); }
+.cmp-table tbody th small { display: block; font-weight: 400; font-size: 10px; color: var(--accent); }
+.cmp-table tr.diff td { background: var(--accent-soft); font-weight: 600; }
+.cmp-table tr.same td { color: var(--muted); }
+.cmp-table td em { color: var(--faint); font-style: normal; }
+.cmp-dialog-ft { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.cmp-dialog-ft details { font-size: 11.5px; color: var(--muted); }
+.cmp-dialog-ft summary { cursor: pointer; }
+.cmp-dialog-ft ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.6; }
+.cmp-dialog-btns { display: flex; gap: 8px; }
+.hw-toast {
+  position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%) translateY(8px);
+  z-index: 120; background: var(--text); color: var(--surface);
+  padding: 8px 14px; border-radius: 8px; font-size: 12px; opacity: 0; pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.hw-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (max-width: 600px) {
+  .tool-btn { padding: 4px 6px; font-size: 10px; }
+  .compare-modal { padding: 8px; }
+  .cmp-dialog-hd, .cmp-dialog-ft { padding: 10px 12px; }
+  .cmp-table th, .cmp-table td { padding: 6px 8px; font-size: 11px; }
+  .cmp-table tbody th { width: 110px; }
 }

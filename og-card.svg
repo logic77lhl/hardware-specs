@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#f6f8f6"/>
+  <rect x="0" y="0" width="1200" height="14" fill="#1f5f4b"/>
+  <rect x="72" y="84" width="72" height="72" rx="16" fill="#1f5f4b"/>
+  <text x="108" y="132" font-family="Arial,sans-serif" font-size="30" font-weight="700" text-anchor="middle" fill="#ffffff">HW</text>
+  <text x="168" y="120" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="34" font-weight="700" fill="#1c1c1a">硬件规格速览</text>
+  <text x="168" y="150" font-family="Consolas,monospace" font-size="17" letter-spacing="2" fill="#5f635e">HARDWARE SPECS · 量化指标</text>
+  <text x="72" y="272" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="64" font-weight="700" fill="#1c1c1a">电脑硬件，<tspan fill="#1f5f4b">量化</tspan>看清。</text>
+  <text x="72" y="330" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="24" fill="#5f635e">CPU · GPU · 内存 · 硬盘 · 主板 · 显示器 · 电源 · 散热</text>
+  <text x="72" y="378" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="20" fill="#5f635e">官方来源逐项核对 · 多选横向对比 · 精确筛选与导出</text>
+  <g font-family="Arial,'Microsoft YaHei',sans-serif" font-size="19" fill="#1f5f4b">
+    <rect x="72" y="448" width="248" height="58" rx="12" fill="#e7f2ed"/>
+    <text x="196" y="485" text-anchor="middle" font-weight="700">8 板块 · 228 型号</text>
+    <rect x="340" y="448" width="224" height="58" rx="12" fill="#e7f2ed"/>
+    <text x="452" y="485" text-anchor="middle" font-weight="700">222 官方来源</text>
+    <rect x="584" y="448" width="224" height="58" rx="12" fill="#e7f2ed"/>
+    <text x="696" y="485" text-anchor="middle" font-weight="700">0 外部请求</text>
+  </g>
+  <text x="72" y="566" font-family="Arial,'Microsoft YaHei',sans-serif" font-size="16" fill="#8c908a">静态 · 离线 · 可双击打开 · logic77lhl.github.io/hardware-specs/</text>
+</svg>
