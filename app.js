@@ -197,7 +197,7 @@
       </div>
       <div class="side-block">
         <div class="side-title">口径</div>
-        <p class="side-copy">规格取厂商官网 / 官方数据表；跑分与评测取 PassMark、Geekbench 6、Blender Open Data、RTINGS（显示器）；价格为首发官方建议零售价，非当前成交价。</p>
+        <p class="side-copy">规格取厂商官网 / 官方数据表；跑分与评测取 PassMark、Geekbench 6、Blender Open Data、RTINGS（显示器）；价格仅收录厂商官网一手标价或官方首发建议零售价（标注核对日期），不抓第三方实时电商价。</p>
       </div>
       <div class="side-block">
         <div class="side-title">提示</div>
@@ -218,6 +218,21 @@
     el.addEventListener('click', () => switchView(c.id, true));
     cards.appendChild(el);
   });
+
+  // 首页更新动态
+  if (DATA.meta && DATA.meta.changelog && DATA.meta.changelog.length) {
+    const wrap = document.getElementById('overview-cards').parentElement;
+    const log = document.createElement('div');
+    log.className = 'section-title changelog-title';
+    log.innerHTML = '<h2>最近更新</h2><span>仅记录已核对并发布的改动</span>';
+    const ul = document.createElement('div');
+    ul.className = 'panel pad-card changelog';
+    ul.innerHTML = DATA.meta.changelog.map((e) => `
+      <div class="changelog-row"><span class="cl-date">${esc(e.date)}</span><div><b>${esc(e.title)}</b><p>${esc(e.desc)}</p></div></div>
+    `).join('');
+    wrap.appendChild(log);
+    wrap.appendChild(ul);
+  }
 
   // 首页统计
   document.getElementById('stat-models').textContent = totalModels;
@@ -318,11 +333,13 @@
     }
 
     const kicker = c.name === c.cnName ? c.name : c.name.toUpperCase() + ' · ' + c.cnName;
-    const filterDefs = c.filters || [{ key: 'brand', label: '品牌' }];
+    const filterDefs = [...(c.filters || [{ key: 'brand', label: '品牌' }])];
+    if (!filterDefs.some((f) => f.key === 'year')) filterDefs.push({ key: 'year', label: '上市年份' });
     const filterLabelMap = Object.fromEntries(filterDefs.map((f) => [f.key, f.label]));
 
     function renderFilterGroup(f) {
-      const vals = [...new Set(c.products.map((p) => p[f.key]).filter(Boolean))];
+      let vals = [...new Set(c.products.map((p) => p[f.key]).filter(Boolean))];
+      if (f.key === 'year') vals = vals.sort((a, b) => String(b).localeCompare(String(a)));
       let s = `<span class="flabel">${esc(f.label)}</span>`;
       s += `<button class="chip active" type="button" data-filter="${esc(f.key)}" data-val="all">全部</button>`;
       vals.forEach((v) => {
@@ -472,7 +489,8 @@
       const metaBits = [p.form, p.socket, p.year].filter(Boolean).join(' · ');
       const badges = [
         p.gen ? `<span class="gen">${esc(p.gen)}</span>` : '',
-        p.tag ? `<span class="tag${p.tagHot ? ' hot' : ''}">${esc(p.tag)}</span>` : ''
+        p.tag ? `<span class="tag${p.tagHot ? ' hot' : ''}">${esc(p.tag)}</span>` : '',
+        Number(String(p.year || '').slice(0, 4)) >= 2026 ? '<span class="new">2026 NEW</span>' : ''
       ].join('');
       const tip = [metaBits, p.note].filter(Boolean).join(' — ');
       const sortMap = { name: { type: 'text', v: p.name } };
@@ -492,11 +510,14 @@
         const mark = cn ? `<sup class="caveat" title="${esc(cn)}" aria-label="${esc(cn)}">*</sup>` : '';
         if (f.key === 'price') {
           const isNA = v === undefined || v === '—' || v === 'N/A';
-          const shown = isNA ? '<em>N/A</em>' : esc(v);
+          const label = p.priceLabel || '官方首发价来源';
+          const cur = /CNY|¥|中国/i.test(label) ? '¥' : (/USD|\$/i.test(label) ? '$' : '');
+          const shown = isNA ? '<em>N/A</em>' : esc(cur + v);
+          const fullTitle = [label, p.priceDate ? '核对 ' + p.priceDate : '', p.priceNote || ''].filter(Boolean).join(' · ');
           const cell = (!isNA && p.priceUrl)
-            ? `<a href="${esc(p.priceUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(p.priceLabel || '官方首发价来源')}">${shown}</a>`
+            ? `<a href="${esc(p.priceUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(fullTitle)}">${shown}</a>`
             : shown;
-          rowHtml += `<td class="val col-num align-${align} price-cell" title="${esc(p.priceLabel || '')}">${cell}${mark}</td>`;
+          rowHtml += `<td class="val col-num align-${align} price-cell" title="${esc(fullTitle)}">${cell}${mark}</td>`;
         } else if (f.key === 'rtings') {
           const isNA = v === undefined || v === 'N/A';
           const sk = p.rtingsSrc && BSRC[p.rtingsSrc];
@@ -538,6 +559,7 @@
 
       const filterMap = {};
       filterDefs.forEach((f) => { filterMap[f.key] = p[f.key] ?? ''; });
+      filterMap.year = p.year ? String(p.year).slice(0, 4) : '未标注';
       if (c.id === 'monitor') {
         filterMap.resCat = DERIVED.resCat(p.values.res);
         filterMap.hzCat = DERIVED.hzCat(p.values.refresh);
@@ -554,12 +576,15 @@
     if (c.products.some((p) => p.cellNotes && Object.keys(p.cellNotes).length)) {
       html += `<div class="count price-note">* 表示有口径说明（悬停星号查看）：官方数据表与营销页数值可能存在差异，本站优先采用官方数据表精确值。</div>`;
     }
+    if (c.fields.some((f) => f.key === 'price')) {
+      html += `<div class="count price-note">价格口径：仅收录厂商官网一手标价或官方首发建议零售价，并标注核对日期；N/A 表示尚未核实，不抓第三方实时电商价，也不代表无价。</div>`;
+    }
     if (c.priceNote) html += `<div class="count price-note">${esc(c.priceNote)}</div>`;
     if (c.benchNote) html += `<div class="count price-note">${esc(c.benchNote)}</div>`;
 
     host.innerHTML = html;
 
-    const tbody = host.querySelector('tbody');
+    const tbody = host.querySelector('.table-panel tbody');
     const emptyRow = host.querySelector('.empty-row');
     const trNodes = [...tbody.querySelectorAll('tr[data-idx]')];
     const trByIdx = new Map(trNodes.map((tr) => [parseInt(tr.dataset.idx, 10), tr]));

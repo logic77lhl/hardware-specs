@@ -661,3 +661,16 @@ table.spec .bench-cell a:hover { color: var(--cat, var(--accent)); text-decorati
   .cmp-table th, .cmp-table td { padding: 6px 8px; font-size: 11px; }
   .cmp-table tbody th { width: 110px; }
 }
+
+/* ---------- 新品标记 / 更新动态 ---------- */
+table.spec .tag.new, .new {
+  background: var(--accent-2-soft);
+  color: var(--accent-2);
+  font-weight: 700;
+}
+.changelog-title { margin-top: 26px; }
+.changelog { display: flex; flex-direction: column; gap: 12px; }
+.changelog-row { display: flex; gap: 14px; align-items: baseline; font-size: 12.5px; }
+.changelog-row b { font-size: 13px; }
+.changelog-row p { margin: 3px 0 0; color: var(--muted); line-height: 1.6; }
+.cl-date { flex: none; font-family: var(--mono); font-size: 11px; color: var(--accent); }

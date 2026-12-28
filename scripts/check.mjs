@@ -57,6 +57,7 @@ for (const c of D.categories) {
       if (pv !== 'N/A') {
         if (!/^https:\/\//.test(p.priceUrl || '')) errors.push(`价格来源缺失: ${c.name}/${p.name}`);
         if (!p.priceLabel) errors.push(`价格口径标签缺失: ${c.name}/${p.name}`);
+        if (p.priceDate && !/^\d{4}-\d{2}-\d{2}$/.test(p.priceDate)) errors.push(`价格核对日期格式异常: ${c.name}/${p.name}`);
       }
     }
 
