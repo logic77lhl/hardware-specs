@@ -53,11 +53,15 @@ for (const c of D.categories) {
     // 5. 价格字段校验
     if (p.values.price !== undefined) {
       const pv = String(p.values.price);
-      if (!/^\d+$/.test(pv) && pv !== 'N/A') errors.push(`价格格式异常: ${c.name}/${p.name} = ${pv}`);
+      if (!/^\d+(\.\d+)?$/.test(pv) && pv !== 'N/A') errors.push(`价格格式异常: ${c.name}/${p.name} = ${pv}`);
       if (pv !== 'N/A') {
         if (!/^https:\/\//.test(p.priceUrl || '')) errors.push(`价格来源缺失: ${c.name}/${p.name}`);
         if (!p.priceLabel) errors.push(`价格口径标签缺失: ${c.name}/${p.name}`);
         if (p.priceDate && !/^\d{4}-\d{2}-\d{2}$/.test(p.priceDate)) errors.push(`价格核对日期格式异常: ${c.name}/${p.name}`);
+        // USD 标签若混入“中国/¥/CNY”会被前端渲染成 ¥ 符号，提前拦截
+        if (/USD/i.test(p.priceLabel || '') && /CNY|¥|中国/.test(p.priceLabel || '')) {
+          errors.push(`价格币种标签冲突（USD 标签含 ¥/CNY/中国）: ${c.name}/${p.name}`);
+        }
       }
     }
 
@@ -151,6 +155,17 @@ if (byId.monitor) {
   for (const p of byId.monitor.products) {
     for (const k of Object.keys(p.cellNotes || {})) {
       if (!byId.monitor.fields.some((f) => f.key === k)) errors.push(`显示器口径注释字段无效: ${p.name} -> ${k}`);
+    }
+  }
+}
+
+// 9d. 迷你主机字段与跨币种价格排序约束
+if (byId.minipc) {
+  const priceField = byId.minipc.fields.find((f) => f.key === 'price');
+  if (!priceField || priceField.sortable !== false) errors.push('迷你主机混有人民币与美元标价，price 字段必须 sortable: false');
+  for (const p of byId.minipc.products) {
+    for (const k of Object.keys(p.cellNotes || {})) {
+      if (!byId.minipc.fields.some((f) => f.key === k)) errors.push(`迷你主机口径注释字段无效: ${p.name} -> ${k}`);
     }
   }
 }

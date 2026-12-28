@@ -86,6 +86,11 @@
       if (key === 'dram') return esc(s.replace('无 DRAM (HMB)', '无 (HMB)'));
     }
 
+    if (catId === 'minipc') {
+      const parts = s.split(/\s*·\s*/).filter(Boolean);
+      return `<div class="mp-wrap mp-${esc(key)}">${parts.map((pt, i) => `<div class="${i === 0 ? 'mp-a' : 'mp-b'}">${esc(pt)}</div>`).join('')}</div>`;
+    }
+
     if (catId === 'cpu' && key === 'cores' && s.includes('(')) {
       const m = s.match(/^([^(]+)\s*(\(.*\))$/);
       if (m) return `<span class="v-main">${esc(m[1].trim())}</span><span class="v-sub"> ${esc(m[2])}</span>`;
@@ -252,6 +257,7 @@
     monitor: new Set(['hdr', 'gamut', 'port']),
     psu: new Set(['conn']),
     cooling: new Set(['spec', 'socket']),
+    minipc: new Set(['cpu', 'gpu', 'ram', 'ai', 'storage', 'power', 'lan', 'ports', 'size']),
   };
   const NOSORT_FIELDS = {
     cpu: new Set(['memory', 'igpu']),
@@ -259,6 +265,7 @@
     monitor: new Set(['panel', 'hdr', 'gamut', 'port']),
     psu: new Set(['cert', 'conn']),
     cooling: new Set(['spec', 'socket']),
+    minipc: new Set(['cpu', 'gpu', 'ai', 'storage', 'power', 'ports', 'size']),
   };
   function fieldAlign(catId, f) {
     if (f.align) return f.align;
@@ -280,7 +287,7 @@
     nav.appendChild(b);
   }
   CATS.forEach((c) => addNavButton(c.id, c.name, c.products.length));
-  if (DATA.knowledge && DATA.knowledge.minipc) addNavButton('minipc', '迷你主机');
+  if (DATA.knowledge && DATA.knowledge.minipc && !CATS.some((c) => c.id === 'minipc')) addNavButton('minipc', '迷你主机');
   if (DATA.compat) addNavButton('compat', '装机搭配');
   if (DATA.benchmarks && DATA.benchmarks.length) addNavButton('benchmarks', '跑分榜');
   addNavButton('about', '关于');
@@ -495,7 +502,7 @@
     sideHtml += `</div></details>`;
 
     const KN = DATA.knowledge || {};
-    const knowMap = { motherboard: KN.motherboard, ssd: KN.storage };
+    const knowMap = { motherboard: KN.motherboard, ssd: KN.storage, minipc: KN.minipc };
     const kn = knowMap[c.id];
     if (kn) {
       const ks = SRC[kn.src] || BSRC[kn.src];
@@ -651,7 +658,7 @@
         } else {
           const txt = v === undefined ? '—' : String(v);
           const vHtml = txt === '—' ? '<em>—</em>' : formatValHtml(c.id, f.key, txt);
-          const tipAttr = (c.id === 'ssd' || c.id === 'monitor' || c.id === 'motherboard') ? ` title="${esc(txt)}"` : '';
+          const tipAttr = (c.id === 'ssd' || c.id === 'monitor' || c.id === 'motherboard' || c.id === 'minipc') ? ` title="${esc(txt)}"` : '';
           rowHtml += `<td class="val col-num align-${align} col-${esc(f.key)}"${tipAttr}>${vHtml}${mark}</td>`;
         }
         if (c.id === 'monitor' && f.key === 'res') {
@@ -905,6 +912,12 @@
         if (key === 'src') return (SRC[p.src] && SRC[p.src].url) || '';
         if (key === 'refs') return Array.isArray(p.refs) && p.refs.length ? p.refs.map((r) => r.label + ' ' + r.url).join(' ; ') : '—';
         const v = p.values[key];
+        if (key === 'price') {
+          if (v === undefined || v === null || v === '—' || v === 'N/A') return 'N/A';
+          const label = p.priceLabel || '';
+          const cur = /CNY|¥|中国/i.test(label) ? '¥' : (/USD|\$/i.test(label) ? '$' : '');
+          return cur + String(v);
+        }
         return v === undefined || v === null ? '—' : String(v);
       },
       params() {
@@ -1039,7 +1052,9 @@
     cols.forEach((col) => {
       const vals = items.map((p) => ui.cell(p, col.key));
       const diff = new Set(vals).size > 1;
-      const dir = FIELD_DIR[col.key];
+      const dir = (catId === 'minipc' && (col.key === 'price' || col.key === 'ai' || col.key === 'ram'))
+        ? ({ price: '— 原币标价（人民币 ¥ 与美元 $ 不换算汇率、不混比大小；含首发 MSRP 与当前商城价差异）', ai: '— 精度与统计口径不同（FP4 PFLOP ≠ 平台总 TOPS ≠ 纯 NPU TOPS）', ram: '↑ 内存容量仅供参考（另须区分板载不可换统一内存与可插拔 SO-DIMM 及带宽）' })[col.key]
+        : FIELD_DIR[col.key];
       rows += `<tr class="${diff ? 'diff' : 'same'}"><th scope="row">${esc(col.label)}${dir ? `<small title="${esc(dir)}"> ${dir.split(' ')[0]}</small>` : ''}</th>${vals.map((v) => `<td>${v === '—' || v === 'N/A' ? '<em>' + esc(v) + '</em>' : esc(v)}</td>`).join('')}</tr>`;
     });
     rows += `<tr><th scope="row">官方来源</th>${items.map((p) => {
@@ -1047,7 +1062,10 @@
       return `<td>${s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.label)}">官方 ↗</a>` : '—'}</td>`;
     }).join('')}</tr>`;
 
-    const dirLegend = [...new Set(cols.map((c) => FIELD_DIR[c.key]).filter(Boolean))].map((d) => `<li>${esc(d)}</li>`).join('');
+    const dirLegend = [...new Set(cols.map((col) => {
+      if (catId === 'minipc') return ({ price: '价格：人民币 ¥ 与美元 $ 按官方原币记录、不换算汇率、不做跨币种大小比较（含首发 MSRP 与当前商城价差异，且海外价为含内存 SSD 整机口径）', ai: 'AI 算力：FP4 稀疏峰值（如 1 PFLOP ≈ 1000 TOPS）、平台总 TOPS 与纯 NPU TOPS 是不同口径，不能直接横比', ram: '内存：先看板载统一内存（不可升级）还是 SO-DIMM（可插拔），再看内存带宽' })[col.key] || '';
+      return FIELD_DIR[col.key] || '';
+    }).filter(Boolean))].map((d) => `<li>${esc(d)}</li>`).join('');
     cmpModal.innerHTML = `
       <div class="cmp-dialog" role="dialog" aria-modal="true" aria-label="${esc(cat.name)}横向对比">
         <div class="cmp-dialog-hd">
@@ -1135,8 +1153,8 @@
     }
   }
 
-  /* ---------- 迷你主机 ---------- */
-  if (DATA.knowledge && DATA.knowledge.minipc) {
+  /* ---------- 迷你主机（兜底：仅当 minipc 尚未成为正式分类时渲染科普卡） ---------- */
+  if (DATA.knowledge && DATA.knowledge.minipc && !CATS.some((c) => c.id === 'minipc')) {
     const mp = DATA.knowledge.minipc;
     const miniHost = document.querySelector('#view-minipc .wrap');
     const ms = SRC[mp.src] || BSRC[mp.src];

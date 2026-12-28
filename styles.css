@@ -35,6 +35,7 @@
 .cat-monitor { --cat: #b43b67; --cat-soft: #faeaf0; }
 .cat-psu { --cat: #b45309; --cat-soft: #fbf0e4; }
 .cat-cooling { --cat: #0f766e; --cat-soft: #e6f4f2; }
+.cat-minipc { --cat: #d9480f; --cat-soft: #fdeee6; }
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -66,6 +67,7 @@
   .cat-monitor { --cat: #f472a4; --cat-soft: rgba(244, 114, 164, .16); }
   .cat-psu { --cat: #f59e0b; --cat-soft: rgba(245, 158, 11, .16); }
   .cat-cooling { --cat: #2dd4bf; --cat-soft: rgba(45, 212, 191, .15); }
+  .cat-minipc { --cat: #fb923c; --cat-soft: rgba(251, 146, 60, .16); }
 }
 
 * { box-sizing: border-box; }
@@ -828,3 +830,29 @@ table.spec .cat-motherboard td.col-usb { white-space: normal !important; text-al
 
 /* 修复部分 Chromium 版本 ::details-content content-visibility 失效导致折叠内容穿透到下方表格 */
 details:not([open]) > :not(summary) { display: none !important; }
+
+/* 迷你主机：多层定宽换行盒（避免 max-content + nowrap 把列撑爆） */
+.cat-minipc table.spec th, .cat-minipc table.spec td { padding-left: 7px; padding-right: 7px; }
+.cat-minipc th.col-model, .cat-minipc td.model { width: 196px !important; min-width: 190px !important; max-width: 196px !important; }
+.cat-minipc td.model { white-space: normal; }
+.cat-minipc .model .mname { display: block; text-align: left; line-height: 1.32; }
+.cat-minipc .model .mname .brand { display: inline-block; margin-right: 4px; }
+.cat-minipc .model .mname-t { display: inline; white-space: normal; overflow-wrap: break-word; }
+.cat-minipc .model .meta { flex-wrap: wrap; gap: 2px 4px; }
+.cat-minipc td.val { position: relative; }
+.cat-minipc td.val > sup.caveat { position: absolute; top: 2px; right: 3px; margin: 0; line-height: 1; font-size: 10px; }
+.cat-minipc .mp-wrap { white-space: normal; line-height: 1.35; text-align: left; margin: 0 auto; }
+.cat-minipc td.align-left .mp-wrap, .cat-minipc th.align-left .mp-wrap { margin: 0; }
+.cat-minipc .mp-a { font-weight: 600; color: var(--text); font-size: 12px; }
+.cat-minipc .mp-b { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.cat-minipc .mp-cpu { width: 134px; }
+.cat-minipc .mp-gpu { width: 124px; }
+.cat-minipc .mp-ram { width: 136px; }
+.cat-minipc .mp-ai { width: 132px; }
+.cat-minipc .mp-storage { width: 138px; }
+.cat-minipc .mp-power { width: 136px; }
+.cat-minipc .mp-lan { width: 134px; }
+.cat-minipc .mp-ports { width: 158px; }
+.cat-minipc .mp-size { width: 138px; }
+.cat-minipc .mp-os { width: 120px; text-align: center; }
+.cat-minipc th.col-price, .cat-minipc td.col-price { min-width: 96px; white-space: nowrap; }
