@@ -1,31 +1,32 @@
 # 硬件规格速览 · hardware-specs
 
-简洁、清晰、直观的电脑硬件量化指标速览。8 个板块（CPU / GPU / 内存 / 硬盘 / 主板 / 显示器 / 电源 / 散热），支持筛选、排序、跑分榜与装机搭配。
+简洁、清晰、直观的电脑硬件量化指标速览。8 个板块（CPU / GPU / 内存 / 硬盘 / 主板 / 显示器 / 电源 / 散热），支持即时搜索、多维筛选、语义排序、芯片组速查、跑分榜与装机搭配。
 
 **线上地址**：https://logic77lhl.github.io/hardware-specs/
 
 ## 当前规模
 
-- **8 板块 / 210 型号 / 204 官方源 / 287 跑分源**
-- CPU 50 · GPU 37 · 内存 23 · 硬盘 36（固态 28 + 机械 8）· 主板 18 · 显示器 32 · 电源 7 · 散热 7
+- **8 板块 / 214 型号 / 208 官方源 / 283 跑分源**
+- CPU 50 · GPU 37 · 内存 23 · 硬盘 36（固态 28 + 机械 8）· 主板 22（含 14 款芯片组能力速查）· 显示器 32 · 电源 7 · 散热 7
 
 ## 特性
 
-- 纯静态：`index.html` + `styles.css` + `app.js` + `data/specs.js`，零外部请求，可离线浏览
-- 工作台布局：左侧固定导航与筛选（移动端抽屉），表头吸顶、型号列横向滚动固定，各板块独立分类色
-- 数据来源：规格取厂商官网 / 官方数据表 / 官方新闻稿；跑分取 PassMark / Geekbench 6 / Blender Open Data / RTINGS（显示器），逐条标注来源
-- 筛选与排序：每个板块按自己的维度筛选（如主板「平台 → 插槽 → 内存」，硬盘「介质 → 形态接口 → 协议 → 容量」，内存「代际 → 容量档」），表头点击排序（升 / 降 / 取消三态）
-- 价格：CPU / GPU 标注首发官方建议零售价（USD，Intel RCP / AMD SEP / NVIDIA MSRP）；内存预留「首发价」列，目前无可靠官方价、标 `N/A`。均非当前成交价，查不到官方价不编造
-- 跑分榜：5 组榜单全部由 `autoCat / autoKey` 从表格数据动态生成，与表格实时同步
-- 自动更新：每月 1 号 GitHub Actions 抓 PassMark CPU / GPU 分数（`scripts/update-passmark.mjs`）
-- 数据校验：`scripts/check.mjs`（结构完整性）、`scripts/check-links.mjs`（来源链接巡检）
+- **纯静态零请求**：`index.html` + `styles.css` + `app.js` + `data/specs.js`，无外部字体/API/统计，可完全离线浏览；自动跟随系统深色模式（`prefers-color-scheme`，零 `localStorage`）
+- **工作台布局**：左侧固定导航与筛选（移动端抽屉），表头吸顶、型号列横向滚动固定，各板块独立分类色
+- **主板专区重构**：新增 **14 款主流芯片组能力速查表**（AMD X870E/X870/B850/B840/B650/A620/B550/A520 + Intel Z890/B860/H810/Z790/B760/H610），补齐 MSI/ASRock 全量供电相数、有线/无线网卡、SATA 与 M.2 Gen5/Gen4 规格，新增板型/无线筛选与 B860M/Z890I/B850M/H810M 关键型号
+- **搜索、精确筛选与语义排序**：
+  - 表格工具栏支持关键词即时搜索（型号 / 品牌 / 芯片组 / 参数 / 备注）
+  - 激活的筛选条件显示为可移除标签，并支持一键重置
+  - 结构化精确筛选（彻底杜绝子串撞车）与单位归一化排序（正确区分 `GB`/`MB`、`TBW`/`TB/年`、`GbE`、`Wi-Fi` 代数、分辨率总像素等）
+- **数据来源**：规格取厂商官网 / 官方数据表 / 官方新闻稿；跑分与评测取 PassMark / Geekbench 6 / Blender Open Data / RTINGS（显示器），逐条标注来源
+- **自动化 CI/CD**：每次 `push` / PR 自动跑语法与数据完整性校验；每月 1 号自动更新 PassMark CPU / GPU 跑分；每月 2 号自动巡检来源链接并写入 Job Summary
 
 ## 口径说明
 
-- **显示器 RTINGS**：10 分制实测总分，统一测试方法论、可点开评测页核对；不同 Methodology 版本分数不宜直接横比；无评测标 `N/A`。京东 / B站 / 小红书 / 知乎 / 酷安等社区口碑与销量无稳定可核验的公开量化接口，不编造数字，不入数值列
+- **显示器 RTINGS**：10 分制实测总分，统一测试方法论、可点开评测页核对；不同 Methodology 版本分数不宜直接横比；无评测标 `N/A`
 - **机械硬盘**：与 SSD 共用「硬盘」板块，按「介质」筛选切换；SSD 看颗粒 / DRAM / 顺序读写 / 随机 IOPS / TBW，HDD 看转速 / 缓存 / 持续传输率 / 年工作负载 / MTBF
 - **静态快照跑分**：内存 / 硬盘的 PassMark 分数为 2026-12 静态快照，不随月度脚本更新（页面已标注）；月度自动更新只覆盖 CPU / GPU
-- **价格**：只取首发官方建议零售价，不抓实时电商价；同一型号不同容量 / 版本分别标价；分年历史价无可核验来源，暂不做
+- **价格**：只取首发官方建议零售价（USD，Intel RCP / AMD SEP / NVIDIA MSRP），不抓实时电商价；查不到官方价标 `N/A`，不编造
 
 ## 本地预览
 
@@ -39,24 +40,21 @@ npx serve .
 
 ```
 index.html          页面入口
-styles.css          样式（工作台布局 + 各板块独立适配）
-app.js              渲染 / 筛选 / 排序 / 视图切换 / 动态跑分榜
+styles.css          样式（工作台布局 + 数据驱动对齐 + 自动深色模式）
+app.js              渲染 / 搜索 / 精确筛选 / 语义排序 / 动态跑分榜 / 芯片组速查
 data/specs.js       全部数据（sources / benchSources / categories / knowledge / compat / benchmarks）
 scripts/
-  check.mjs         数据完整性校验（每次提交 / 自动更新必跑）
-  update-passmark.mjs  抓 PassMark 最新 CPU / GPU 分数并写回
+  check.mjs         数据完整性校验（CI / 提交 / 自动更新必跑）
+  update-passmark.mjs  抓 PassMark 最新 CPU / GPU 分数并写回（含重试与合理性闸门）
   check-links.mjs   来源链接巡检（系统 curl，兼容 Windows / Linux）
 .github/workflows/
+  ci.yml                 push / PR 语法与数据校验
   update-benchmarks.yml  每月 1 号自动更新 PassMark + 校验 + 提交
-  check-links.yml        每月 2 号链接巡检
+  check-links.yml        每月 2 号链接巡检 + Summary 报告
 ```
 
 ## 更新数据
 
-### 自动（PassMark CPU / GPU）
-每月 1 号由 Actions 自动执行 `update-passmark.mjs`：抓取、±50% 合理性闸门、写回 `data/specs.js`、校验后提交。也可在 Actions 页面手动触发。内存 / 硬盘的 PassMark 为静态快照，不在自动更新范围内。
-
-### 手动（加型号 / 改规格）
 在 `data/specs.js` 对应板块的 `products` 数组加一条，在 `sources` / `benchSources` 登记来源，然后：
 
 ```bash
@@ -65,10 +63,6 @@ node scripts/check.mjs
 
 通过后提交即可。跑分榜全部由 `autoCat/autoKey` 从 products 自动生成，无需手动同步。
 
-## 数据原则
+## 许可证
 
-1. 官方规格只取厂商官网 / 官方数据表 / 官方新闻稿
-2. 跑分只取权威第三方基准（PassMark / Geekbench 6 / Blender Open Data / RTINGS），标注口径与版本
-3. 拿不到官方数据标 `—` / `N/A`，不推算、不猜测
-4. 不同基准 / 版本 / 口径的分数不混比
-5. 价格只取首发官方建议零售价，不抓实时电商价；同一型号不同容量 / 版本分别标价
+源码采用 [MIT License](LICENSE)；硬件规格数据、跑分与商标归各自厂商与基准机构所有。

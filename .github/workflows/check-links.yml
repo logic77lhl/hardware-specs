@@ -18,4 +18,14 @@ jobs:
         with:
           node-version: '20'
       - name: 来源链接巡检（404/410 视为死链）
-        run: node scripts/check-links.mjs
+        run: |
+          set +e
+          node scripts/check-links.mjs | tee link-report.txt
+          STATUS=${PIPESTATUS[0]}
+          {
+            echo "## 来源链接巡检报告"
+            echo '```text'
+            tail -n 60 link-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$STATUS"

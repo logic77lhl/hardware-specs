@@ -6,6 +6,10 @@ on:
     - cron: '0 3 1 * *'
   workflow_dispatch: # 支持在 Actions 页面手动点一下运行
 
+concurrency:
+  group: update-passmark
+  cancel-in-progress: false
+
 permissions:
   contents: write
 

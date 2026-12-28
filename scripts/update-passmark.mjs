@@ -6,13 +6,10 @@
  * 设计原则（准确性优先）：
  *  1. 只更新 PassMark 一个来源——实测 Geekbench(403) 与 Blender(API 下线)
  *     不可稳定抓取，故不碰，避免抓错数据。
- *  2. 抓取失败（403/超时/解析不出）一律保留原值，只记入报告，不写空值。
+ *  2. 抓取失败（403/超时/解析不出）保留原值，最多自动重试 1 次。
  *  3. 合理性闸门：新值必须在旧值的 [0.5, 1.5] 倍内，超出视为抓错并跳过。
  *  4. 节流：每次请求间隔 2500ms，降低触发 PassMark 限流的概率。
- *  5. 直接改写 data/specs.js 中对应 bench 字段，不改其他任何内容。
- *
- * 用法：node scripts/update-passmark.mjs
- * 定时：.github/workflows/update-benchmarks.yml（每月 1 号）
+ *  5. 按型号对象块边界精确写回 data/specs.js 中对应 bench 字段。
  */
 
 import fs from 'node:fs';
@@ -28,7 +25,6 @@ const TIMEOUT_MS = 15000;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// 从 specs.js 加载 DATA（纯静态文件，用 vm 求值）
 function loadData() {
   const code = fs.readFileSync(DATA_FILE, 'utf8');
   const sandbox = { window: {} };
@@ -37,7 +33,6 @@ function loadData() {
   return sandbox.window.HW_DATA;
 }
 
-// 从 PassMark HTML 提取分数
 function parseScore(html, kind) {
   const re = kind === 'cpu'
     ? /Average CPU Mark[^0-9]{0,60}([0-9,]{4,})/i
@@ -48,7 +43,7 @@ function parseScore(html, kind) {
   return Number.isFinite(n) && n > 100 ? n : null;
 }
 
-async function fetchScore(url, kind) {
+async function fetchScoreOnce(url, kind) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
@@ -68,7 +63,13 @@ async function fetchScore(url, kind) {
   }
 }
 
-// 收集所有需要更新的条目
+async function fetchScore(url, kind) {
+  const first = await fetchScoreOnce(url, kind);
+  if (!first.error || /HTTP 40[34]/.test(first.error)) return first;
+  await sleep(1500);
+  return fetchScoreOnce(url, kind);
+}
+
 function collectTasks(data) {
   const tasks = [];
   for (const cat of data.categories) {
@@ -91,22 +92,22 @@ function collectTasks(data) {
   return tasks;
 }
 
-// 在 specs.js 文本中精确替换某个型号的某个 bench 值
+// 在 specs.js 文本中按对象块边界精确替换 bench 值（不依赖固定行数）
 function replaceInSource(src, task, newVal) {
   const formatted = newVal.toLocaleString('en-US');
-  // 定位型号所在行（每个型号对象在源码中占多行，name 字段唯一）
-  const nameLine = src.split('\n').findIndex((line) => line.includes(`name: '${task.name.replace(/'/g, "\\'")}'`));
-  if (nameLine < 0) return { ok: false, reason: '未找到型号行' };
-  // 从型号行往后 12 行内找 bench: { ... key: '...' }
   const lines = src.split('\n');
+  const needle = `name: '${task.name.replace(/'/g, "\\'")}'`;
+  const nameLine = lines.findIndex((line) => line.includes(needle));
+  if (nameLine < 0) return { ok: false, reason: '未找到型号行' };
+
   const kv = new RegExp(`(\\b${task.key}:\\s*')([^']*)(')`);
-  for (let i = nameLine; i < Math.min(lines.length, nameLine + 12); i++) {
-    if (lines[i].includes('bench:')) {
-      const m = lines[i].match(kv);
-      if (m) {
-        lines[i] = lines[i].replace(kv, `$1${formatted}$3`);
-        return { ok: true, src: lines.join('\n') };
-      }
+  for (let i = nameLine; i < lines.length; i++) {
+    // 遇到下一个型号对象或板块结束则终止
+    if (i > nameLine && /^\s*name:\s*'/.test(lines[i])) break;
+    if (i > nameLine && /^\s*\],?\s*$/.test(lines[i])) break;
+    if (lines[i].includes('bench:') && kv.test(lines[i])) {
+      lines[i] = lines[i].replace(kv, `$1${formatted}$3`);
+      return { ok: true, src: lines.join('\n') };
     }
   }
   return { ok: false, reason: '未找到 bench 字段' };
@@ -132,7 +133,6 @@ async function main() {
       report.push(`SKIP  ${t.cat}/${t.name}: ${r.error}（保留旧值 ${t.oldRaw || 'N/A'}）`);
       continue;
     }
-    // 合理性闸门
     if (t.oldVal !== null && (r.score < t.oldVal * 0.5 || r.score > t.oldVal * 1.5)) {
       skipped++;
       report.push(`SKIP  ${t.cat}/${t.name}: 新值 ${r.score} 偏离旧值 ${t.oldVal} 超 50%，疑似抓错`);
@@ -154,7 +154,6 @@ async function main() {
     report.push(`UPDATE ${t.cat}/${t.name}: ${oldStr} -> ${r.score.toLocaleString('en-US')}`);
   }
 
-  // 更新快照日期
   const now = new Date();
   const ym = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
   if (changed > 0) {

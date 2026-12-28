@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 语法检查
+        run: |
+          node --check app.js
+          node --check scripts/check.mjs
+          node --check scripts/check-links.mjs
+          node --check scripts/update-passmark.mjs
+      - name: 数据完整性校验
+        run: node scripts/check.mjs
