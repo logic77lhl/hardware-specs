@@ -23,5 +23,10 @@ jobs:
           node --check scripts/check.mjs
           node --check scripts/check-links.mjs
           node --check scripts/update-passmark.mjs
+          node --check scripts/smoke.mjs
       - name: 数据完整性校验
         run: node scripts/check.mjs
+      - name: 功能冒烟测试（仅 CI 依赖 jsdom，站点运行时零依赖）
+        run: |
+          npm install --no-save jsdom
+          node scripts/smoke.mjs

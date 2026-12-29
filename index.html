@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
   <div class="app-shell">
 
     <!-- 左侧固定工作台导航 -->
@@ -33,7 +34,7 @@
     <div class="scrim" id="scrim"></div>
 
     <!-- 右侧主工作区 -->
-    <div class="app-main">
+    <div class="app-main" id="main">
       <header class="topbar">
         <div class="topbar-inner">
           <button class="menu-btn" id="menuBtn" type="button" aria-label="打开菜单">☰</button>
@@ -97,9 +98,6 @@
       </footer>
     </div>
   </div>
-
-  <div class="compare-bar" id="compareBar" hidden></div>
-  <div class="compare-modal" id="compareModal" aria-hidden="true"></div>
 
   <script src="data/specs.js"></script>
   <script src="app.js"></script>

@@ -609,3 +609,29 @@ table.spec .bench-cell a:hover { color: var(--cat, var(--accent)); text-decorati
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* 键盘跳转链接：聚焦时才显示 */
+.skip-link {
+  position: fixed; left: 12px; top: -60px; z-index: 300;
+  padding: 8px 12px; border-radius: 8px; background: var(--accent); color: #fff;
+  font-size: 12px; font-weight: 650; text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+/* 运行时异常提示：避免交互失败静默无反馈 */
+.runtime-error {
+  position: fixed; right: 16px; bottom: 16px; z-index: 200;
+  display: flex; align-items: flex-start; gap: 8px; max-width: min(360px, calc(100vw - 32px));
+  padding: 10px 12px; border: 1px solid var(--danger); border-radius: 10px;
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+  font-size: 12px; line-height: 1.5;
+}
+.runtime-error strong { color: var(--danger); white-space: nowrap; }
+.runtime-error .re-msg { flex: 1; min-width: 0; word-break: break-word; color: var(--muted); }
+.runtime-error .re-close {
+  border: 0; background: transparent; color: var(--muted); font-size: 18px;
+  line-height: 1; padding: 0 2px; cursor: pointer;
+}
+@media (max-width: 720px) {
+  .runtime-error { right: 10px; bottom: 10px; left: 10px; max-width: none; }
+}

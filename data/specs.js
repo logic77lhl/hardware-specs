@@ -533,7 +533,7 @@ const DATA = {
     'sf-leadex7-850': { label: 'Super Flower · LEADEX VII XG 850W', url: 'https://www.super-flower.com.tw/product-detail.php?id=129&lang=en&category=25' },
     'fsp-vitagm-850': { label: 'FSP · VITA GM 850W 规格', url: 'https://www.fsplifestyle.com/en/product/VITAGM850W.html' },
     'cm-mwe850-v3': { label: 'Cooler Master · MWE Gold 850 V3 ATX 3.1', url: 'https://www.coolermaster.com/en-global/products/mwe-gold-850-v3-atx-3-1/' },
-    'tt-gt-850': { label: 'Thermaltake · Toughpower GT 850W ATX 3.1', url: 'https://www.thermaltake.com/toughpower-gt-850w-atx-3-1.html' },
+    'tt-gt-850': { label: 'Thermaltake · Toughpower GT 850W ATX 3.1', url: 'https://innertw.thermaltake.com/toughpower-gt-850w-atx31.html' },
     'seasonic-focus-gx750': { label: 'Seasonic · FOCUS GX-750 ATX 3.1', url: 'https://seasonic.com/focus-gx-atx-3-1/' },
     'msi-a750gl': { label: 'MSI · MAG A750GL PCIE5', url: 'https://www.msi.com/Power-Supply/MAG-A750GL-PCIE5' },
   'gigabyte-a620m-gaming-x': { label: 'GIGABYTE · A620M GAMING X 规格', url: 'https://www.gigabyte.com/Motherboard/A620M-GAMING-X-rev-10/sp' },
@@ -1020,7 +1020,7 @@ const DATA = {
           benchSrc: { latency: 'pm_ram_64g' },
           note: '大容量双通道；PassMark 按 SPD 单条(32GB)记录，仅取到延迟 47ns，综合分 N/A；发布年官网未标。' },
         { name: 'Trident Z5 Neo DDR5-6000 CL30', brand: 'G.Skill', vendorTier: '一线模组厂', form: '台式可更换', year: 2023, src: 'gskill-6000', ddr: 'DDR5', cap: '32GB',
-          values: { price: 'N/A', timings: '30-40-40-96', height: '44', capacity: '32GB (2×16)', speed: '6,000', cl: '30', bandwidth: '48 / 96', voltage: '1.35', profile: 'XMP 3.0 / EXPO' },
+          values: { price: 'N/A', timings: '30-38-38-96', height: '44', capacity: '32GB (2×16)', speed: '6,000', cl: '30', bandwidth: '48 / 96', voltage: '1.35', profile: 'XMP 3.0 / EXPO' },
           bench: { mark: '3,790', latency: '47' },
           benchSrc: { mark: 'pm_ram_gskill', latency: 'pm_ram_gskill' },
           note: 'AMD EXPO 热门套条；1.35V 低电压；PassMark 约 3790（样本约 7.6k，实时波动）。' },
@@ -2147,7 +2147,7 @@ const DATA = {
   benchmarks: [
     {
       title: 'CPU · PassMark 多核 (CPU Mark)', unit: '分',
-      version: 'PerformanceTest 在线聚合值 · 每日更新',
+      version: 'PerformanceTest 在线聚合值 · 月度更新（静态快照）',
       sourceUrl: 'https://www.cpubenchmark.net/', sourceLabel: 'PassMark CPU Benchmarks',
       note: '用精确 CPU ID 抓取，已排除 KS/KF/X3D 等同名型号 · 榜单随表格数据自动同步',
       autoCat: 'cpu', autoKey: 'pm',
@@ -2171,7 +2171,7 @@ const DATA = {
     },
     {
       title: 'GPU · PassMark G3D', unit: '分',
-      version: 'PerformanceTest 在线聚合值 · 每日更新',
+      version: 'PerformanceTest 在线聚合值 · 月度更新（静态快照）',
       sourceUrl: 'https://www.videocardbenchmark.net/', sourceLabel: 'PassMark Video Card Benchmarks',
       note: '桌面独显；H100 与 Apple Silicon 无对应条目 · 榜单随表格数据自动同步',
       autoCat: 'gpu', autoKey: 'g3d',

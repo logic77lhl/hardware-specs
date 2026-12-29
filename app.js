@@ -1,6 +1,33 @@
 /* hardware-specs · 渲染逻辑 v3（纯前端，零外部请求，数据驱动） */
 
 (function () {
+  /* ---------- 全局错误可见化：任何脚本异常都不再静默 ---------- */
+  function showRuntimeError(detail) {
+    try {
+      let box = document.getElementById('runtimeError');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'runtimeError';
+        box.className = 'runtime-error';
+        box.setAttribute('role', 'alert');
+        box.innerHTML = '<strong>页面出现异常</strong><span class="re-msg"></span><button type="button" class="re-close" aria-label="关闭异常提示">×</button>';
+        box.querySelector('.re-close').addEventListener('click', () => box.remove());
+        document.body.appendChild(box);
+      }
+      const msg = box.querySelector('.re-msg');
+      if (msg) msg.textContent = detail ? '：' + String(detail).slice(0, 160) : '，部分交互可能不可用，请刷新页面重试。';
+    } catch (_) { /* 提示本身失败时不影响主流程 */ }
+  }
+  window.addEventListener('error', (e) => {
+    if (!e.message && !e.error) return; // 忽略资源加载错误
+    console.error('[hardware-specs] 运行时错误:', e.error || e.message);
+    showRuntimeError(e.message || '未知脚本错误');
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    console.error('[hardware-specs] 未处理的异步异常:', e.reason);
+    showRuntimeError(e.reason && e.reason.message ? e.reason.message : '异步操作失败');
+  });
+
   const DATA = window.HW_DATA;
   const SRC = DATA.sources;
   const BSRC = DATA.benchSources || {};
@@ -534,8 +561,14 @@
 
     host.innerHTML = html;
 
-    const tbody = host.querySelector('tbody');
-    const emptyRow = host.querySelector('.empty-row');
+    // 必须限定主规格表容器：板块内可能先渲染厂商格局/芯片组速查等辅助表格
+    const tablePanel = host.querySelector('.table-panel');
+    const tbody = tablePanel && tablePanel.querySelector('tbody');
+    const emptyRow = tablePanel && tablePanel.querySelector('.empty-row');
+    if (!tbody || !emptyRow) {
+      showRuntimeError(c.id + ' 板块主表结构异常，筛选与排序不可用');
+      return;
+    }
     const trNodes = [...tbody.querySelectorAll('tr[data-idx]')];
     const trByIdx = new Map(trNodes.map((tr) => [parseInt(tr.dataset.idx, 10), tr]));
     const countEl = host.querySelector('.result-count b');
@@ -639,7 +672,9 @@
       let visible = 0;
       rowRecords.forEach((rec) => {
         const show = matchesFilters(rec, null) && (!q || rec.searchText.includes(q));
-        trByIdx.get(rec.idx).style.display = show ? '' : 'none';
+        const tr = trByIdx.get(rec.idx);
+        if (!tr) { showRuntimeError(c.id + ' 板块表格行索引缺失，已跳过'); return; }
+        tr.style.display = show ? '' : 'none';
         if (show) visible++;
       });
       emptyRow.style.display = visible === 0 ? '' : 'none';
@@ -720,7 +755,11 @@
               return cmp * sortState.dir;
             });
 
-        ordered.forEach((rec) => tbody.appendChild(trByIdx.get(rec.idx)));
+        ordered.forEach((rec) => {
+          const tr = trByIdx.get(rec.idx);
+          if (tr) tbody.appendChild(tr);
+          else showRuntimeError(c.id + ' 板块排序时行索引缺失，已跳过');
+        });
         tbody.appendChild(emptyRow);
       });
     });

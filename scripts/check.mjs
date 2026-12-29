@@ -78,6 +78,19 @@ for (const c of D.categories) {
     }
   }
 
+  // 6.6 筛选定义有效性：筛选键必须存在于每个产品，且至少有一个可筛值
+  if (!(c.filters || []).length) errors.push(`板块缺少筛选定义: ${c.name}`);
+  for (const f of c.filters || []) {
+    const missing = c.products.filter((p) => p[f.key] === undefined);
+    if (missing.length) errors.push(`筛选字段缺失: ${c.name}.${f.key} (${missing.length}/${c.products.length} 款)`);
+    const vals = new Set();
+    c.products.forEach((p) => {
+      const r = p[f.key];
+      (Array.isArray(r) ? r : (r ? [r] : [])).forEach((v) => vals.add(v));
+    });
+    if (vals.size === 0) errors.push(`筛选项为空: ${c.name}.${f.key}`);
+  }
+
   // 7. 芯片组速查表校验（如主板）
   if (c.chipsets) {
     if (!Array.isArray(c.chipsets.rows) || !c.chipsets.rows.length) {
