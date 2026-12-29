@@ -958,7 +958,45 @@ const DATA = {
         { k: '高度 / 马甲', d: 'DDR5 高马甲可能顶到大型风冷散热器，ITX / 紧凑机箱需留意高度（mm）。' },
         { k: '带宽 / 电压', d: '理论峰值 = 速率 × 位宽；单条 DDR5 为 64bit；电压影响功耗与发热。' }
       ],
-      filters: [{ key: 'ddr', label: '代际' }, { key: 'cap', label: '容量' }, { key: 'form', label: '形态' }, { key: 'brand', label: '品牌' }],
+      brandGuide: {
+        "title": "内存厂商阵营 · 原厂直营 vs 模组厂",
+        "subtitle": "所有内存颗粒均来自三星 / 海力士 / 美光三大原厂",
+        "sections": [
+          {
+            "heading": "三大厂商阵营",
+            "type": "cards",
+            "items": [
+              {
+                "name": "原厂直营",
+                "tag": "稳健首选",
+                "desc": "直接隶属颗粒原厂，主打 JEDEC 兼容稳定、不折腾。",
+                "lines": [
+                  "Crucial 英睿达（美光旗下）"
+                ]
+              },
+              {
+                "name": "一线模组厂",
+                "tag": "超频/散热",
+                "desc": "采购三大原厂颗粒做马甲/灯条与 XMP·EXPO 调校。",
+                "lines": [
+                  "Kingston 金士顿 · Corsair 海盗船",
+                  "G.Skill 芝奇 · TeamGroup 十铨"
+                ]
+              },
+              {
+                "name": "平台板载",
+                "tag": "不可升级",
+                "desc": "内存直接封装在 SoC 或主板上，购买时必须选定容量。",
+                "lines": [
+                  "Apple 统一内存 · Intel 封装 LPDDR5X"
+                ]
+              }
+            ]
+          }
+        ],
+        "note": "提示：内存能跑多快取决于「CPU 内存控制器 + 主板 + 颗粒」三者组合，详见左侧「装机搭配」。"
+      },
+      filters: [{ key: 'vendorTier', label: '厂商阵营' }, { key: 'ddr', label: '代际' }, { key: 'cap', label: '容量' }, { key: 'form', label: '形态' }, { key: 'brand', label: '品牌' }],
       benchCols: [
         { key: 'mark', short: 'PassMark', unit: '分', srcKey: 'pm' },
         { key: 'latency', short: '延迟', unit: 'ns', srcKey: 'pm' }
@@ -975,65 +1013,65 @@ const DATA = {
         { key: 'profile', label: '规范' }
       ],
       products: [
-        { name: 'FURY Beast DDR5-6000 CL36 16GB', brand: 'Kingston', form: '台式可更换', year: '2023', src: 'kingston-16g', ddr: 'DDR5', cap: '16GB', values: { price: 'N/A', timings: '—', height: '34.9', capacity: '16GB (2×8)', speed: '6,000', cl: '36', bandwidth: '48 / 96', voltage: '1.35', profile: 'XMP 3.0 / EXPO' }, bench: { mark: '3,631', latency: '49' }, benchSrc: { mark: 'pm_ram_k16', latency: 'pm_ram_k16' }, note: '入门 16GB 双通道；PassMark 6234 样本；带宽为派生值。' },
-        { name: 'FURY Beast DDR5-6400 CL32 32GB', brand: 'Kingston', form: '台式可更换', year: '2023', src: 'kingston-6400', ddr: 'DDR5', cap: '32GB', values: { price: 'N/A', timings: '—', height: '34.9', capacity: '32GB (2×16)', speed: '6,400', cl: '32', bandwidth: '51.2 / 102.4', voltage: '1.40', profile: 'XMP 3.0 / EXPO' }, bench: { mark: '3,883', latency: '49' }, benchSrc: { mark: 'pm_ram_k6400', latency: 'pm_ram_k6400' }, note: '6400 CL32 高频；PassMark 929 样本；带宽为派生值。' },
-        { name: 'Vengeance DDR5-6000 CL30 64GB', brand: 'Corsair', form: '台式可更换', year: 2024, src: 'corsair-64g', ddr: 'DDR5', cap: '64GB',
+        { name: 'FURY Beast DDR5-6000 CL36 16GB', brand: 'Kingston', vendorTier: '一线模组厂', form: '台式可更换', year: '2023', src: 'kingston-16g', ddr: 'DDR5', cap: '16GB', values: { price: 'N/A', timings: '—', height: '34.9', capacity: '16GB (2×8)', speed: '6,000', cl: '36', bandwidth: '48 / 96', voltage: '1.35', profile: 'XMP 3.0 / EXPO' }, bench: { mark: '3,631', latency: '49' }, benchSrc: { mark: 'pm_ram_k16', latency: 'pm_ram_k16' }, note: '入门 16GB 双通道；PassMark 6234 样本；带宽为派生值。' },
+        { name: 'FURY Beast DDR5-6400 CL32 32GB', brand: 'Kingston', vendorTier: '一线模组厂', form: '台式可更换', year: '2023', src: 'kingston-6400', ddr: 'DDR5', cap: '32GB', values: { price: 'N/A', timings: '—', height: '34.9', capacity: '32GB (2×16)', speed: '6,400', cl: '32', bandwidth: '51.2 / 102.4', voltage: '1.40', profile: 'XMP 3.0 / EXPO' }, bench: { mark: '3,883', latency: '49' }, benchSrc: { mark: 'pm_ram_k6400', latency: 'pm_ram_k6400' }, note: '6400 CL32 高频；PassMark 929 样本；带宽为派生值。' },
+        { name: 'Vengeance DDR5-6000 CL30 64GB', brand: 'Corsair', vendorTier: '一线模组厂', form: '台式可更换', year: 2024, src: 'corsair-64g', ddr: 'DDR5', cap: '64GB',
           values: { price: 'N/A', timings: '—', height: '—', capacity: '64GB (2×32)', speed: '6,000', cl: '30', bandwidth: '48 / 96', voltage: '1.40', profile: 'XMP 3.0' },
           bench: { mark: null, latency: '47' },
           benchSrc: { latency: 'pm_ram_64g' },
           note: '大容量双通道；PassMark 按 SPD 单条(32GB)记录，仅取到延迟 47ns，综合分 N/A；发布年官网未标。' },
-        { name: 'Trident Z5 Neo DDR5-6000 CL30', brand: 'G.Skill', form: '台式可更换', year: 2023, src: 'gskill-6000', ddr: 'DDR5', cap: '32GB',
+        { name: 'Trident Z5 Neo DDR5-6000 CL30', brand: 'G.Skill', vendorTier: '一线模组厂', form: '台式可更换', year: 2023, src: 'gskill-6000', ddr: 'DDR5', cap: '32GB',
           values: { price: 'N/A', timings: '30-40-40-96', height: '44', capacity: '32GB (2×16)', speed: '6,000', cl: '30', bandwidth: '48 / 96', voltage: '1.35', profile: 'XMP 3.0 / EXPO' },
           bench: { mark: '3,790', latency: '47' },
           benchSrc: { mark: 'pm_ram_gskill', latency: 'pm_ram_gskill' },
           note: 'AMD EXPO 热门套条；1.35V 低电压；PassMark 约 3790（样本约 7.6k，实时波动）。' },
-        { name: 'Vengeance DDR5-7200 CL34', brand: 'Corsair', form: '台式可更换', year: 2022, src: 'corsair-7200', ddr: 'DDR5', cap: '32GB',
+        { name: 'Vengeance DDR5-7200 CL34', brand: 'Corsair', vendorTier: '一线模组厂', form: '台式可更换', year: 2022, src: 'corsair-7200', ddr: 'DDR5', cap: '32GB',
           values: { price: 'N/A', timings: '—', height: '—', capacity: '32GB (2×16)', speed: '7,200', cl: '34', bandwidth: '57.6 / 115.2', voltage: '1.45', profile: 'XMP 3.0' },
           bench: { mark: null, latency: '43' },
           benchSrc: { latency: 'pm_ram_7200' },
           note: '高频 DDR5，延迟 43ns 更低；1.45V；PassMark 仅取到延迟，综合分 N/A（区分 Dominator 同频 SKU）。' },
-        { name: 'FURY Beast DDR4-3200 CL16', brand: 'Kingston', form: '台式可更换', year: 2022, src: 'kingston-ddr4', ddr: 'DDR4', cap: '32GB',
+        { name: 'FURY Beast DDR4-3200 CL16', brand: 'Kingston', vendorTier: '一线模组厂', form: '台式可更换', year: 2022, src: 'kingston-ddr4', ddr: 'DDR4', cap: '32GB',
           values: { price: 'N/A', timings: '16-20-20', height: '34.9', capacity: '32GB (2×16)', speed: '3,200', cl: '16', bandwidth: '25.6 / 51.2', voltage: '1.35', profile: 'XMP 2.0' },
           bench: { mark: '3,280', latency: '43' },
           benchSrc: { mark: 'pm_ram_ddr4', latency: 'pm_ram_ddr4' },
           note: 'DDR4 老平台（AM4/LGA1700 部分）性价比选；CL16 低时序；PassMark 样本 53（偏少）。' },
-        { name: 'Vengeance DDR5-6400 CL32 96GB', brand: 'Corsair', form: '台式可更换', year: 2024, src: 'corsair-96g', ddr: 'DDR5', cap: '96GB',
+        { name: 'Vengeance DDR5-6400 CL32 96GB', brand: 'Corsair', vendorTier: '一线模组厂', form: '台式可更换', year: 2024, src: 'corsair-96g', ddr: 'DDR5', cap: '96GB',
           values: { price: 'N/A', timings: '—', height: '—', capacity: '96GB (2×48)', speed: '6,400', cl: '32', bandwidth: '51.2 / 102.4', voltage: '1.40', profile: 'XMP 3.0' },
           bench: { mark: '3,747', latency: '49' },
           benchSrc: { mark: 'pm_ram_96g', latency: 'pm_ram_96g' },
           note: '96GB 超大容量，适合大内存需求；PassMark 按 SPD 单条(48GB)记录；样本 269。' },
-        { name: 'Pro DDR5-5600 CL46', brand: 'Crucial', form: '台式可更换', year: 2023, src: 'crucial-pro', ddr: 'DDR5', cap: '32GB',
+        { name: 'Pro DDR5-5600 CL46', brand: 'Crucial', vendorTier: '原厂直营', form: '台式可更换', year: 2023, src: 'crucial-pro', ddr: 'DDR5', cap: '32GB',
           values: { price: 'N/A', timings: '46-45-45-90', height: '—', capacity: '32GB (1×32)', speed: '5,600', cl: '46', bandwidth: '44.8 / 89.6', voltage: '1.10', profile: 'XMP 3.0 / EXPO' },
           bench: { mark: null, latency: '50' },
           benchSrc: { latency: 'pm_ram_crucial' },
           note: '美光原厂颗粒，1.1V 低功耗；单条 32GB；CL46 较宽松、延迟 50ns；综合分 N/A。' },
-        { name: 'Vengeance DDR5-6000 CL30', brand: 'Corsair', form: '台式可更换', year: 2023, src: 'corsair-ddr5', ddr: 'DDR5', cap: '32GB',
+        { name: 'Vengeance DDR5-6000 CL30', brand: 'Corsair', vendorTier: '一线模组厂', form: '台式可更换', year: 2023, src: 'corsair-ddr5', ddr: 'DDR5', cap: '32GB',
           values: { price: 'N/A', timings: '30-36-36-76', height: '—', capacity: '32GB (2×16)', speed: '6,000', cl: '30', bandwidth: '48 / 96', voltage: '1.40', profile: 'XMP 3.0 / EXPO' },
           bench: { mark: '3,774', latency: '45' },
           benchSrc: { mark: 'pm_ram_corsair', latency: 'pm_ram_corsair' },
           note: '跑分对应 SKU CMH32GX5M2B6000C30，PassMark 按 SPD 单条记录；跨多平台聚合，高度依赖平台，仅供参考。' },
-        { name: 'FURY Beast DDR5-5600', brand: 'Kingston', form: '台式可更换', year: 2021, src: 'kingston-fury', ddr: 'DDR5', cap: '32GB',
+        { name: 'FURY Beast DDR5-5600', brand: 'Kingston', vendorTier: '一线模组厂', form: '台式可更换', year: 2021, src: 'kingston-fury', ddr: 'DDR5', cap: '32GB',
           values: { price: 'N/A', timings: '36-38-38', height: '34.9', capacity: '32GB (2×16)', speed: '5,600', cl: '36', bandwidth: '44.8 / 89.6', voltage: '1.25', profile: 'XMP 3.0' },
           bench: { mark: '3,460', latency: '49' },
           benchSrc: { mark: 'pm_ram_kingston', latency: 'pm_ram_kingston' },
           note: '跑分对应 SKU KF556C40（CL40 单条），非本表 CL36 版；跨多平台聚合，仅供参考。' },
-        { name: 'M4 Max 统一内存', brand: 'Apple', form: '板载统一', year: 2024, src: 'apple-m4max', ddr: '统一内存', cap: '36–128GB',
+        { name: 'M4 Max 统一内存', brand: 'Apple', vendorTier: '平台板载', form: '板载统一', year: 2024, src: 'apple-m4max', ddr: '统一内存', cap: '36–128GB',
           values: { price: 'N/A', timings: '—', height: '—', capacity: '36–128GB', speed: '—', cl: '—', bandwidth: '410 / 546', voltage: '—', profile: 'LPDDR5X 统一内存' },
           note: '14 核 CPU 版 410GB/s、16 核版 546GB/s；CPU/GPU 共享。' },
-        { name: '288V 封装内存', brand: 'Intel', form: '板载封装', year: 2024, src: 'intel-288v', ddr: 'LPDDR5X', cap: '32GB',
+        { name: '288V 封装内存', brand: 'Intel', vendorTier: '平台板载', form: '板载封装', year: 2024, src: 'intel-288v', ddr: 'LPDDR5X', cap: '32GB',
           values: { price: 'N/A', timings: '—', height: '—', capacity: '32GB 板载', speed: '8,533', cl: '—', bandwidth: '136.5', voltage: '—', profile: 'LPDDR5X on-package' },
           note: '内存封装在 CPU 上不可升级；带宽为公开测评值。' },
-        { name: 'Trident Z5 CK DDR5-8400 CL40 48GB', brand: 'G.Skill', form: '台式可更换', ddr: 'DDR5', cap: '48GB', year: '2024', src: 'gs-z5ck-8400', values: { price: 'N/A', capacity: '48GB (2×24)', speed: '8,400', cl: '40', timings: '40-52-52-134', bandwidth: '—', voltage: '1.40', height: '44', profile: 'CUDIMM · XMP 3.0' }, note: '带 CKD 时钟驱动器的 CUDIMM；官方实为 CL40（非 CL38）；仅 Core Ultra 200K + Z890 平台 QVL 支持。' },
-        { name: 'Trident Z5 CK DDR5-9600 CL46 48GB', brand: 'G.Skill', form: '台式可更换', ddr: 'DDR5', cap: '48GB', year: '2024', src: 'gs-z5ck-9600', values: { price: 'N/A', capacity: '48GB (2×24)', speed: '9,600', cl: '46', timings: '46-58-58-153', bandwidth: '—', voltage: '1.45', height: '44', profile: 'CUDIMM · XMP 3.0' }, note: 'CUDIMM 旗舰频率；官网现标 EOL 停售；仅 Z890 + Gear 4 支持。' },
-        { name: 'DOMINATOR TITANIUM DDR5-8000 CL38 48GB', brand: 'Corsair', form: '台式可更换', ddr: 'DDR5', cap: '48GB', year: '2023', src: 'corsair-dom-8000', values: { price: 'N/A', capacity: '48GB (2×24)', speed: '8,000', cl: '38', timings: '38-48-48-98', bandwidth: '64,000 (PC5)', voltage: '1.40', height: '56.75', profile: 'UDIMM · XMP 3.0' }, note: '高马甲 56.75mm（拆顶条 41.4mm）+ 11 区 RGB；留意风冷限高。' },
-        { name: 'Trident Z5 Neo RGB DDR5-6000 CL30 64GB', brand: 'G.Skill', form: '台式可更换', ddr: 'DDR5', cap: '64GB', year: '2022', src: 'gs-z5neo-64g', values: { price: 'N/A', capacity: '64GB (2×32)', speed: '6,000', cl: '30', timings: '30-40-40-96', bandwidth: '—', voltage: '1.40', height: '44', profile: 'XMP 3.0 / EXPO' }, note: 'AM5 经典 64GB CL30 双认证；注意同系列另有 30-36-36-96 版本，以型号为准。' },
-        { name: 'Flare X5 DDR5-6000 CL30 32GB', brand: 'G.Skill', form: '台式可更换', ddr: 'DDR5', cap: '32GB', year: '2023', src: 'gs-flarex5-32g', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '6,000', cl: '30', timings: '30-38-38-96', bandwidth: '—', voltage: '1.35', height: '33', profile: 'XMP 3.0 / EXPO' }, note: '33mm 低矮无光，适配大型风冷；AMD EXPO + Intel XMP 双认证。' },
-        { name: 'Ripjaws S5 DDR5-6000 CL30 32GB', brand: 'G.Skill', form: '台式可更换', ddr: 'DDR5', cap: '32GB', year: '2022', src: 'gs-ripjaws-32g', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '6,000', cl: '30', timings: '30-40-40-96', bandwidth: '—', voltage: '1.35', height: '33', profile: 'XMP 3.0' }, note: 'Intel 平台 33mm 低矮 CL30 条，与 Flare X5 对应但仅 XMP 3.0。' },
-        { name: 'FURY Renegade DDR5-7200 CL38 48GB', brand: 'Kingston', form: '台式可更换', ddr: 'DDR5', cap: '48GB', year: '2025', src: 'kingston-ren-7200-48', values: { price: 'N/A', capacity: '48GB (2×24)', speed: '7,200', cl: '38', timings: '38-44-44', bandwidth: '—', voltage: '1.45', height: '39.2', profile: 'XMP 3.0' }, note: '2025 数据表 Rev.B；高频大容量，仅 Intel XMP 3.0，不支持 EXPO；官方未列 tRAS。' },
-        { name: 'Pro DDR5-6400 CL32 32GB', brand: 'Crucial', form: '台式可更换', ddr: 'DDR5', cap: '32GB', year: '2025', src: 'crucial-pro-6400', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '6,400', cl: '32', timings: '32-40-40-103', bandwidth: '—', voltage: '1.35', height: '—', profile: 'XMP 3.0 / EXPO' }, note: '2025 低延迟 6400 CL32 套条；官方未列高度。' },
-        { name: 'VENGEANCE LPX DDR4-3200 CL16 32GB', brand: 'Corsair', form: '台式可更换', ddr: 'DDR4', cap: '32GB', year: '—', src: 'corsair-lpx-3200', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '3,200', cl: '16', timings: '—', bandwidth: '25,600 (PC4)', voltage: '1.35', height: '33.53', profile: 'XMP 2.0' }, note: 'DDR4 低矮主流条；官网不提供该 SKU 的 tRCD/tRP/tRAS（随颗粒版本变化）。' },
-        { name: 'FURY Beast DDR4-3600 CL18 32GB', brand: 'Kingston', form: '台式可更换', ddr: 'DDR4', cap: '32GB', year: '2022', src: 'kingston-beast-3600', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '3,600', cl: '18', timings: '18-22-22', bandwidth: '—', voltage: '1.35', height: '34', profile: 'XMP 2.0' }, note: 'DDR4 3600 CL18 低矮性价比条；官方数据表仅给三数，未列 tRAS。' },
-        { name: 'T-CREATE EXPERT DDR5-6000 CL30 64GB', brand: 'TeamGroup', form: '台式可更换', ddr: 'DDR5', cap: '64GB', year: '2025', src: 'team-tcreate-64g', values: { price: 'N/A', capacity: '64GB (2×32)', speed: '6,000', cl: '30', timings: '30-39-39-76', bandwidth: '48,000 (PC5)', voltage: '1.40', height: '32', profile: 'XMP 3.0 / EXPO' }, note: '32mm 低矮无光，完整时序 + 带宽 + 尺寸齐全；XMP/EXPO 双认证。' }
+        { name: 'Trident Z5 CK DDR5-8400 CL40 48GB', brand: 'G.Skill', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR5', cap: '48GB', year: '2024', src: 'gs-z5ck-8400', values: { price: 'N/A', capacity: '48GB (2×24)', speed: '8,400', cl: '40', timings: '40-52-52-134', bandwidth: '—', voltage: '1.40', height: '44', profile: 'CUDIMM · XMP 3.0' }, note: '带 CKD 时钟驱动器的 CUDIMM；官方实为 CL40（非 CL38）；仅 Core Ultra 200K + Z890 平台 QVL 支持。' },
+        { name: 'Trident Z5 CK DDR5-9600 CL46 48GB', brand: 'G.Skill', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR5', cap: '48GB', year: '2024', src: 'gs-z5ck-9600', values: { price: 'N/A', capacity: '48GB (2×24)', speed: '9,600', cl: '46', timings: '46-58-58-153', bandwidth: '—', voltage: '1.45', height: '44', profile: 'CUDIMM · XMP 3.0' }, note: 'CUDIMM 旗舰频率；官网现标 EOL 停售；仅 Z890 + Gear 4 支持。' },
+        { name: 'DOMINATOR TITANIUM DDR5-8000 CL38 48GB', brand: 'Corsair', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR5', cap: '48GB', year: '2023', src: 'corsair-dom-8000', values: { price: 'N/A', capacity: '48GB (2×24)', speed: '8,000', cl: '38', timings: '38-48-48-98', bandwidth: '64,000 (PC5)', voltage: '1.40', height: '56.75', profile: 'UDIMM · XMP 3.0' }, note: '高马甲 56.75mm（拆顶条 41.4mm）+ 11 区 RGB；留意风冷限高。' },
+        { name: 'Trident Z5 Neo RGB DDR5-6000 CL30 64GB', brand: 'G.Skill', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR5', cap: '64GB', year: '2022', src: 'gs-z5neo-64g', values: { price: 'N/A', capacity: '64GB (2×32)', speed: '6,000', cl: '30', timings: '30-40-40-96', bandwidth: '—', voltage: '1.40', height: '44', profile: 'XMP 3.0 / EXPO' }, note: 'AM5 经典 64GB CL30 双认证；注意同系列另有 30-36-36-96 版本，以型号为准。' },
+        { name: 'Flare X5 DDR5-6000 CL30 32GB', brand: 'G.Skill', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR5', cap: '32GB', year: '2023', src: 'gs-flarex5-32g', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '6,000', cl: '30', timings: '30-38-38-96', bandwidth: '—', voltage: '1.35', height: '33', profile: 'XMP 3.0 / EXPO' }, note: '33mm 低矮无光，适配大型风冷；AMD EXPO + Intel XMP 双认证。' },
+        { name: 'Ripjaws S5 DDR5-6000 CL30 32GB', brand: 'G.Skill', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR5', cap: '32GB', year: '2022', src: 'gs-ripjaws-32g', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '6,000', cl: '30', timings: '30-40-40-96', bandwidth: '—', voltage: '1.35', height: '33', profile: 'XMP 3.0' }, note: 'Intel 平台 33mm 低矮 CL30 条，与 Flare X5 对应但仅 XMP 3.0。' },
+        { name: 'FURY Renegade DDR5-7200 CL38 48GB', brand: 'Kingston', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR5', cap: '48GB', year: '2025', src: 'kingston-ren-7200-48', values: { price: 'N/A', capacity: '48GB (2×24)', speed: '7,200', cl: '38', timings: '38-44-44', bandwidth: '—', voltage: '1.45', height: '39.2', profile: 'XMP 3.0' }, note: '2025 数据表 Rev.B；高频大容量，仅 Intel XMP 3.0，不支持 EXPO；官方未列 tRAS。' },
+        { name: 'Pro DDR5-6400 CL32 32GB', brand: 'Crucial', vendorTier: '原厂直营', form: '台式可更换', ddr: 'DDR5', cap: '32GB', year: '2025', src: 'crucial-pro-6400', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '6,400', cl: '32', timings: '32-40-40-103', bandwidth: '—', voltage: '1.35', height: '—', profile: 'XMP 3.0 / EXPO' }, note: '2025 低延迟 6400 CL32 套条；官方未列高度。' },
+        { name: 'VENGEANCE LPX DDR4-3200 CL16 32GB', brand: 'Corsair', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR4', cap: '32GB', year: '—', src: 'corsair-lpx-3200', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '3,200', cl: '16', timings: '—', bandwidth: '25,600 (PC4)', voltage: '1.35', height: '33.53', profile: 'XMP 2.0' }, note: 'DDR4 低矮主流条；官网不提供该 SKU 的 tRCD/tRP/tRAS（随颗粒版本变化）。' },
+        { name: 'FURY Beast DDR4-3600 CL18 32GB', brand: 'Kingston', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR4', cap: '32GB', year: '2022', src: 'kingston-beast-3600', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '3,600', cl: '18', timings: '18-22-22', bandwidth: '—', voltage: '1.35', height: '34', profile: 'XMP 2.0' }, note: 'DDR4 3600 CL18 低矮性价比条；官方数据表仅给三数，未列 tRAS。' },
+        { name: 'T-CREATE EXPERT DDR5-6000 CL30 64GB', brand: 'TeamGroup', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR5', cap: '64GB', year: '2025', src: 'team-tcreate-64g', values: { price: 'N/A', capacity: '64GB (2×32)', speed: '6,000', cl: '30', timings: '30-39-39-76', bandwidth: '48,000 (PC5)', voltage: '1.40', height: '32', profile: 'XMP 3.0 / EXPO' }, note: '32mm 低矮无光，完整时序 + 带宽 + 尺寸齐全；XMP/EXPO 双认证。' }
       ]
     },
 
@@ -1057,7 +1095,75 @@ const DATA = {
         { k: '缓存', d: 'SSD 独立 DRAM 缓存可稳定随机写入，无 DRAM 靠 HMB；HDD 缓存为板载 DRAM（MB）。' },
         { k: '性能与耐久', d: 'SSD 看顺序读写（MB/s）、随机 IOPS、TBW 与质保；HDD 看持续传输率（MB/s）、年工作负载与 MTBF。' }
       ],
-      filters: [{ key: 'media', label: '介质' }, { key: 'interface', label: '形态接口' }, { key: 'proto', label: '协议' }, { key: 'cap', label: '容量' }, { key: 'brand', label: '品牌' }],
+      brandGuide: {
+        "title": "存储厂商阵营 · 原厂颗粒 vs 第三方方案",
+        "subtitle": "像 CPU 看 AMD/Intel 一样，硬盘先看是否「原厂」",
+        "sections": [
+          {
+            "heading": "三大阵营（先分阵营，再看型号与协议）",
+            "type": "cards",
+            "items": [
+              {
+                "name": "SSD 原厂",
+                "tag": "自有晶圆厂",
+                "desc": "自己生产 NAND 闪存颗粒，固件调校与稳定性通常最有保障。",
+                "lines": [
+                  "Samsung 三星 · KIOXIA 铠侠",
+                  "SK hynix 海力士 · Crucial 英睿达（美光）",
+                  "Sandisk / WD（闪存分拆体系）· 致态（长江存储）"
+                ]
+              },
+              {
+                "name": "HDD 原厂",
+                "tag": "全球三巨头",
+                "desc": "全球消费/企业机械硬盘基本由三家掌控，核心看 CMR 还是 SMR。",
+                "lines": [
+                  "WD 西部数据（蓝/红/黑/企业盘）",
+                  "Seagate 希捷（酷鱼/酷狼/银河）",
+                  "Toshiba 东芝（企业 MG 系列）"
+                ]
+              },
+              {
+                "name": "第三方方案",
+                "tag": "主控/封装",
+                "desc": "采购原厂或第三方颗粒 + 主控方案，重点核对具体批次用料与质保。",
+                "lines": [
+                  "Kingston 金士顿 · Sabrent",
+                  "Seagate FireCuda（消费 SSD 线）"
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "按用途选硬盘（快速抄作业）",
+            "type": "table",
+            "headers": [
+              "需求",
+              "优先阵营 / 协议",
+              "关键避坑点"
+            ],
+            "rows": [
+              [
+                "系统盘 / 游戏主力",
+                "SSD 原厂 · PCIe 4.0 NVMe",
+                "优先 TLC 颗粒 + 有 DRAM 缓或优质 HMB，性价比远高于 Gen5"
+              ],
+              [
+                "极致剪辑 / 大文件",
+                "SSD 原厂 · PCIe 5.0 NVMe",
+                "注意散热片与主板是否支持 Gen5 M.2 槽，避免满载过热掉速"
+              ],
+              [
+                "NAS / 冷备份仓库",
+                "HDD 原厂 · 3.5\" SATA",
+                "认准 CMR 垂直盘，避开 SMR 叠瓦盘；注意 MTBF 与年负载"
+              ]
+            ]
+          }
+        ],
+        "note": "注：WD 在 2025 年完成闪存业务拆分，Sandisk 负责原西数消费 SSD 闪存线；表格内 WD Blue SN5000 归入原厂体系，希捷消费 SSD（FireCuda 540）按第三方方案归类。"
+      },
+      filters: [{ key: 'vendorTier', label: '厂商阵营' }, { key: 'media', label: '介质' }, { key: 'proto', label: '协议' }, { key: 'cap', label: '容量' }, { key: 'interface', label: '形态接口' }, { key: 'brand', label: '品牌' }],
       benchCols: [
         { key: 'rating', short: 'PassMark 磁盘', unit: '分', srcKey: 'pm' },
         { key: 'read', short: '实测顺序读', unit: 'MB/s', srcKey: 'pm' }
@@ -1076,82 +1182,82 @@ const DATA = {
       ],
       products: [
         
-        { name: 'TiPlus7100 2TB', brand: '致态 ZHITAI', interface: 'M.2 2280', form: 'M.2', year: '2022', src: 'zhitai-tp7100', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', nand: 'TLC', dram: '无 DRAM (HMB)', capacity: '2TB', seq: '7,000 / 6,000', rand: '900K / 700K', tbw: '1,200', warranty: '5' }, bench: { rating: '48,220', read: '6,522' }, benchSrc: { rating: 'pm_ssd_tp7100', read: 'pm_ssd_tp7100' }, note: '长江存储 Xtacking 3.0 TLC，无缓设计；PassMark 194 样本；实测低于标称属正常落差。' },
-        { name: 'T500 2TB', brand: 'Crucial', interface: 'M.2 2280', form: 'M.2', year: '2023', src: 'crucial-t500', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', nand: 'TLC', dram: '独立 DRAM', capacity: '2TB', seq: '7,400 / 7,000', rand: '1,180K / 1,440K', tbw: '1,200', warranty: '5' }, bench: { rating: '43,746', read: '6,226' }, benchSrc: { rating: 'pm_ssd_t500', read: 'pm_ssd_t500' }, note: '美光 232 层 TLC，Gen4 高性能；PassMark 2213 样本。' },
-        { name: 'EXCERIA PRO 2TB', brand: 'KIOXIA', interface: 'M.2 2280', form: 'M.2', year: '2021', src: 'kioxia-expro', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', nand: 'TLC', dram: '独立 DRAM', capacity: '2TB', seq: '7,300 / 6,400', rand: '800K / 1,300K', tbw: '800', warranty: '5' }, bench: { rating: '41,584', read: '6,151' }, benchSrc: { rating: 'pm_ssd_expro', read: 'pm_ssd_expro' }, note: '铠侠 BiCS TLC；PassMark 254 样本(条目未标容量后缀，按 1.8TB 识别为 2TB)。' },
-        { name: 'Platinum P41 2TB', brand: 'SK hynix', interface: 'M.2 2280', form: 'M.2', year: '2022', src: 'hynix-p41', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', nand: 'TLC', dram: '独立 DRAM', capacity: '2TB', seq: '7,000 / 6,500', rand: '1,400K / 1,300K', tbw: '1,200', warranty: '5' }, bench: { rating: '43,648', read: '6,111' }, benchSrc: { rating: 'pm_ssd_p41', read: 'pm_ssd_p41' }, note: '海力士 176 层 TLC；PassMark 仅 41 样本，波动较大，仅供参考。' },
-        { name: 'SN8100 2TB', brand: 'Sandisk', interface: 'M.2 2280', form: 'M.2', year: 2025, src: 'wd-sn8100', media: '固态 SSD', proto: 'PCIe 5.0 NVMe', cap: '2TB',
+        { name: 'TiPlus7100 2TB', brand: '致态 ZHITAI', vendorTier: 'SSD 原厂', interface: 'M.2 2280', form: 'M.2', year: '2022', src: 'zhitai-tp7100', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', nand: 'TLC', dram: '无 DRAM (HMB)', capacity: '2TB', seq: '7,000 / 6,000', rand: '900K / 700K', tbw: '1,200', warranty: '5' }, bench: { rating: '48,220', read: '6,522' }, benchSrc: { rating: 'pm_ssd_tp7100', read: 'pm_ssd_tp7100' }, note: '长江存储 Xtacking 3.0 TLC，无缓设计；PassMark 194 样本；实测低于标称属正常落差。' },
+        { name: 'T500 2TB', brand: 'Crucial', vendorTier: 'SSD 原厂', interface: 'M.2 2280', form: 'M.2', year: '2023', src: 'crucial-t500', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', nand: 'TLC', dram: '独立 DRAM', capacity: '2TB', seq: '7,400 / 7,000', rand: '1,180K / 1,440K', tbw: '1,200', warranty: '5' }, bench: { rating: '43,746', read: '6,226' }, benchSrc: { rating: 'pm_ssd_t500', read: 'pm_ssd_t500' }, note: '美光 232 层 TLC，Gen4 高性能；PassMark 2213 样本。' },
+        { name: 'EXCERIA PRO 2TB', brand: 'KIOXIA', vendorTier: 'SSD 原厂', interface: 'M.2 2280', form: 'M.2', year: '2021', src: 'kioxia-expro', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', nand: 'TLC', dram: '独立 DRAM', capacity: '2TB', seq: '7,300 / 6,400', rand: '800K / 1,300K', tbw: '800', warranty: '5' }, bench: { rating: '41,584', read: '6,151' }, benchSrc: { rating: 'pm_ssd_expro', read: 'pm_ssd_expro' }, note: '铠侠 BiCS TLC；PassMark 254 样本(条目未标容量后缀，按 1.8TB 识别为 2TB)。' },
+        { name: 'Platinum P41 2TB', brand: 'SK hynix', vendorTier: 'SSD 原厂', interface: 'M.2 2280', form: 'M.2', year: '2022', src: 'hynix-p41', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', nand: 'TLC', dram: '独立 DRAM', capacity: '2TB', seq: '7,000 / 6,500', rand: '1,400K / 1,300K', tbw: '1,200', warranty: '5' }, bench: { rating: '43,648', read: '6,111' }, benchSrc: { rating: 'pm_ssd_p41', read: 'pm_ssd_p41' }, note: '海力士 176 层 TLC；PassMark 仅 41 样本，波动较大，仅供参考。' },
+        { name: 'SN8100 2TB', brand: 'Sandisk', vendorTier: 'SSD 原厂', interface: 'M.2 2280', form: 'M.2', year: 2025, src: 'wd-sn8100', media: '固态 SSD', proto: 'PCIe 5.0 NVMe', cap: '2TB',
           values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 NVMe', nand: 'TLC', dram: '无 DRAM (HMB)', capacity: '2TB', seq: '14,900 / 14,000', rand: '2,300K / 2,400K', tbw: '1,200', warranty: '5' },
           bench: { rating: '87,773', read: '12,257' },
           benchSrc: { rating: 'pm_ssd_sn8100', read: 'pm_ssd_sn8100' },
           note: 'PCIe 5.0 旗舰，标称读 14,900 为当前最高；TLC BiCS8；实测 12,257 低于标称属正常落差。' },
-        { name: '9100 PRO 2TB', brand: 'Samsung', interface: 'M.2 2280', form: 'M.2', year: 2025, src: 'samsung-9100pro', media: '固态 SSD', proto: 'PCIe 5.0 NVMe', cap: '2TB',
+        { name: '9100 PRO 2TB', brand: 'Samsung', vendorTier: 'SSD 原厂', interface: 'M.2 2280', form: 'M.2', year: 2025, src: 'samsung-9100pro', media: '固态 SSD', proto: 'PCIe 5.0 NVMe', cap: '2TB',
           values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 NVMe', nand: 'TLC', dram: '独立 DRAM', capacity: '2TB', seq: '14,700 / 13,400', rand: '1,850K / 2,600K', tbw: '1,200', warranty: '5' },
           bench: { rating: '84,438', read: '12,160' },
           benchSrc: { rating: 'pm_ssd_9100pro', read: 'pm_ssd_9100pro' },
           note: 'PCIe 5.0 旗舰；2TB 精确值 14,700（营销 14,800 属 4TB/8TB）；V-NAND TLC。' },
-        { name: '990 EVO Plus 2TB', brand: 'Samsung', interface: 'M.2 2280', form: 'M.2', year: 2024, src: 'samsung-990evoplus', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB',
+        { name: '990 EVO Plus 2TB', brand: 'Samsung', vendorTier: 'SSD 原厂', interface: 'M.2 2280', form: 'M.2', year: 2024, src: 'samsung-990evoplus', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB',
           values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', nand: 'TLC', dram: '无 DRAM (HMB)', capacity: '2TB', seq: '7,250 / 6,300', rand: '1,000K / 1,350K', tbw: '1,200', warranty: '5' },
           bench: { rating: '40,969', read: '6,499' },
           benchSrc: { rating: 'pm_ssd_990evoplus', read: 'pm_ssd_990evoplus' },
           note: 'PCIe 4.0 x4 / 5.0 x2 主流；V8 TLC；PassMark 6039 样本。' },
-        { name: 'KC3000 2TB', brand: 'Kingston', interface: 'M.2 2280', form: 'M.2', year: 2021, src: 'kingston-kc3000', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB',
+        { name: 'KC3000 2TB', brand: 'Kingston', vendorTier: '第三方方案', interface: 'M.2 2280', form: 'M.2', year: 2021, src: 'kingston-kc3000', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB',
           values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', nand: 'TLC', dram: '独立 DRAM', capacity: '2TB', seq: '7,000 / 7,000', rand: '1,000K / 1,000K', tbw: '1,600', warranty: '5' },
           bench: { rating: '48,951', read: '6,503' },
           benchSrc: { rating: 'pm_ssd_kc3000', read: 'pm_ssd_kc3000' },
           note: 'PCIe 4.0 高热度；Phison E18 + TLC，耐久 1.6 PBW 高于同级；实测跑分优于 990 EVO Plus。' },
-        { name: 'P310 2TB', brand: 'Crucial', interface: 'M.2 2280', form: 'M.2', year: 2024, src: 'crucial-p310', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB',
+        { name: 'P310 2TB', brand: 'Crucial', vendorTier: 'SSD 原厂', interface: 'M.2 2280', form: 'M.2', year: 2024, src: 'crucial-p310', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB',
           values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', nand: 'QLC', dram: '无 DRAM (HMB)', capacity: '2TB', seq: '7,100 / 6,000', rand: '1,000K / 1,200K', tbw: '440', warranty: '5' },
           bench: { rating: '46,600', read: null },
           benchSrc: { rating: 'pm_ssd_p310' },
           note: '入门 QLC（232 层），440 TBW 仅同级一半；PassMark 实测顺序读详情页抓取失败标 N/A。' },
-        { name: '980 1TB', brand: 'Samsung', interface: 'M.2 2280', form: 'M.2', year: 2021, src: 'samsung-980', media: '固态 SSD', proto: 'PCIe 3.0 NVMe', cap: '1TB',
+        { name: '980 1TB', brand: 'Samsung', vendorTier: 'SSD 原厂', interface: 'M.2 2280', form: 'M.2', year: 2021, src: 'samsung-980', media: '固态 SSD', proto: 'PCIe 3.0 NVMe', cap: '1TB',
           values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 3.0 NVMe', nand: 'TLC', dram: '无 DRAM (HMB)', capacity: '1TB', seq: '3,500 / 3,000', rand: '500K / 480K', tbw: '600', warranty: '5' },
           bench: { rating: '20,866', read: '3,023' },
           benchSrc: { rating: 'pm_ssd_980', read: 'pm_ssd_980' },
           note: 'PCIe 3.0 老款入门，无 DRAM；实测 3,023 接近标称；作为入门档参照。' },
-        { name: '990 PRO', brand: 'Samsung', interface: 'M.2 2280', form: 'M.2', year: 2022, src: 'samsung-990pro', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB',
+        { name: '990 PRO', brand: 'Samsung', vendorTier: 'SSD 原厂', interface: 'M.2 2280', form: 'M.2', year: 2022, src: 'samsung-990pro', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB',
           values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', nand: 'TLC', dram: '独立 DRAM', capacity: '2TB', seq: '7,450 / 6,900', rand: '1,400K / 1,550K', tbw: '1,200', warranty: '5' },
           bench: { rating: '48,887', read: '6,778' },
           benchSrc: { rating: 'pm_ssd_990pro', read: 'pm_ssd_990pro' },
           note: '跑分为 PassMark 2.8 万样本聚合实测，低于厂商标称峰值（标称 7,450）；跨平台非受控。' },
-        { name: 'WD_BLACK SN850X', brand: 'Sandisk', interface: 'M.2 2280', form: 'M.2', year: 2022, src: 'wd-sn850x', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB',
+        { name: 'WD_BLACK SN850X', brand: 'Sandisk', vendorTier: 'SSD 原厂', interface: 'M.2 2280', form: 'M.2', year: 2022, src: 'wd-sn850x', media: '固态 SSD', proto: 'PCIe 4.0 NVMe', cap: '2TB',
           values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', nand: 'TLC', dram: '独立 DRAM', capacity: '2TB', seq: '7,300 / 6,600', rand: '1,200K / 1,100K', tbw: '1,200', warranty: '5' },
           bench: { rating: '51,132', read: '6,699' },
           benchSrc: { rating: 'pm_ssd_sn850x', read: 'pm_ssd_sn850x' },
           note: '跑分为 PassMark 1.25 万样本聚合；TLC 3D NAND，可选散热片版。' },
-        { name: 'T705', brand: 'Crucial', interface: 'M.2 2280', form: 'M.2', year: 2024, src: 'crucial-t705', media: '固态 SSD', proto: 'PCIe 5.0 NVMe', cap: '2TB',
+        { name: 'T705', brand: 'Crucial', vendorTier: 'SSD 原厂', interface: 'M.2 2280', form: 'M.2', year: 2024, src: 'crucial-t705', media: '固态 SSD', proto: 'PCIe 5.0 NVMe', cap: '2TB',
           values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 NVMe', nand: 'TLC', dram: '独立 DRAM', capacity: '2TB', seq: '14,500 / 12,700', rand: '1,550K / 1,800K', tbw: '1,200', warranty: '5' },
           bench: { rating: '71,942', read: '10,663' },
           benchSrc: { rating: 'pm_ssd_t705', read: 'pm_ssd_t705' },
           note: '跑分为 PassMark 2357 样本聚合；实测明显低于标称 14,500（跨平台/通道差异）。' },
-        { name: '870 EVO', brand: 'Samsung', interface: '2.5"', form: '2.5"', year: 2021, src: 'samsung-870evo', media: '固态 SSD', proto: 'SATA 6Gb/s', cap: '1TB',
+        { name: '870 EVO', brand: 'Samsung', vendorTier: 'SSD 原厂', interface: '2.5"', form: '2.5"', year: 2021, src: 'samsung-870evo', media: '固态 SSD', proto: 'SATA 6Gb/s', cap: '1TB',
           values: { media: '固态 SSD', interface: '2.5"', proto: 'SATA 6Gb/s', nand: 'TLC', dram: '独立 DRAM', capacity: '1TB', seq: '560 / 530', rand: '98K / 88K', tbw: '600', warranty: '5' },
           bench: { rating: '4,669', read: '548' },
           benchSrc: { rating: 'pm_ssd_870evo', read: 'pm_ssd_870evo' },
           note: '跑分为 PassMark 4547 样本聚合；受 SATA 上限约束，实测接近标称。' },
-        { name: '990 PRO 1TB', brand: 'Samsung', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '1TB', year: '2022', src: 'samsung-990pro-ds', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe 2.0', nand: 'TLC', dram: '1GB LPDDR4', capacity: '1TB', seq: '7,450 / 6,900', rand: '1,200K / 1,550K', tbw: '600', warranty: '5' }, note: '与 2TB 同顺序速度，1TB 随机读 1,200K IOPS、TBW 600；独立 DRAM。' },
-        { name: '990 PRO 4TB', brand: 'Samsung', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '4TB', year: '2023', src: 'samsung-990pro-ds', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe 2.0', nand: 'TLC', dram: '4GB LPDDR4', capacity: '4TB', seq: '7,450 / 6,900', rand: '1,600K / 1,550K', tbw: '2,400', warranty: '5' }, note: '4TB 大容量旗舰；随机读 1,600K、TBW 2,400；4GB 独立缓存。' },
-        { name: 'T500 1TB', brand: 'Crucial', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '1TB', year: '2023', src: 'crucial-t500-flyer', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe', nand: 'TLC', dram: '—', capacity: '1TB', seq: '7,300 / 6,800', rand: '1,150K / 1,440K', tbw: '600', warranty: '5' }, note: '美光 232 层 TLC；官方数据表未标 DRAM 容量。' },
-        { name: 'WD_BLACK SN850X 1TB', brand: 'Sandisk', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '1TB', year: '2022', src: 'sandisk-sn850x-ds', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe', nand: 'TLC', dram: '—', capacity: '1TB', seq: '7,300 / 6,300', rand: '800K / 1,100K', tbw: '600', warranty: '5' }, note: '1TB 随机读与写入速度低于 2TB/4TB；可选带散热片版。' },
-        { name: 'WD_BLACK SN850X 4TB', brand: 'Sandisk', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '4TB', year: '2022', src: 'sandisk-sn850x-ds', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe', nand: 'TLC', dram: '—', capacity: '4TB', seq: '7,300 / 6,600', rand: '1,200K / 1,100K', tbw: '2,400', warranty: '5' }, note: '4TB 随机读 1,200K、TBW 2,400；高负载建议加散热片。' },
-        { name: '990 EVO 1TB', brand: 'Samsung', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '1TB', year: '2024', src: 'samsung-990evo-ds', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 / 5.0 x2', nand: 'TLC', dram: '无 DRAM (HMB)', capacity: '1TB', seq: '5,000 / 4,200', rand: '680K / 800K', tbw: '600', warranty: '5' }, note: '官方明确 DRAM-less + HMB；兼容 Gen4 x4 与 Gen5 x2 中端。' },
-        { name: 'P310 1TB', brand: 'Crucial', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '1TB', year: '2024', src: 'crucial-p310-1tb', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe', nand: '—', dram: '无独立 DRAM', capacity: '1TB', seq: '7,100 / 6,000', rand: '1,000K / 1,200K', tbw: '220', warranty: '5' }, note: '入门 DRAM-less；官方未区分 TLC/QLC；1TB 耐久仅 220TBW。' },
-        { name: 'EXCERIA PLUS G3 2TB', brand: 'KIOXIA', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '2TB', year: '2023', src: 'kioxia-plusg3', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe 1.4', nand: 'TLC', dram: '无 DRAM (HMB)', capacity: '2TB', seq: '5,000 / 3,900', rand: '680K / 950K', tbw: '1,200', warranty: '5' }, note: '原厂 BiCS TLC + HMB，单面 PCB 主流盘。' },
-        { name: 'WD Blue SN5000 2TB', brand: 'WD', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '2TB', year: '2024', src: 'wd-sn5000', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe', nand: 'TLC', dram: '—', capacity: '2TB', seq: '5,150 / 4,850', rand: '650K / 770K', tbw: '900', warranty: '5' }, note: '2TB 为 TLC（4TB 版为 QLC）；官方数据表未列 DRAM/HMB。' },
-        { name: 'FireCuda 540 2TB', brand: 'Seagate', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 NVMe', cap: '2TB', year: '2023', src: 'seagate-fc540', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 x4 NVMe 2.0', nand: 'TLC', dram: '—', capacity: '2TB', seq: '10,000 / 10,000', rand: '1,490K / 1,500K', tbw: '2,000', warranty: '5' }, note: '早期 Gen5 旗舰；需散热片达满速；官方未标 DRAM 容量。' },
-        { name: 'T705 4TB', brand: 'Crucial', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 NVMe', cap: '4TB', year: '2024', src: 'crucial-t705-flyer', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 x4 NVMe', nand: 'TLC', dram: '—', capacity: '4TB', seq: '14,100 / 12,600', rand: '1,500K / 1,800K', tbw: '2,400', warranty: '5' }, note: 'Gen5 中高端 4TB；速度略低于 2TB 版，需散热。' },
-        { name: '9100 PRO 1TB', brand: 'Samsung', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 NVMe', cap: '1TB', year: '2025', src: 'samsung-9100pro-ds', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 x4 NVMe 2.0', nand: 'TLC', dram: '1GB LPDDR4X', capacity: '1TB', seq: '14,700 / 13,300', rand: '1,850K / 2,600K', tbw: '600', warranty: '5' }, note: 'Gen5 中端主力，1GB LPDDR4X 缓存；1TB 随机读与 2TB 相同。' },
-        { name: 'Rocket 4 Plus 2TB', brand: 'Sabrent', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '2TB', year: '2021', src: 'sabrent-r4p', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe 1.3', nand: 'TLC', dram: '有 DRAM', capacity: '2TB', seq: '7,000 / 6,850', rand: '—', tbw: '1,400', warranty: '5' }, note: 'Phison E18 + DRAM 主流 Gen4；官方未列 IOPS。' },
-        { name: 'TiPlus7100 1TB', brand: '致态 ZHITAI', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '1TB', year: '2022', src: 'zhitai-tp7100', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe 1.4', nand: 'TLC', dram: '无 DRAM (HMB)', capacity: '1TB', seq: '7,000 / 6,000', rand: '900K / 700K', tbw: '600', warranty: '5' }, note: '长江存储 Xtacking 3.0 TLC 单面 PCB；无缓 + SLC Cache 满速 Gen4。' },
-        { name: 'BarraCuda 4TB (ST4000DM004)', brand: 'Seagate', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '4TB', year: '—', src: 'seagate-barracuda', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '5400 RPM · SMR', dram: '256 MB 缓存', capacity: '4TB', seq: '190 (持续读)', rand: '—', tbw: '55 TB/年', warranty: '2' }, note: '桌面入门盘，SMR 记录 + 256MB 缓存；官方未标 MTBF 与随机 IOPS。' },
-        { name: 'IronWolf 8TB (ST8000VN004)', brand: 'Seagate', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '8TB', year: '2018', src: 'seagate-ironwolf', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '7200 RPM · CMR', dram: '256 MB 缓存', capacity: '8TB', seq: '210 (持续读)', rand: '—', tbw: '180 TB/年', warranty: '3' }, note: '全 CMR + RV 传感器 + IronWolf Health Management；1–8 盘位 NAS 24×7；MTBF 100 万小时。' },
-        { name: 'WD Blue 4TB (WD40EZAZ)', brand: 'WD', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '4TB', year: '—', src: 'wd-blue-hdd', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '5400 RPM · SMR', dram: '256 MB 缓存', capacity: '4TB', seq: '180 (持续读)', rand: '—', tbw: '—', warranty: '2' }, note: '日常办公/桌面盘，设备自管理 SMR；官方未标年工作负载与 MTBF。' },
-        { name: 'WD Red Plus 8TB (WD80EFPX)', brand: 'WD', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '8TB', year: '—', src: 'wd-redplus', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '5640 RPM · CMR', dram: '256 MB 缓存', capacity: '8TB', seq: '215 (持续读)', rand: '—', tbw: '180 TB/年', warranty: '3' }, note: '官网明确标 5640 RPM（性能等级 7200rpm 级）；CMR + NASware；MTBF 100 万小时。' },
-        { name: 'WD_BLACK 4TB (WD4005FZBX)', brand: 'WD', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '4TB', year: '—', src: 'wd-black-hdd', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '7200 RPM · CMR', dram: '256 MB 缓存', capacity: '4TB', seq: '202 (持续读)', rand: '—', tbw: '—', warranty: '5' }, note: 'CMR 游戏/高性能桌面盘，5 年质保；官方未标 MTBF 与年工作负载。' },
-        { name: 'MG08 8TB (MG08SCA8TE)', brand: 'Toshiba', media: '机械 HDD', interface: '3.5" SAS', proto: 'SAS 12Gb/s', cap: '8TB', year: '—', src: 'toshiba-mg', values: { media: '机械 HDD', interface: '3.5" SAS', proto: 'SAS 12Gb/s', nand: '7200 RPM · CMR', dram: '—', capacity: '8TB', seq: '—', rand: '—', tbw: '550 TB/年', warranty: '5' }, note: 'SAS 12Gb/s 企业盘；该精确料号已不在东芝现行规格表，缓存与传输率官方未列，不套用同系列其他型号。' },
-        { name: 'Exos X16 16TB (ST16000NM001G)', brand: 'Seagate', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '16TB', year: '2019', src: 'seagate-exosx16', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '7200 RPM · 氦气', dram: '256 MB 缓存', capacity: '16TB', seq: '261 (持续读)', rand: '170 / 440', tbw: '—', warranty: '5' }, note: '氦气密封企业盘；官方明确给出 4K 随机读 170 / 写 440 IOPS；MTBF 250 万小时。' },
-        { name: 'Ultrastar DC HC550 16TB', brand: 'WD', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '16TB', year: '2019', src: 'wd-hc550', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '7200 RPM · 氦气', dram: '512 MB 缓存', capacity: '16TB', seq: '262 (持续读)', rand: '—', tbw: '550 TB/年', warranty: '5' }, note: 'EAMR + HelioSeal 9 盘企业盘；MTBF 250 万小时（预测值），AFR 0.35%。' }
+        { name: '990 PRO 1TB', brand: 'Samsung', vendorTier: 'SSD 原厂', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '1TB', year: '2022', src: 'samsung-990pro-ds', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe 2.0', nand: 'TLC', dram: '1GB LPDDR4', capacity: '1TB', seq: '7,450 / 6,900', rand: '1,200K / 1,550K', tbw: '600', warranty: '5' }, note: '与 2TB 同顺序速度，1TB 随机读 1,200K IOPS、TBW 600；独立 DRAM。' },
+        { name: '990 PRO 4TB', brand: 'Samsung', vendorTier: 'SSD 原厂', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '4TB', year: '2023', src: 'samsung-990pro-ds', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe 2.0', nand: 'TLC', dram: '4GB LPDDR4', capacity: '4TB', seq: '7,450 / 6,900', rand: '1,600K / 1,550K', tbw: '2,400', warranty: '5' }, note: '4TB 大容量旗舰；随机读 1,600K、TBW 2,400；4GB 独立缓存。' },
+        { name: 'T500 1TB', brand: 'Crucial', vendorTier: 'SSD 原厂', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '1TB', year: '2023', src: 'crucial-t500-flyer', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe', nand: 'TLC', dram: '—', capacity: '1TB', seq: '7,300 / 6,800', rand: '1,150K / 1,440K', tbw: '600', warranty: '5' }, note: '美光 232 层 TLC；官方数据表未标 DRAM 容量。' },
+        { name: 'WD_BLACK SN850X 1TB', brand: 'Sandisk', vendorTier: 'SSD 原厂', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '1TB', year: '2022', src: 'sandisk-sn850x-ds', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe', nand: 'TLC', dram: '—', capacity: '1TB', seq: '7,300 / 6,300', rand: '800K / 1,100K', tbw: '600', warranty: '5' }, note: '1TB 随机读与写入速度低于 2TB/4TB；可选带散热片版。' },
+        { name: 'WD_BLACK SN850X 4TB', brand: 'Sandisk', vendorTier: 'SSD 原厂', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '4TB', year: '2022', src: 'sandisk-sn850x-ds', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe', nand: 'TLC', dram: '—', capacity: '4TB', seq: '7,300 / 6,600', rand: '1,200K / 1,100K', tbw: '2,400', warranty: '5' }, note: '4TB 随机读 1,200K、TBW 2,400；高负载建议加散热片。' },
+        { name: '990 EVO 1TB', brand: 'Samsung', vendorTier: 'SSD 原厂', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '1TB', year: '2024', src: 'samsung-990evo-ds', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 / 5.0 x2', nand: 'TLC', dram: '无 DRAM (HMB)', capacity: '1TB', seq: '5,000 / 4,200', rand: '680K / 800K', tbw: '600', warranty: '5' }, note: '官方明确 DRAM-less + HMB；兼容 Gen4 x4 与 Gen5 x2 中端。' },
+        { name: 'P310 1TB', brand: 'Crucial', vendorTier: 'SSD 原厂', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '1TB', year: '2024', src: 'crucial-p310-1tb', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe', nand: '—', dram: '无独立 DRAM', capacity: '1TB', seq: '7,100 / 6,000', rand: '1,000K / 1,200K', tbw: '220', warranty: '5' }, note: '入门 DRAM-less；官方未区分 TLC/QLC；1TB 耐久仅 220TBW。' },
+        { name: 'EXCERIA PLUS G3 2TB', brand: 'KIOXIA', vendorTier: 'SSD 原厂', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '2TB', year: '2023', src: 'kioxia-plusg3', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe 1.4', nand: 'TLC', dram: '无 DRAM (HMB)', capacity: '2TB', seq: '5,000 / 3,900', rand: '680K / 950K', tbw: '1,200', warranty: '5' }, note: '原厂 BiCS TLC + HMB，单面 PCB 主流盘。' },
+        { name: 'WD Blue SN5000 2TB', brand: 'WD', vendorTier: 'SSD 原厂', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '2TB', year: '2024', src: 'wd-sn5000', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe', nand: 'TLC', dram: '—', capacity: '2TB', seq: '5,150 / 4,850', rand: '650K / 770K', tbw: '900', warranty: '5' }, note: '2TB 为 TLC（4TB 版为 QLC）；官方数据表未列 DRAM/HMB。' },
+        { name: 'FireCuda 540 2TB', brand: 'Seagate', vendorTier: '第三方方案', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 NVMe', cap: '2TB', year: '2023', src: 'seagate-fc540', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 x4 NVMe 2.0', nand: 'TLC', dram: '—', capacity: '2TB', seq: '10,000 / 10,000', rand: '1,490K / 1,500K', tbw: '2,000', warranty: '5' }, note: '早期 Gen5 旗舰；需散热片达满速；官方未标 DRAM 容量。' },
+        { name: 'T705 4TB', brand: 'Crucial', vendorTier: 'SSD 原厂', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 NVMe', cap: '4TB', year: '2024', src: 'crucial-t705-flyer', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 x4 NVMe', nand: 'TLC', dram: '—', capacity: '4TB', seq: '14,100 / 12,600', rand: '1,500K / 1,800K', tbw: '2,400', warranty: '5' }, note: 'Gen5 中高端 4TB；速度略低于 2TB 版，需散热。' },
+        { name: '9100 PRO 1TB', brand: 'Samsung', vendorTier: 'SSD 原厂', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 NVMe', cap: '1TB', year: '2025', src: 'samsung-9100pro-ds', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 5.0 x4 NVMe 2.0', nand: 'TLC', dram: '1GB LPDDR4X', capacity: '1TB', seq: '14,700 / 13,300', rand: '1,850K / 2,600K', tbw: '600', warranty: '5' }, note: 'Gen5 中端主力，1GB LPDDR4X 缓存；1TB 随机读与 2TB 相同。' },
+        { name: 'Rocket 4 Plus 2TB', brand: 'Sabrent', vendorTier: '第三方方案', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '2TB', year: '2021', src: 'sabrent-r4p', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe 1.3', nand: 'TLC', dram: '有 DRAM', capacity: '2TB', seq: '7,000 / 6,850', rand: '—', tbw: '1,400', warranty: '5' }, note: 'Phison E18 + DRAM 主流 Gen4；官方未列 IOPS。' },
+        { name: 'TiPlus7100 1TB', brand: '致态 ZHITAI', vendorTier: 'SSD 原厂', media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 NVMe', cap: '1TB', year: '2022', src: 'zhitai-tp7100', values: { media: '固态 SSD', interface: 'M.2 2280', proto: 'PCIe 4.0 x4 NVMe 1.4', nand: 'TLC', dram: '无 DRAM (HMB)', capacity: '1TB', seq: '7,000 / 6,000', rand: '900K / 700K', tbw: '600', warranty: '5' }, note: '长江存储 Xtacking 3.0 TLC 单面 PCB；无缓 + SLC Cache 满速 Gen4。' },
+        { name: 'BarraCuda 4TB (ST4000DM004)', brand: 'Seagate', vendorTier: 'HDD 原厂', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '4TB', year: '—', src: 'seagate-barracuda', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '5400 RPM · SMR', dram: '256 MB 缓存', capacity: '4TB', seq: '190 (持续读)', rand: '—', tbw: '55 TB/年', warranty: '2' }, note: '桌面入门盘，SMR 记录 + 256MB 缓存；官方未标 MTBF 与随机 IOPS。' },
+        { name: 'IronWolf 8TB (ST8000VN004)', brand: 'Seagate', vendorTier: 'HDD 原厂', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '8TB', year: '2018', src: 'seagate-ironwolf', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '7200 RPM · CMR', dram: '256 MB 缓存', capacity: '8TB', seq: '210 (持续读)', rand: '—', tbw: '180 TB/年', warranty: '3' }, note: '全 CMR + RV 传感器 + IronWolf Health Management；1–8 盘位 NAS 24×7；MTBF 100 万小时。' },
+        { name: 'WD Blue 4TB (WD40EZAZ)', brand: 'WD', vendorTier: 'HDD 原厂', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '4TB', year: '—', src: 'wd-blue-hdd', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '5400 RPM · SMR', dram: '256 MB 缓存', capacity: '4TB', seq: '180 (持续读)', rand: '—', tbw: '—', warranty: '2' }, note: '日常办公/桌面盘，设备自管理 SMR；官方未标年工作负载与 MTBF。' },
+        { name: 'WD Red Plus 8TB (WD80EFPX)', brand: 'WD', vendorTier: 'HDD 原厂', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '8TB', year: '—', src: 'wd-redplus', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '5640 RPM · CMR', dram: '256 MB 缓存', capacity: '8TB', seq: '215 (持续读)', rand: '—', tbw: '180 TB/年', warranty: '3' }, note: '官网明确标 5640 RPM（性能等级 7200rpm 级）；CMR + NASware；MTBF 100 万小时。' },
+        { name: 'WD_BLACK 4TB (WD4005FZBX)', brand: 'WD', vendorTier: 'HDD 原厂', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '4TB', year: '—', src: 'wd-black-hdd', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '7200 RPM · CMR', dram: '256 MB 缓存', capacity: '4TB', seq: '202 (持续读)', rand: '—', tbw: '—', warranty: '5' }, note: 'CMR 游戏/高性能桌面盘，5 年质保；官方未标 MTBF 与年工作负载。' },
+        { name: 'MG08 8TB (MG08SCA8TE)', brand: 'Toshiba', vendorTier: 'HDD 原厂', media: '机械 HDD', interface: '3.5" SAS', proto: 'SAS 12Gb/s', cap: '8TB', year: '—', src: 'toshiba-mg', values: { media: '机械 HDD', interface: '3.5" SAS', proto: 'SAS 12Gb/s', nand: '7200 RPM · CMR', dram: '—', capacity: '8TB', seq: '—', rand: '—', tbw: '550 TB/年', warranty: '5' }, note: 'SAS 12Gb/s 企业盘；该精确料号已不在东芝现行规格表，缓存与传输率官方未列，不套用同系列其他型号。' },
+        { name: 'Exos X16 16TB (ST16000NM001G)', brand: 'Seagate', vendorTier: 'HDD 原厂', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '16TB', year: '2019', src: 'seagate-exosx16', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '7200 RPM · 氦气', dram: '256 MB 缓存', capacity: '16TB', seq: '261 (持续读)', rand: '170 / 440', tbw: '—', warranty: '5' }, note: '氦气密封企业盘；官方明确给出 4K 随机读 170 / 写 440 IOPS；MTBF 250 万小时。' },
+        { name: 'Ultrastar DC HC550 16TB', brand: 'WD', vendorTier: 'HDD 原厂', media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', cap: '16TB', year: '2019', src: 'wd-hc550', values: { media: '机械 HDD', interface: '3.5" SATA', proto: 'SATA 6Gb/s', nand: '7200 RPM · 氦气', dram: '512 MB 缓存', capacity: '16TB', seq: '262 (持续读)', rand: '—', tbw: '550 TB/年', warranty: '5' }, note: 'EAMR + HelioSeal 9 盘企业盘；MTBF 250 万小时（预测值），AFR 0.35%。' }
       ]
     },
 
@@ -1316,7 +1422,7 @@ const DATA = {
         ],
         "note": "提示：选主板不能只看品牌 Logo，务必结合 CPU 插槽、芯片组、供电相数、内存类型、BIOS 与扩展接口综合判断。"
       },
-      filters: [{ key: 'platform', label: '平台' }, { key: 'socket', label: '插槽' }, { key: 'ddr', label: '内存' }, { key: 'form', label: '板型' }, { key: 'wifi', label: '无线' }, { key: 'brand', label: '品牌' }, { key: 'chipset', label: '芯片组' }],
+      filters: [{ key: 'platform', label: '平台' }, { key: 'socket', label: '插槽' }, { key: 'brand', label: '厂商' }, { key: 'ddr', label: '内存' }, { key: 'form', label: '板型' }, { key: 'wifi', label: '无线' }, { key: 'chipset', label: '芯片组' }],
       fields: [
         { key: 'chipset', label: '芯片组', align: 'center' },
         { key: 'support', label: 'CPU 支持', align: 'left', sortable: false },
@@ -1479,7 +1585,75 @@ const DATA = {
         { k: '接口', d: 'HDMI / DP / USB-C 及 PD 供电功率，决定一线连能力。' },
         { k: 'RTINGS 评分', d: '第三方统一方法论实测总分（10 分制），可作客观口碑参考；无评测标 N/A，不同版本测试方法分数不宜直接横比。' }
       ],
-      filters: [{ key: 'use', label: '用途' }, { key: 'panel', label: '面板' }, { key: 'sizeCat', label: '尺寸' }, { key: 'brand', label: '品牌' }],
+      brandGuide: {
+        "title": "显示器品牌梯队与三大面板路线",
+        "subtitle": "品牌众多不必逐个记，先定「面板路线 + 分辨率」再挑梯队",
+        "sections": [
+          {
+            "heading": "三大厂商阵营",
+            "type": "cards",
+            "items": [
+              {
+                "name": "面板 / 生态巨头",
+                "tag": "上游核心",
+                "desc": "掌握自发光/液晶面板或系统生态，定位高端与标杆。",
+                "lines": [
+                  "Samsung 三星（QD-OLED / Odyssey / ViewFinity）",
+                  "LG（WOLED / UltraGear）",
+                  "Apple 苹果（Studio Display 5K 生态）"
+                ]
+              },
+              {
+                "name": "传统 / 电竞一线",
+                "tag": "调校/售后",
+                "desc": "工业设计、校色与保修体系成熟，产品线齐全。",
+                "lines": [
+                  "Dell 戴尔（UltraSharp / Alienware）",
+                  "ASUS 华硕（ROG / ProArt / TUF）",
+                  "BenQ 明基 · MSI 微星 · GIGABYTE · Acer · Philips"
+                ]
+              },
+              {
+                "name": "高性价比",
+                "tag": "亲民甜点",
+                "desc": "主打主流价位卷参数（2K 高刷 / Mini-LED 普及）。",
+                "lines": [
+                  "Xiaomi 小米 / Redmi",
+                  "AOC 冠捷"
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "三大面板路线怎么选",
+            "type": "table",
+            "headers": [
+              "面板路线",
+              "核心优势",
+              "主要短板 / 适用人群"
+            ],
+            "rows": [
+              [
+                "OLED 系（QD-OLED / WOLED）",
+                "像素级控光、无限对比度、0.03ms 响应",
+                "价格较高、强光环境与长时间静态办公需留意防烧屏；适合影音/3A/竞技"
+              ],
+              [
+                "Mini-LED",
+                "峰值亮度极高（HDR 耀眼）、无烧屏焦虑",
+                "暗场边缘可能有轻微光晕；适合高亮 HDR 游戏与日常办公兼顾"
+              ],
+              [
+                "IPS 系（IPS / IPS Black）",
+                "色彩准、可视角好、文字锐利、耐用",
+                "普通 IPS 对比度一般（IPS Black 约 2000:1）；适合办公/设计/全能"
+              ]
+            ]
+          }
+        ],
+        "note": "提示：QD-OLED 与 OLED（WOLED）已归并为「OLED 系」方便一键对比；表格内仍保留精确面板类型与 RTINGS 实测总分。"
+      },
+      filters: [{ key: 'panelCat', label: '面板路线' }, { key: 'resCat', label: '分辨率' }, { key: 'vendorTier', label: '厂商阵营' }, { key: 'use', label: '用途' }, { key: 'sizeCat', label: '尺寸' }, { key: 'brand', label: '品牌' }],
       fields: [
         { key: 'rtings', label: 'RTINGS', unit: '/10' },
         { key: 'size', label: '尺寸' },
@@ -1493,45 +1667,45 @@ const DATA = {
         { key: 'port', label: '接口' }
       ],
       products: [
-        { name: 'Alienware AW3225QF', brand: 'Dell', use: '电竞', panel: 'QD-OLED', sizeCat: '32"', year: 2024, src: 'dell-aw3225qf', rtingsSrc: 'rtings-aw3225qf', values: { rtings: '9.0', hdr: 'True Black 400 · 1,000,000:1', size: '31.6" 曲面', panel: 'QD-OLED', res: '3840×2160', refresh: '240', response: '0.03', brightness: '250 / 1000 峰值', gamut: 'DCI-P3 99%', port: 'DP1.4 · HDMI2.1×2 · USB-C 15W' }, note: '1700R 曲面 4K240 QD-OLED；DisplayHDR 400 True Black + Dolby Vision；USB-C 仅 BC1.2 15W 充电，无 PD/视频输入。' },
-        { name: 'ROG Swift OLED PG27AQDP', brand: 'ASUS', use: '电竞', panel: 'OLED', sizeCat: '27"', year: 2024, src: 'asus-pg27aqdp', rtingsSrc: 'rtings-pg27aqdp', values: { rtings: '9.2', hdr: 'True Black 400 · 150,000:1', size: '26.5"', panel: 'WOLED', res: '2560×1440', refresh: '480', response: '0.03', brightness: '1300 峰值', gamut: 'DCI-P3 99%', port: 'DP1.4 · HDMI2.1×2 · USB-A' }, note: '480Hz 极致高刷电竞 OLED；DisplayHDR 400 True Black；无 USB-C。' },
-        { name: 'UltraGear 27GR95QE-B', brand: 'LG', use: '电竞', panel: 'OLED', sizeCat: '27"', year: 2023, src: 'lg-27gr95qe', rtingsSrc: 'rtings-27gr95qe', values: { rtings: '8.8', hdr: 'True Black 400 · 1,500,000:1', size: '26.5"', panel: 'WOLED', res: '2560×1440', refresh: '240', response: '0.03', brightness: '200 典型 / 1000 峰值', gamut: 'DCI-P3 98.5%', port: 'HDMI2.1×2 · DP1.4 · USB3.0' },
+        { name: 'Alienware AW3225QF', brand: 'Dell', vendorTier: '传统/电竞一线', panelCat: 'OLED 系', resCat: '4K', use: '电竞', panel: 'QD-OLED', sizeCat: '32"', year: 2024, src: 'dell-aw3225qf', rtingsSrc: 'rtings-aw3225qf', values: { rtings: '9.0', hdr: 'True Black 400 · 1,000,000:1', size: '31.6" 曲面', panel: 'QD-OLED', res: '3840×2160', refresh: '240', response: '0.03', brightness: '250 / 1000 峰值', gamut: 'DCI-P3 99%', port: 'DP1.4 · HDMI2.1×2 · USB-C 15W' }, note: '1700R 曲面 4K240 QD-OLED；DisplayHDR 400 True Black + Dolby Vision；USB-C 仅 BC1.2 15W 充电，无 PD/视频输入。' },
+        { name: 'ROG Swift OLED PG27AQDP', brand: 'ASUS', vendorTier: '传统/电竞一线', panelCat: 'OLED 系', resCat: '2K', use: '电竞', panel: 'OLED', sizeCat: '27"', year: 2024, src: 'asus-pg27aqdp', rtingsSrc: 'rtings-pg27aqdp', values: { rtings: '9.2', hdr: 'True Black 400 · 150,000:1', size: '26.5"', panel: 'WOLED', res: '2560×1440', refresh: '480', response: '0.03', brightness: '1300 峰值', gamut: 'DCI-P3 99%', port: 'DP1.4 · HDMI2.1×2 · USB-A' }, note: '480Hz 极致高刷电竞 OLED；DisplayHDR 400 True Black；无 USB-C。' },
+        { name: 'UltraGear 27GR95QE-B', brand: 'LG', vendorTier: '面板/生态巨头', panelCat: 'OLED 系', resCat: '2K', use: '电竞', panel: 'OLED', sizeCat: '27"', year: 2023, src: 'lg-27gr95qe', rtingsSrc: 'rtings-27gr95qe', values: { rtings: '8.8', hdr: 'True Black 400 · 1,500,000:1', size: '26.5"', panel: 'WOLED', res: '2560×1440', refresh: '240', response: '0.03', brightness: '200 典型 / 1000 峰值', gamut: 'DCI-P3 98.5%', port: 'HDMI2.1×2 · DP1.4 · USB3.0' },
           note: '峰值 1000nits 为 HDR/3% APL 口径；无 USB-C 视频/PD。' },
-        { name: 'Odyssey Neo G8', brand: 'Samsung', use: '电竞', panel: 'Mini-LED', sizeCat: '32"', year: 2022, src: 'samsung-neog8', rtingsSrc: 'rtings-neog8', values: { rtings: '8.2', hdr: 'HDR1000（规格峰值 1000）· 1,000,000:1', size: '32" 曲面', panel: 'VA+Mini-LED', res: '3840×2160', refresh: '240', response: '1', brightness: '350 典型 / 1000 峰值', gamut: 'DCI-P3 95%', port: 'HDMI2.1×2 · DP1.4 · USB3.0' },
+        { name: 'Odyssey Neo G8', brand: 'Samsung', vendorTier: '面板/生态巨头', panelCat: 'Mini-LED', resCat: '4K', use: '电竞', panel: 'Mini-LED', sizeCat: '32"', year: 2022, src: 'samsung-neog8', rtingsSrc: 'rtings-neog8', values: { rtings: '8.2', hdr: 'HDR1000（规格峰值 1000）· 1,000,000:1', size: '32" 曲面', panel: 'VA+Mini-LED', res: '3840×2160', refresh: '240', response: '1', brightness: '350 典型 / 1000 峰值', gamut: 'DCI-P3 95%', port: 'HDMI2.1×2 · DP1.4 · USB3.0' },
           note: '1196 分区；营销称 Quantum HDR 2000（2000nits），规格页标峰值 1000cd/m²，口径有差异。' },
-        { name: 'UltraSharp U2723QE', brand: 'Dell', use: '办公创作', panel: 'IPS Black', sizeCat: '27"', year: 2022, src: 'dell-u2723qe', rtingsSrc: 'rtings-u2723qe', values: { rtings: '8.1', hdr: '无 VESA 认证 · 2000:1 (IPS Black)', size: '27"', panel: 'IPS Black', res: '3840×2160', refresh: '60', response: '5', brightness: '400', gamut: '100% sRGB / 98% P3', port: 'HDMI2.0 · DP1.4 · USB-C PD 90W' },
+        { name: 'UltraSharp U2723QE', brand: 'Dell', vendorTier: '传统/电竞一线', panelCat: 'IPS 系', resCat: '4K', use: '办公创作', panel: 'IPS Black', sizeCat: '27"', year: 2022, src: 'dell-u2723qe', rtingsSrc: 'rtings-u2723qe', values: { rtings: '8.1', hdr: '无 VESA 认证 · 2000:1 (IPS Black)', size: '27"', panel: 'IPS Black', res: '3840×2160', refresh: '60', response: '5', brightness: '400', gamut: '100% sRGB / 98% P3', port: 'HDMI2.0 · DP1.4 · USB-C PD 90W' },
           note: '办公/创作向；USB-C 90W 反向供电、KVM、RJ45。' },
-        { name: 'Studio Display', brand: 'Apple', use: '办公创作', panel: 'LCD', sizeCat: '27"', year: 2022, src: 'apple-studio-display', rtingsSrc: 'rtings-studio-display', values: { rtings: '7.4', hdr: '不支持 HDR', size: '27"', panel: '5K Retina LCD', res: '5120×2880', refresh: '60', response: '—', brightness: '600', gamut: 'P3 广色域', port: 'TB3×3 · USB-C×3 (96W 充电)' },
+        { name: 'Studio Display', brand: 'Apple', vendorTier: '面板/生态巨头', panelCat: '其他 LCD', resCat: '5K', use: '办公创作', panel: 'LCD', sizeCat: '27"', year: 2022, src: 'apple-studio-display', rtingsSrc: 'rtings-studio-display', values: { rtings: '7.4', hdr: '不支持 HDR', size: '27"', panel: '5K Retina LCD', res: '5120×2880', refresh: '60', response: '—', brightness: '600', gamut: 'P3 广色域', port: 'TB3×3 · USB-C×3 (96W 充电)' },
           note: '2022 初版，TB3 接口（TB5 属 2026 换代款）；官方未公布响应/HDR 认证；96W 为给 Mac 供电。' },
-        { name: 'Studio Display (2026)', brand: 'Apple', use: '办公创作', panel: 'LCD', sizeCat: '27"', year: 2026, src: 'apple-sd2026', rtingsSrc: 'rtings-sd2026', values: { rtings: '7.6', hdr: '不支持 HDR', size: '27"', panel: '5K Retina LCD', res: '5120×2880', refresh: '60', response: '—', brightness: '600', gamut: 'P3 广色域', port: 'TB5×2 (96W) · USB-C×2' },
+        { name: 'Studio Display (2026)', brand: 'Apple', vendorTier: '面板/生态巨头', panelCat: '其他 LCD', resCat: '5K', use: '办公创作', panel: 'LCD', sizeCat: '27"', year: 2026, src: 'apple-sd2026', rtingsSrc: 'rtings-sd2026', values: { rtings: '7.6', hdr: '不支持 HDR', size: '27"', panel: '5K Retina LCD', res: '5120×2880', refresh: '60', response: '—', brightness: '600', gamut: 'P3 广色域', port: 'TB5×2 (96W) · USB-C×2' },
     note: '2026-03 换代款，升级 TB5 与 12MP Center Stage 摄像头；仍 60Hz、无 HDR/VRR；官方未公布响应与对比度。' },
-        { name: 'ROG Swift OLED PG32UCDM', brand: 'ASUS', use: '电竞', panel: 'QD-OLED', sizeCat: '32"', year: 2024, src: 'asus-pg32ucdm', rtingsSrc: 'rtings-pg32ucdm', values: { rtings: '9.1', hdr: 'True Black 400 · 1,500,000:1', size: '31.5"', panel: 'QD-OLED', res: '3840×2160', refresh: '240', response: '0.03', brightness: '250 / 1000 峰值', gamut: 'DCI-P3 99%', port: 'HDMI2.1×2 · DP1.4 · USB-C PD 90W' },
+        { name: 'ROG Swift OLED PG32UCDM', brand: 'ASUS', vendorTier: '传统/电竞一线', panelCat: 'OLED 系', resCat: '4K', use: '电竞', panel: 'QD-OLED', sizeCat: '32"', year: 2024, src: 'asus-pg32ucdm', rtingsSrc: 'rtings-pg32ucdm', values: { rtings: '9.1', hdr: 'True Black 400 · 1,500,000:1', size: '31.5"', panel: 'QD-OLED', res: '3840×2160', refresh: '240', response: '0.03', brightness: '250 / 1000 峰值', gamut: 'DCI-P3 99%', port: 'HDMI2.1×2 · DP1.4 · USB-C PD 90W' },
           note: 'DisplayHDR 400 True Black + Dolby Vision；USB-C 默认 65W，OSD 开启 90W。' },
-        { name: 'Mini LED G Pro 27i', brand: 'Xiaomi', use: '电竞', panel: 'Mini-LED', sizeCat: '27"', year: 2024, src: 'xiaomi-gpro27i', rtingsSrc: 'rtings-gpro27i', values: { rtings: '7.9', hdr: 'HDR1000 · —', size: '27"', panel: 'Fast IPS+Mini-LED', res: '2560×1440', refresh: '180 (DP)', response: '1', brightness: '600 / 1000 峰值', gamut: '99% P3 / 100% sRGB', port: 'DP×2 · HDMI2.0×2 · 音频' },
+        { name: 'Mini LED G Pro 27i', brand: 'Xiaomi', vendorTier: '高性价比', panelCat: 'Mini-LED', resCat: '2K', use: '电竞', panel: 'Mini-LED', sizeCat: '27"', year: 2024, src: 'xiaomi-gpro27i', rtingsSrc: 'rtings-gpro27i', values: { rtings: '7.9', hdr: 'HDR1000 · —', size: '27"', panel: 'Fast IPS+Mini-LED', res: '2560×1440', refresh: '180 (DP)', response: '1', brightness: '600 / 1000 峰值', gamut: '99% P3 / 100% sRGB', port: 'DP×2 · HDMI2.0×2 · 音频' },
           note: '1152 分区；HDR1000；高性价比 2K 电竞；HDMI 最高 144Hz。' },
-        { name: 'Odyssey OLED G6 G60SD', brand: 'Samsung', tag: '高刷 OLED', use: '电竞', panel: 'QD-OLED', sizeCat: '27"', year: 2024, src: 'samsung-g60sd', rtingsSrc: 'rtings-g60sd', values: { rtings: '9.2', size: '27"', panel: 'QD-OLED', res: '2560×1440', refresh: '360', response: '0.03', brightness: '250 典型', hdr: 'True Black 400 · 1,000,000:1', gamut: 'DCI-P3 99%', port: 'DP1.4 · HDMI2.1×2 · USB3.0' }, note: '360Hz QD-OLED 电竞主力；规格页未给峰值亮度，True Black 400 见官方新闻稿；无 USB-C。' },
-        { name: 'Evnia 27M2N8500', brand: 'Philips', use: '电竞', panel: 'QD-OLED', sizeCat: '27"', year: 2024, src: 'philips-27m2n8500', values: { rtings: 'N/A', size: '26.5"', panel: 'QD-OLED', res: '2560×1440', refresh: '360', response: '0.03', brightness: '250 SDR / 1000 峰值(3% APL)', hdr: 'True Black 400 · 1,500,000:1', gamut: 'DCI-P3 98.5%', port: 'DP1.4 · HDMI2.1×2 · USB-A' }, note: '三档 APL 亮度口径明确（100%/10%/3%）；无 USB-C；英文/中文规格表色域略有差异。' },
-        { name: 'UltraGear 27GP850-B', brand: 'LG', tag: '经典 2K', use: '电竞', panel: 'IPS', sizeCat: '27"', year: 2021, src: 'lg-27gp850b', rtingsSrc: 'rtings-27gp850b', values: { rtings: '7.2', size: '27"', panel: 'Nano IPS', res: '2560×1440', refresh: '165 (OC 180)', response: '1', brightness: '400 典型', hdr: 'DisplayHDR 400 · 1000:1', gamut: 'DCI-P3 98%', port: 'DP1.4 · HDMI2.0×2 · USB3.0' }, note: '经典 Nano IPS 180Hz 超频电竞屏；1ms 为 Faster 档标称；180Hz 需走 DP，HDMI 上限 144Hz。' },
-        { name: 'MAG 274QRF-QD E2', brand: 'MSI', use: '电竞', panel: 'IPS', sizeCat: '27"', year: 2024, src: 'msi-274qrfqde2', values: { rtings: 'N/A', size: '27"', panel: 'Rapid IPS (QD)', res: '2560×1440', refresh: '180', response: '1', brightness: '400', hdr: 'DisplayHDR 400 · 1000:1', gamut: 'DCI-P3 98%', port: 'DP1.4a · HDMI2.0×2 · USB-C PD 65W' }, note: '量子点 Rapid IPS 2K 180Hz；带 65W USB-C 与 KVM；SDR 与 HDR 峰值同为 400 nits。' },
-        { name: 'TUF Gaming VG27AQ3A', brand: 'ASUS', tag: '主流走量', use: '电竞', panel: 'IPS', sizeCat: '27"', year: 2023, src: 'asus-vg27aq3a', values: { rtings: 'N/A', size: '27"', panel: 'Fast IPS', res: '2560×1440', refresh: '180', response: '1', brightness: '250 典型', hdr: '仅 HDR10 · 1000:1', gamut: 'sRGB 130%', port: 'DP1.4 · HDMI2.0×2' }, note: 'Fast IPS 180Hz 走量电竞款；官方仅标 HDR10 与 sRGB 130%，不要套用同系 96% P3/350 nits。' },
-        { name: 'Q27G3XMN', brand: 'AOC', tag: 'Mini-LED 热门', use: '电竞', panel: 'Mini-LED', sizeCat: '27"', year: 2024, src: 'aoc-q27g3xmn', rtingsSrc: 'rtings-q27g3xmn', values: { rtings: '8.2', size: '27"', panel: 'Fast VA + Mini-LED', res: '2560×1440', refresh: '180', response: '1', brightness: '700 典型 / 1000 峰值', hdr: 'DisplayHDR 1000 · 4000:1', gamut: 'DCI-P3 103.4%', port: 'DP1.4 · HDMI2.0 · 音频' }, note: '336 分区 Mini-LED；美区官网标 700 nits/DCI-P3 103.4%，欧区标 1000 nits/98.5%，口径有差异。' },
-        { name: '24G2', brand: 'AOC', tag: '1080p 常青', use: '入门', panel: 'IPS', sizeCat: '24"', year: 2019, src: 'aoc-24g2', rtingsSrc: 'rtings-24g2', values: { rtings: '7.6', size: '23.8"', panel: 'IPS', res: '1920×1080', refresh: '144', response: '4 GtG / 1 MPRT', brightness: '250', hdr: '无 VESA 认证 · 1000:1', gamut: 'sRGB 123%', port: 'DP1.2 · HDMI1.4×2 · VGA' }, note: '入门 1080p 144Hz IPS 常青款；实际尺寸 23.8"，"1ms" 是 MPRT 而非 GtG（GtG 4ms）。' },
-        { name: 'Redmi G27Q', brand: 'Xiaomi', tag: '性价比', use: '电竞', panel: 'IPS', sizeCat: '27"', year: 2025, src: 'redmi-g27q', values: { rtings: 'N/A', size: '27"', panel: 'Fast IPS', res: '2560×1440', refresh: '180', response: '1', brightness: '300 典型', hdr: '无 VESA 认证 · 1000:1', gamut: 'DCI-P3 95% / sRGB 100%', port: 'DP1.4×2 · HDMI2.0×2' }, note: '2025 款 180Hz（P27QCA-RG）；同名 G27Q 有 165/180/200/240Hz 多代，参数不可混用。' },
-        { name: 'EX270QM', brand: 'BenQ', use: '电竞', panel: 'IPS', sizeCat: '27"', year: 2023, src: 'benq-ex270qm', values: { rtings: 'N/A', size: '27"', panel: 'IPS (Local Dimming)', res: '2560×1440', refresh: '240', response: '1', brightness: '400 典型 / 600 峰值', hdr: 'DisplayHDR 600 · 1000:1', gamut: 'DCI-P3 98%', port: 'DP1.4 · HDMI2.1×2 · USB-A' }, note: '240Hz + HDR600，带 2.1 声道 treVolo 音箱；官方仅标 Local Dimming，未公布分区数，无 USB-C。' },
-        { name: 'UltraSharp U2724D', brand: 'Dell', use: '办公创作', panel: 'IPS Black', sizeCat: '27"', year: 2024, src: 'dell-u2724d', values: { rtings: 'N/A', size: '27"', panel: 'IPS Black', res: '2560×1440', refresh: '120', response: '5', brightness: '350 典型', hdr: '无 VESA 认证 · 2000:1', gamut: 'DCI-P3 98% / sRGB 100%', port: 'DP1.4×2 · HDMI · USB-C 数据(15W)' }, note: '2000:1 IPS Black 2K 120Hz 办公屏；USB-C 仅数据上行，不支持视频输入与笔记本 PD 充电。' },
-        { name: 'ViewFinity S8 S80PB', brand: 'Samsung', use: '办公创作', panel: 'IPS', sizeCat: '32"', year: 2024, src: 'samsung-s80pb', values: { rtings: 'N/A', size: '32"', panel: 'IPS', res: '3840×2160', refresh: '60', response: '5', brightness: '350 典型 / 600 峰值', hdr: 'DisplayHDR 600 · 1000:1', gamut: 'DCI-P3 98%', port: 'DP1.4 · HDMI2.0 · USB-C PD 90W · RJ45' }, note: '32" 4K 办公/创作屏；USB-C 90W + 网口 + KVM；注意 32" 为 HDR600，27" 同系为 HDR400。' },
-        { name: 'ProArt PA279CRV', brand: 'ASUS', tag: '创作热门', use: '办公创作', panel: 'IPS', sizeCat: '27"', year: 2023, src: 'asus-pa279crv', rtingsSrc: 'rtings-pa279crv', values: { rtings: '7.7', size: '27"', panel: 'IPS', res: '3840×2160', refresh: '60', response: '5', brightness: '350 典型 / 400 峰值', hdr: 'DisplayHDR 400 · 1000:1', gamut: 'DCI-P3 99% / AdobeRGB 99%', port: 'DP1.4×2 · HDMI2.0×2 · USB-C PD 96W' }, note: '出厂校准 ΔE<2 + Calman Verified；96W USB-C + 双 DP 串联。' },
-        { name: 'M32U', brand: 'GIGABYTE', use: '办公创作', panel: 'IPS', sizeCat: '32"', year: 2021, src: 'gigabyte-m32u', rtingsSrc: 'rtings-m32u', values: { rtings: '7.1', size: '31.5"', panel: 'SS IPS', res: '3840×2160', refresh: '144', response: '1 MPRT', brightness: '350 典型 / 400 峰值', hdr: 'DisplayHDR 400 · 1000:1', gamut: 'DCI-P3 90% / sRGB 123%', port: 'HDMI2.1×2 · DP1.4 · USB-C 18W' }, note: '4K 144Hz + KVM；官方只给 1ms MPRT 未给 GtG；USB-C 仅 18W。' },
-        { name: 'Nitro XV275K P3', brand: 'Acer', use: '办公创作', panel: 'Mini-LED', sizeCat: '27"', year: 2023, src: 'acer-xv275kp3', rtingsSrc: 'rtings-xv275kp3', values: { rtings: '7.7', size: '27"', panel: 'IPS + Mini-LED', res: '3840×2160', refresh: '160', response: '1', brightness: '600 标准 / 1000 峰值', hdr: 'DisplayHDR 1000 · 1000:1', gamut: 'AdobeRGB 99%', port: 'DP1.4 · HDMI2.1×2 · USB-C PD 90W' }, note: '4K 160Hz HDR1000 Mini-LED；官方规格页仅标 99% AdobeRGB，未公布分区数（常见 576 分区非官方，未采信）。' },
-        { name: 'Studio Display XDR (2026)', brand: 'Apple', tag: '5K Mini-LED', use: '办公创作', panel: 'Mini-LED', sizeCat: '27"', year: 2026, src: 'apple-sdxdr2026', rtingsSrc: 'rtings-sdxdr2026', values: { rtings: '8.9', hdr: 'Apple XDR · 1,000,000:1', size: '27"', panel: 'IPS + Mini-LED', res: '5120×2880', refresh: '120 (47–120)', response: '—', brightness: '1000 SDR / 2000 HDR 峰值', gamut: 'P3 + Adobe RGB', port: 'TB5×2 (140W) · USB-C×2' }, note: '2304 分区 Mini-LED；SDR 1000 nits 全屏持续，HDR 峰值 2000 nits（APL 未标）；无 HDMI/DP，非 Apple 主机功能受限；官方无 GtG 与 VESA 认证。' },
-        { name: 'Odyssey OLED G6 G60SF', brand: 'Samsung', tag: '500Hz OLED', use: '电竞', panel: 'QD-OLED', sizeCat: '27"', year: 2025, src: 'samsung-g60sf', values: { rtings: 'N/A', hdr: 'True Black 500 · 1,000,000:1', size: '27"', panel: 'QD-OLED', res: '2560×1440', refresh: '500', response: '0.03', brightness: '300 典型 / 1000 峰值(3% APL)', gamut: 'DCI-P3 99%', port: 'DP1.4 · HDMI2.1×2 · USB-A' }, note: '全球首款 500Hz OLED（第三代 QD-OLED + 防眩光）；RTINGS 无独立评测；无 USB-C。' },
-        { name: 'Evnia 27M2N8500X', brand: 'Philips', tag: '500Hz OLED', use: '电竞', panel: 'QD-OLED', sizeCat: '27"', year: 2025, src: 'philips-27m2n8500x', values: { rtings: 'N/A', hdr: 'True Black 500 · 1,500,000:1', size: '26.5"', panel: 'QD-OLED', res: '2560×1440', refresh: '500', response: '0.03', brightness: '300 SDR / 1000 峰值(3% APL)', gamut: 'DCI-P3 95%', port: 'DP2.1 · HDMI2.1×2 · USB-A' }, note: '27M2N8500 的 2025 后续款，升级至 500Hz + DP2.1；三档 APL 口径明确（100%/10%/3%）；无 USB-C。' },
-        { name: 'UltraGear 27GX790A-B', brand: 'LG', tag: '480Hz WOLED', use: '电竞', panel: 'OLED', sizeCat: '27"', year: 2025, src: 'lg-27gx790a', rtingsSrc: 'rtings-27gx790a', values: { rtings: '9.2', hdr: 'True Black 400 · 1,500,000:1', size: '26.5"', panel: 'WOLED (MLA+)', res: '2560×1440', refresh: '480', response: '0.03', brightness: '275 典型 / 1300 峰值(1.5% APL)', gamut: 'DCI-P3 98.5%', port: 'DP2.1 · HDMI2.1×2 · USB3.0' }, note: '480Hz WOLED MLA+（非 QD-OLED）；VESA ClearMR 21000；无 USB-C PD。' },
-        { name: 'UltraGear 27GX700A-B', brand: 'LG', use: '电竞', panel: 'OLED', sizeCat: '27"', year: 2025, src: 'lg-27gx700a', rtingsSrc: 'rtings-27gx700a', values: { rtings: '9.1', hdr: 'True Black 400 · —', size: '26.5"', panel: 'RGB Tandem WOLED', res: '2560×1440', refresh: '280', response: '0.03', brightness: '—', gamut: '—', port: 'DP · HDMI2.1 · USB' }, note: '2025-11 上市，第四代 RGB Tandem OLED；RTINGS 9.1；官方规格页亮度/色域口径待补。' },
-        { name: 'ROG Swift OLED PG27UCDM', brand: 'ASUS', tag: '4K 240Hz', use: '电竞', panel: 'QD-OLED', sizeCat: '27"', year: 2025, src: 'asus-pg27ucdm', rtingsSrc: 'rtings-pg27ucdm', values: { rtings: '9.1', hdr: 'True Black 400 · 1,500,000:1', size: '26.5"', panel: 'Tandem QD-OLED', res: '3840×2160', refresh: '240', response: '0.03', brightness: '1000 峰值', gamut: 'DCI-P3 99% / sRGB 145%', port: 'DP2.1a · HDMI2.1×2 · USB-C PD 90W' }, note: '2025 CES 旗舰，首款 27" 4K 240Hz OLED；DP2.1a UHBR20 满带宽 + USB-C 90W；Dolby Vision。' },
-        { name: 'UltraSharp U2725QE', brand: 'Dell', tag: 'TB4 140W', use: '办公创作', panel: 'IPS Black', sizeCat: '27"', year: 2025, src: 'dell-u2725qe', rtingsSrc: 'rtings-u2725qe', values: { rtings: '8.5', hdr: 'DisplayHDR 600 · 3000:1', size: '27"', panel: 'IPS Black', res: '3840×2160', refresh: '120', response: '5', brightness: '450 典型 / 600 峰值', gamut: 'DCI-P3 99% / sRGB 100%', port: 'DP1.4×2 · HDMI2.1 · TB4 140W · RJ45' }, note: '2025 增强型 IPS Black，3000:1 对比度；Thunderbolt 4 140W EPR 供电 + KVM + 2.5GbE。' },
-        { name: 'G Pro 27Qi 2026', brand: 'Xiaomi', tag: '2000nits Mini-LED', use: '电竞', panel: 'Mini-LED', sizeCat: '27"', year: 2026, src: 'xiaomi-gpro27qi2026', values: { rtings: 'N/A', hdr: 'DisplayHDR 1000 · 1000:1', size: '27"', panel: 'Fast IPS + Mini-LED', res: '2560×1440', refresh: '180', response: '1', brightness: '2000 峰值(10–30% 窗口)', gamut: 'DCI-P3 99% / AdobeRGB 99%', port: 'DP1.4×2 · HDMI2.0×2 · 音频' }, note: '1152 分区 Mini-LED；峰值 2000 nits（10–30% HDR 白窗口，非 VESA APL）；出厂 ΔE<1；无 USB-C；RTINGS 无评测。' },
-        { name: 'Odyssey OLED G8 G81SF', brand: 'Samsung', tag: '4K 240Hz', use: '电竞', panel: 'QD-OLED', sizeCat: '32"', year: 2025, src: 'samsung-g81sf', values: { rtings: 'N/A', hdr: 'True Black 400 · 1,000,000:1', size: '31.5"', panel: 'QD-OLED', res: '3840×2160', refresh: '240', response: '0.03', brightness: '260 典型', gamut: 'DCI-P3 99%', port: 'DP1.4 · HDMI2.1×2 · USB-A' }, note: '2025 年 32" 4K 240Hz 防眩光 OLED G8（官方无 G80SF，对应 G81SF）；峰值亮度官方未给 APL 口径；无 USB-C。' }
+        { name: 'Odyssey OLED G6 G60SD', brand: 'Samsung', vendorTier: '面板/生态巨头', panelCat: 'OLED 系', resCat: '2K', tag: '高刷 OLED', use: '电竞', panel: 'QD-OLED', sizeCat: '27"', year: 2024, src: 'samsung-g60sd', rtingsSrc: 'rtings-g60sd', values: { rtings: '9.2', size: '27"', panel: 'QD-OLED', res: '2560×1440', refresh: '360', response: '0.03', brightness: '250 典型', hdr: 'True Black 400 · 1,000,000:1', gamut: 'DCI-P3 99%', port: 'DP1.4 · HDMI2.1×2 · USB3.0' }, note: '360Hz QD-OLED 电竞主力；规格页未给峰值亮度，True Black 400 见官方新闻稿；无 USB-C。' },
+        { name: 'Evnia 27M2N8500', brand: 'Philips', vendorTier: '传统/电竞一线', panelCat: 'OLED 系', resCat: '2K', use: '电竞', panel: 'QD-OLED', sizeCat: '27"', year: 2024, src: 'philips-27m2n8500', values: { rtings: 'N/A', size: '26.5"', panel: 'QD-OLED', res: '2560×1440', refresh: '360', response: '0.03', brightness: '250 SDR / 1000 峰值(3% APL)', hdr: 'True Black 400 · 1,500,000:1', gamut: 'DCI-P3 98.5%', port: 'DP1.4 · HDMI2.1×2 · USB-A' }, note: '三档 APL 亮度口径明确（100%/10%/3%）；无 USB-C；英文/中文规格表色域略有差异。' },
+        { name: 'UltraGear 27GP850-B', brand: 'LG', vendorTier: '面板/生态巨头', panelCat: 'IPS 系', resCat: '2K', tag: '经典 2K', use: '电竞', panel: 'IPS', sizeCat: '27"', year: 2021, src: 'lg-27gp850b', rtingsSrc: 'rtings-27gp850b', values: { rtings: '7.2', size: '27"', panel: 'Nano IPS', res: '2560×1440', refresh: '165 (OC 180)', response: '1', brightness: '400 典型', hdr: 'DisplayHDR 400 · 1000:1', gamut: 'DCI-P3 98%', port: 'DP1.4 · HDMI2.0×2 · USB3.0' }, note: '经典 Nano IPS 180Hz 超频电竞屏；1ms 为 Faster 档标称；180Hz 需走 DP，HDMI 上限 144Hz。' },
+        { name: 'MAG 274QRF-QD E2', brand: 'MSI', vendorTier: '传统/电竞一线', panelCat: 'IPS 系', resCat: '2K', use: '电竞', panel: 'IPS', sizeCat: '27"', year: 2024, src: 'msi-274qrfqde2', values: { rtings: 'N/A', size: '27"', panel: 'Rapid IPS (QD)', res: '2560×1440', refresh: '180', response: '1', brightness: '400', hdr: 'DisplayHDR 400 · 1000:1', gamut: 'DCI-P3 98%', port: 'DP1.4a · HDMI2.0×2 · USB-C PD 65W' }, note: '量子点 Rapid IPS 2K 180Hz；带 65W USB-C 与 KVM；SDR 与 HDR 峰值同为 400 nits。' },
+        { name: 'TUF Gaming VG27AQ3A', brand: 'ASUS', vendorTier: '传统/电竞一线', panelCat: 'IPS 系', resCat: '2K', tag: '主流走量', use: '电竞', panel: 'IPS', sizeCat: '27"', year: 2023, src: 'asus-vg27aq3a', values: { rtings: 'N/A', size: '27"', panel: 'Fast IPS', res: '2560×1440', refresh: '180', response: '1', brightness: '250 典型', hdr: '仅 HDR10 · 1000:1', gamut: 'sRGB 130%', port: 'DP1.4 · HDMI2.0×2' }, note: 'Fast IPS 180Hz 走量电竞款；官方仅标 HDR10 与 sRGB 130%，不要套用同系 96% P3/350 nits。' },
+        { name: 'Q27G3XMN', brand: 'AOC', vendorTier: '高性价比', panelCat: 'Mini-LED', resCat: '2K', tag: 'Mini-LED 热门', use: '电竞', panel: 'Mini-LED', sizeCat: '27"', year: 2024, src: 'aoc-q27g3xmn', rtingsSrc: 'rtings-q27g3xmn', values: { rtings: '8.2', size: '27"', panel: 'Fast VA + Mini-LED', res: '2560×1440', refresh: '180', response: '1', brightness: '700 典型 / 1000 峰值', hdr: 'DisplayHDR 1000 · 4000:1', gamut: 'DCI-P3 103.4%', port: 'DP1.4 · HDMI2.0 · 音频' }, note: '336 分区 Mini-LED；美区官网标 700 nits/DCI-P3 103.4%，欧区标 1000 nits/98.5%，口径有差异。' },
+        { name: '24G2', brand: 'AOC', vendorTier: '高性价比', panelCat: 'IPS 系', resCat: '1080p', tag: '1080p 常青', use: '入门', panel: 'IPS', sizeCat: '24"', year: 2019, src: 'aoc-24g2', rtingsSrc: 'rtings-24g2', values: { rtings: '7.6', size: '23.8"', panel: 'IPS', res: '1920×1080', refresh: '144', response: '4 GtG / 1 MPRT', brightness: '250', hdr: '无 VESA 认证 · 1000:1', gamut: 'sRGB 123%', port: 'DP1.2 · HDMI1.4×2 · VGA' }, note: '入门 1080p 144Hz IPS 常青款；实际尺寸 23.8"，"1ms" 是 MPRT 而非 GtG（GtG 4ms）。' },
+        { name: 'Redmi G27Q', brand: 'Xiaomi', vendorTier: '高性价比', panelCat: 'IPS 系', resCat: '2K', tag: '性价比', use: '电竞', panel: 'IPS', sizeCat: '27"', year: 2025, src: 'redmi-g27q', values: { rtings: 'N/A', size: '27"', panel: 'Fast IPS', res: '2560×1440', refresh: '180', response: '1', brightness: '300 典型', hdr: '无 VESA 认证 · 1000:1', gamut: 'DCI-P3 95% / sRGB 100%', port: 'DP1.4×2 · HDMI2.0×2' }, note: '2025 款 180Hz（P27QCA-RG）；同名 G27Q 有 165/180/200/240Hz 多代，参数不可混用。' },
+        { name: 'EX270QM', brand: 'BenQ', vendorTier: '传统/电竞一线', panelCat: 'IPS 系', resCat: '2K', use: '电竞', panel: 'IPS', sizeCat: '27"', year: 2023, src: 'benq-ex270qm', values: { rtings: 'N/A', size: '27"', panel: 'IPS (Local Dimming)', res: '2560×1440', refresh: '240', response: '1', brightness: '400 典型 / 600 峰值', hdr: 'DisplayHDR 600 · 1000:1', gamut: 'DCI-P3 98%', port: 'DP1.4 · HDMI2.1×2 · USB-A' }, note: '240Hz + HDR600，带 2.1 声道 treVolo 音箱；官方仅标 Local Dimming，未公布分区数，无 USB-C。' },
+        { name: 'UltraSharp U2724D', brand: 'Dell', vendorTier: '传统/电竞一线', panelCat: 'IPS 系', resCat: '2K', use: '办公创作', panel: 'IPS Black', sizeCat: '27"', year: 2024, src: 'dell-u2724d', values: { rtings: 'N/A', size: '27"', panel: 'IPS Black', res: '2560×1440', refresh: '120', response: '5', brightness: '350 典型', hdr: '无 VESA 认证 · 2000:1', gamut: 'DCI-P3 98% / sRGB 100%', port: 'DP1.4×2 · HDMI · USB-C 数据(15W)' }, note: '2000:1 IPS Black 2K 120Hz 办公屏；USB-C 仅数据上行，不支持视频输入与笔记本 PD 充电。' },
+        { name: 'ViewFinity S8 S80PB', brand: 'Samsung', vendorTier: '面板/生态巨头', panelCat: 'IPS 系', resCat: '4K', use: '办公创作', panel: 'IPS', sizeCat: '32"', year: 2024, src: 'samsung-s80pb', values: { rtings: 'N/A', size: '32"', panel: 'IPS', res: '3840×2160', refresh: '60', response: '5', brightness: '350 典型 / 600 峰值', hdr: 'DisplayHDR 600 · 1000:1', gamut: 'DCI-P3 98%', port: 'DP1.4 · HDMI2.0 · USB-C PD 90W · RJ45' }, note: '32" 4K 办公/创作屏；USB-C 90W + 网口 + KVM；注意 32" 为 HDR600，27" 同系为 HDR400。' },
+        { name: 'ProArt PA279CRV', brand: 'ASUS', vendorTier: '传统/电竞一线', panelCat: 'IPS 系', resCat: '4K', tag: '创作热门', use: '办公创作', panel: 'IPS', sizeCat: '27"', year: 2023, src: 'asus-pa279crv', rtingsSrc: 'rtings-pa279crv', values: { rtings: '7.7', size: '27"', panel: 'IPS', res: '3840×2160', refresh: '60', response: '5', brightness: '350 典型 / 400 峰值', hdr: 'DisplayHDR 400 · 1000:1', gamut: 'DCI-P3 99% / AdobeRGB 99%', port: 'DP1.4×2 · HDMI2.0×2 · USB-C PD 96W' }, note: '出厂校准 ΔE<2 + Calman Verified；96W USB-C + 双 DP 串联。' },
+        { name: 'M32U', brand: 'GIGABYTE', vendorTier: '传统/电竞一线', panelCat: 'IPS 系', resCat: '4K', use: '办公创作', panel: 'IPS', sizeCat: '32"', year: 2021, src: 'gigabyte-m32u', rtingsSrc: 'rtings-m32u', values: { rtings: '7.1', size: '31.5"', panel: 'SS IPS', res: '3840×2160', refresh: '144', response: '1 MPRT', brightness: '350 典型 / 400 峰值', hdr: 'DisplayHDR 400 · 1000:1', gamut: 'DCI-P3 90% / sRGB 123%', port: 'HDMI2.1×2 · DP1.4 · USB-C 18W' }, note: '4K 144Hz + KVM；官方只给 1ms MPRT 未给 GtG；USB-C 仅 18W。' },
+        { name: 'Nitro XV275K P3', brand: 'Acer', vendorTier: '传统/电竞一线', panelCat: 'Mini-LED', resCat: '4K', use: '办公创作', panel: 'Mini-LED', sizeCat: '27"', year: 2023, src: 'acer-xv275kp3', rtingsSrc: 'rtings-xv275kp3', values: { rtings: '7.7', size: '27"', panel: 'IPS + Mini-LED', res: '3840×2160', refresh: '160', response: '1', brightness: '600 标准 / 1000 峰值', hdr: 'DisplayHDR 1000 · 1000:1', gamut: 'AdobeRGB 99%', port: 'DP1.4 · HDMI2.1×2 · USB-C PD 90W' }, note: '4K 160Hz HDR1000 Mini-LED；官方规格页仅标 99% AdobeRGB，未公布分区数（常见 576 分区非官方，未采信）。' },
+        { name: 'Studio Display XDR (2026)', brand: 'Apple', vendorTier: '面板/生态巨头', panelCat: 'Mini-LED', resCat: '5K', tag: '5K Mini-LED', use: '办公创作', panel: 'Mini-LED', sizeCat: '27"', year: 2026, src: 'apple-sdxdr2026', rtingsSrc: 'rtings-sdxdr2026', values: { rtings: '8.9', hdr: 'Apple XDR · 1,000,000:1', size: '27"', panel: 'IPS + Mini-LED', res: '5120×2880', refresh: '120 (47–120)', response: '—', brightness: '1000 SDR / 2000 HDR 峰值', gamut: 'P3 + Adobe RGB', port: 'TB5×2 (140W) · USB-C×2' }, note: '2304 分区 Mini-LED；SDR 1000 nits 全屏持续，HDR 峰值 2000 nits（APL 未标）；无 HDMI/DP，非 Apple 主机功能受限；官方无 GtG 与 VESA 认证。' },
+        { name: 'Odyssey OLED G6 G60SF', brand: 'Samsung', vendorTier: '面板/生态巨头', panelCat: 'OLED 系', resCat: '2K', tag: '500Hz OLED', use: '电竞', panel: 'QD-OLED', sizeCat: '27"', year: 2025, src: 'samsung-g60sf', values: { rtings: 'N/A', hdr: 'True Black 500 · 1,000,000:1', size: '27"', panel: 'QD-OLED', res: '2560×1440', refresh: '500', response: '0.03', brightness: '300 典型 / 1000 峰值(3% APL)', gamut: 'DCI-P3 99%', port: 'DP1.4 · HDMI2.1×2 · USB-A' }, note: '全球首款 500Hz OLED（第三代 QD-OLED + 防眩光）；RTINGS 无独立评测；无 USB-C。' },
+        { name: 'Evnia 27M2N8500X', brand: 'Philips', vendorTier: '传统/电竞一线', panelCat: 'OLED 系', resCat: '2K', tag: '500Hz OLED', use: '电竞', panel: 'QD-OLED', sizeCat: '27"', year: 2025, src: 'philips-27m2n8500x', values: { rtings: 'N/A', hdr: 'True Black 500 · 1,500,000:1', size: '26.5"', panel: 'QD-OLED', res: '2560×1440', refresh: '500', response: '0.03', brightness: '300 SDR / 1000 峰值(3% APL)', gamut: 'DCI-P3 95%', port: 'DP2.1 · HDMI2.1×2 · USB-A' }, note: '27M2N8500 的 2025 后续款，升级至 500Hz + DP2.1；三档 APL 口径明确（100%/10%/3%）；无 USB-C。' },
+        { name: 'UltraGear 27GX790A-B', brand: 'LG', vendorTier: '面板/生态巨头', panelCat: 'OLED 系', resCat: '2K', tag: '480Hz WOLED', use: '电竞', panel: 'OLED', sizeCat: '27"', year: 2025, src: 'lg-27gx790a', rtingsSrc: 'rtings-27gx790a', values: { rtings: '9.2', hdr: 'True Black 400 · 1,500,000:1', size: '26.5"', panel: 'WOLED (MLA+)', res: '2560×1440', refresh: '480', response: '0.03', brightness: '275 典型 / 1300 峰值(1.5% APL)', gamut: 'DCI-P3 98.5%', port: 'DP2.1 · HDMI2.1×2 · USB3.0' }, note: '480Hz WOLED MLA+（非 QD-OLED）；VESA ClearMR 21000；无 USB-C PD。' },
+        { name: 'UltraGear 27GX700A-B', brand: 'LG', vendorTier: '面板/生态巨头', panelCat: 'OLED 系', resCat: '2K', use: '电竞', panel: 'OLED', sizeCat: '27"', year: 2025, src: 'lg-27gx700a', rtingsSrc: 'rtings-27gx700a', values: { rtings: '9.1', hdr: 'True Black 400 · —', size: '26.5"', panel: 'RGB Tandem WOLED', res: '2560×1440', refresh: '280', response: '0.03', brightness: '—', gamut: '—', port: 'DP · HDMI2.1 · USB' }, note: '2025-11 上市，第四代 RGB Tandem OLED；RTINGS 9.1；官方规格页亮度/色域口径待补。' },
+        { name: 'ROG Swift OLED PG27UCDM', brand: 'ASUS', vendorTier: '传统/电竞一线', panelCat: 'OLED 系', resCat: '4K', tag: '4K 240Hz', use: '电竞', panel: 'QD-OLED', sizeCat: '27"', year: 2025, src: 'asus-pg27ucdm', rtingsSrc: 'rtings-pg27ucdm', values: { rtings: '9.1', hdr: 'True Black 400 · 1,500,000:1', size: '26.5"', panel: 'Tandem QD-OLED', res: '3840×2160', refresh: '240', response: '0.03', brightness: '1000 峰值', gamut: 'DCI-P3 99% / sRGB 145%', port: 'DP2.1a · HDMI2.1×2 · USB-C PD 90W' }, note: '2025 CES 旗舰，首款 27" 4K 240Hz OLED；DP2.1a UHBR20 满带宽 + USB-C 90W；Dolby Vision。' },
+        { name: 'UltraSharp U2725QE', brand: 'Dell', vendorTier: '传统/电竞一线', panelCat: 'IPS 系', resCat: '4K', tag: 'TB4 140W', use: '办公创作', panel: 'IPS Black', sizeCat: '27"', year: 2025, src: 'dell-u2725qe', rtingsSrc: 'rtings-u2725qe', values: { rtings: '8.5', hdr: 'DisplayHDR 600 · 3000:1', size: '27"', panel: 'IPS Black', res: '3840×2160', refresh: '120', response: '5', brightness: '450 典型 / 600 峰值', gamut: 'DCI-P3 99% / sRGB 100%', port: 'DP1.4×2 · HDMI2.1 · TB4 140W · RJ45' }, note: '2025 增强型 IPS Black，3000:1 对比度；Thunderbolt 4 140W EPR 供电 + KVM + 2.5GbE。' },
+        { name: 'G Pro 27Qi 2026', brand: 'Xiaomi', vendorTier: '高性价比', panelCat: 'Mini-LED', resCat: '2K', tag: '2000nits Mini-LED', use: '电竞', panel: 'Mini-LED', sizeCat: '27"', year: 2026, src: 'xiaomi-gpro27qi2026', values: { rtings: 'N/A', hdr: 'DisplayHDR 1000 · 1000:1', size: '27"', panel: 'Fast IPS + Mini-LED', res: '2560×1440', refresh: '180', response: '1', brightness: '2000 峰值(10–30% 窗口)', gamut: 'DCI-P3 99% / AdobeRGB 99%', port: 'DP1.4×2 · HDMI2.0×2 · 音频' }, note: '1152 分区 Mini-LED；峰值 2000 nits（10–30% HDR 白窗口，非 VESA APL）；出厂 ΔE<1；无 USB-C；RTINGS 无评测。' },
+        { name: 'Odyssey OLED G8 G81SF', brand: 'Samsung', vendorTier: '面板/生态巨头', panelCat: 'OLED 系', resCat: '4K', tag: '4K 240Hz', use: '电竞', panel: 'QD-OLED', sizeCat: '32"', year: 2025, src: 'samsung-g81sf', values: { rtings: 'N/A', hdr: 'True Black 400 · 1,000,000:1', size: '31.5"', panel: 'QD-OLED', res: '3840×2160', refresh: '240', response: '0.03', brightness: '260 典型', gamut: 'DCI-P3 99%', port: 'DP1.4 · HDMI2.1×2 · USB-A' }, note: '2025 年 32" 4K 240Hz 防眩光 OLED G8（官方无 G80SF，对应 G81SF）；峰值亮度官方未给 APL 口径；无 USB-C。' }
       ]
     },
 

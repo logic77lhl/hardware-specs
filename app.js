@@ -504,7 +504,7 @@
         filterMap[f.key] = Array.isArray(raw) ? raw : (raw ? [raw] : []);
       });
       const searchText = [
-        p.name, p.brand, p.form, p.socket, p.chipset, p.gen, p.tag, p.note,
+        p.name, p.brand, p.vendorTier, p.panelCat, p.resCat, p.form, p.socket, p.chipset, p.gen, p.tag, p.note,
         ...Object.values(p.values || {})
       ].filter(Boolean).join(' ').toLowerCase();
       rowRecords.push({ idx, filterMap, sortMap, searchText });
