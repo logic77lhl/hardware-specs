@@ -1,0 +1,28 @@
+name: minimal-tests
+
+# 静态站点的纯数据 / DOM 契约回归：不启动浏览器、不触发付费 API。
+on:
+  push:
+    paths:
+      - "tests/**"
+      - "index.html"
+      - "app.js"
+      - "data/**"
+      - "js/**"
+      - "docs/**"
+      - "scripts/**"
+      - "src/**"
+      - "styles.css"
+      - ".github/workflows/test.yml"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node --test tests/*.test.mjs
