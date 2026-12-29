@@ -459,11 +459,28 @@
         sortMap[f.key] = parseSortValue(c.id, f.key, v);
         if (f.key === 'price') {
           const isNA = v === undefined || v === '—' || v === 'N/A';
-          const shown = isNA ? '<em>N/A</em>' : esc(v);
-          const cell = (!isNA && p.priceUrl)
+          let shown;
+          let extraCls = '';
+          if (isNA) {
+            const lbl = p.priceLabel || '';
+            const macMatch = lbl.match(/起售\s*(\$[\d,]+)/);
+            const macCfgMatch = lbl.match(/配置\s*(\$[\d,]+)/);
+            const rmbMatch = lbl.match(/(¥[\d,]+)/);
+            if (macMatch) { shown = `整机 ${esc(macMatch[1])}+`; extraCls = ' price-ref'; }
+            else if (macCfgMatch) { shown = `整机 ${esc(macCfgMatch[1])}`; extraCls = ' price-ref'; }
+            else if (rmbMatch) { shown = `${esc(rmbMatch[1])}`; extraCls = ' price-ref'; }
+            else if (/笔记本|未列 RCP|未列 SEP/.test(lbl)) { shown = 'OEM / 整机'; extraCls = ' price-ref'; }
+            else if (/集成/.test(lbl)) { shown = '随 CPU 集成'; extraCls = ' price-ref'; }
+            else if (/不公开零售价/.test(lbl)) { shown = '企业询价'; extraCls = ' price-ref'; }
+            else if (/未公布/.test(lbl)) { shown = '未公布'; extraCls = ' price-ref'; }
+            else { shown = '<em>N/A</em>'; }
+          } else {
+            shown = esc(v);
+          }
+          const cell = p.priceUrl && shown !== '<em>N/A</em>'
             ? `<a href="${esc(p.priceUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(p.priceLabel || '官方首发价来源')}">${shown}</a>`
             : shown;
-          rowHtml += `<td class="val col-num align-${align} price-cell" title="${esc(p.priceLabel || '')}">${cell}</td>`;
+          rowHtml += `<td class="val col-num align-${align} price-cell${extraCls}" title="${esc(p.priceLabel || '')}">${cell}</td>`;
         } else if (f.key === 'rtings') {
           const isNA = v === undefined || v === 'N/A';
           const sk = p.rtingsSrc && BSRC[p.rtingsSrc];
