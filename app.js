@@ -7,51 +7,6 @@
   const CATS = DATA.categories;
   const byId = Object.fromEntries(CATS.map((c) => [c.id, c]));
 
-  /* ---------- 派生指标与对比口径 ---------- */
-  const DERIVED = {
-    // 由分辨率与实际尺寸计算 PPI；尺寸字符串如 31.6" 曲面
-    ppi(res, size) {
-      const m = String(res || '').match(/(\d+)\s*[×xX]\s*(\d+)/);
-      const d = String(size || '').match(/([\d.]+)\s*"/);
-      if (!m || !d) return null;
-      const w = parseInt(m[1], 10), h = parseInt(m[2], 10), diag = parseFloat(d[1]);
-      if (!w || !h || !diag) return null;
-      return Math.round(Math.sqrt(w * w + h * h) / diag);
-    },
-    resCat(res) {
-      const h = parseInt(String(res || '').match(/[×xX]\s*(\d+)/)?.[1] || '0', 10);
-      if (h >= 2500) return '5K';
-      if (h >= 2000) return '4K';
-      if (h >= 1400) return '2K';
-      if (h >= 1000) return '1080p';
-      return '其他';
-    },
-    hzCat(refresh) {
-      const n = parseInt(String(refresh || '').match(/\d+/)?.[0] || '0', 10);
-      if (n >= 360) return '360Hz+';
-      if (n >= 180) return '180–280Hz';
-      if (n >= 120) return '120–165Hz';
-      if (n >= 90) return '90–100Hz';
-      return '≤60Hz';
-    }
-  };
-
-  // 对比表中的方向提示：不自动判定「最优」，只标明各指标的可比方向
-  const FIELD_DIR = {
-    price: '↓ 首发价越低越划算（非现价）',
-    cores: '↑ 核心规模', boost: '↑ 最大频率', cache: '↑ 缓存', power: '— 功耗需结合性能看',
-    units: '↑ 并行单元', vram: '↑ 显存容量', bandwidth: '↑ 显存带宽', fp32: '↑ FP32 算力',
-    capacity: '↑ 容量', seq: '↑ 厂商标称顺序读写峰值', rand: '↑ 厂商标称随机 IOPS',
-    tbw: '↑ 耐久（HDD 为 TB/年，勿与 SSD TBW 混比）', warranty: '↑ 质保年限',
-    refresh: '↑ 越高越流畅（注意原生/超频口径）', response: '↓ 越低拖影越少（注意 GtG/MPRT 口径）',
-    brightness: '↑ 越高越亮（注意 APL 窗口口径）', rtings: '↑ RTINGS 实测总分（同方法版本内）',
-    noise: '↓ 越低越安静', ppi: '↑ 像素密度越高越细腻',
-    clearmr: '↑ ClearMR 数字等级越高，CMR（清晰/模糊像素比）越高，拖影越少（VESA 分级，非响应时间 ms）'
-  };
-
-  const CAT_UI = {}; // 各板块状态与回调，供 URL 同步与对比抽屉使用
-  const cmpSelection = {}; // catId -> 已选对比型号名（最多 4 款）
-
   /* ---------- 安全转义 ---------- */
   function esc(val) {
     return String(val ?? '')
@@ -60,119 +15,6 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
-  }
-
-  /* ---------- 展示层格式化（不改动原数据，只调整页面显示结构与主次层级） ---------- */
-  function formatValHtml(catId, key, v) {
-    const s = String(v);
-    if (s === '—' || s === 'N/A') return `<em>${esc(s)}</em>`;
-    const pair = (a, b) => `<span class="v-main">${esc(a)}</span><span class="v-sep">/</span><span class="v-sub">${esc(b)}</span>`;
-
-    if (catId === 'ssd') {
-      if ((key === 'seq' || key === 'rand') && s.includes(' / ')) {
-        const i = s.indexOf(' / ');
-        return pair(s.slice(0, i), s.slice(i + 3));
-      }
-      if (key === 'media') {
-        const shortM = s.includes('HDD') || s.includes('机械') ? 'HDD' : 'SSD';
-        return `<span class="media-tag ${shortM === 'HDD' ? 'm-hdd' : 'm-ssd'}">${shortM}</span>`;
-      }
-      if (key === 'proto') {
-        const c = s.replace(/ NVMe$/, '');
-        if (c.includes(' / ')) { const ps = c.split(/\s*\/\s*/); return `<div class="proto-wrap"><div class="v-main">${esc(ps[0])}</div><div class="proto-sub">${esc(ps.slice(1).join('/'))}</div></div>`; }
-        return `<div class="proto-wrap">${esc(c)}</div>`;
-      }
-      if (key === 'nand' && s.length > 5) return `<div class="c-wrap nand-wrap">${esc(s)}</div>`;
-      if (key === 'dram') return esc(s.replace('无 DRAM (HMB)', '无 (HMB)'));
-    }
-
-    if (catId === 'minipc') {
-      const parts = s.split(/\s*·\s*/).filter(Boolean);
-      return `<div class="mp-wrap mp-${esc(key)}">${parts.map((pt, i) => `<div class="${i === 0 ? 'mp-a' : 'mp-b'}">${esc(pt)}</div>`).join('')}</div>`;
-    }
-
-    if (catId === 'cpu' && key === 'cores' && s.includes('(')) {
-      const m = s.match(/^([^(]+)\s*(\(.*\))$/);
-      if (m) return `<span class="v-main">${esc(m[1].trim())}</span><span class="v-sub"> ${esc(m[2])}</span>`;
-    }
-
-    if (catId === 'motherboard') {
-      if (key === 'chipset') return `<span class="chipset-pill">${esc(s)}</span>`;
-      if (key === 'support') return `<div class="c-wrap">${esc(s.replace(/\s+\/\s+/g, '/'))}</div>`;
-      if (key === 'sockets') {
-        const m = s.match(/^(DDR\d+)\s*·\s*(.*)$/);
-        if (m) return `<div class="c-wrap sock-wrap"><span class="v-main">${esc(m[1])}</span> <span class="v-sub">${esc(m[2].replace(/\s*\/\s*/g, ' / '))}</span></div>`;
-      }
-      if (key === 'power') {
-        const m = s.match(/^([^(]+)\s*(\(.*\))$/);
-        if (m) return `<div class="c-wrap pw-wrap"><span class="v-main">${esc(m[1])}</span> <span class="v-sub">${esc(m[2])}</span></div>`;
-      }
-      if (key === 'm2') {
-        const m = s.match(/^(\d+)\s*\((.*)\)$/);
-        if (m) return `<div class="m2-cell"><div class="m2-num">${esc(m[1])}</div><div class="m2-det">${esc(m[2].replace(/\s+\+\s+/g, '+'))}</div></div>`;
-      }
-      if (key === 'usb') {
-        const parts = s.split(/\s+(?:\+|\/)\s+/);
-        if (parts.length > 1) return `<div class="c-wrap">${parts.map((pt, i) => `<div class="${i === 0 ? 'usb-main' : 'usb-sub'}">${esc(pt)}</div>`).join('')}</div>`;
-        return `<div class="c-wrap">${esc(s)}</div>`;
-      }
-    }
-
-    if (catId === 'monitor') {
-      if (key === 'panel') {
-        const pm = s.match(/^(.*?)\s*[（(](.*?)[）)]$/);
-        const base = (pm ? pm[1] : s).trim();
-        const plus = base.split(/\s*\+\s*/).filter(Boolean);
-        const main = plus[0];
-        const subs = [...plus.slice(1), ...(pm ? [pm[2]] : [])].filter(Boolean);
-        const cls = /OLED/i.test(main) ? 'p-oled' : /IPS/i.test(main) ? 'p-ips' : 'p-va';
-        return `<div class="panel-wrap"><span class="panel-pill ${cls}">${esc(main)}</span>${subs.map((t) => `<div class="panel-sub${/Mini/i.test(t) ? ' sub-mini' : ''}">${esc(t)}</div>`).join('')}</div>`;
-      }
-      if (key === 'refresh') {
-        const m = s.match(/^(\d+)\s*\((.*)\)$/);
-        if (m) return `<div class="hz-wrap"><div class="v-main">${esc(m[1])}</div><div class="hz-sub">${esc(m[2])}</div></div>`;
-        return `<span class="v-main">${esc(s)}</span>`;
-      }
-      if (key === 'response') {
-        if (s.length <= 5 && !s.includes(' ')) return esc(s);
-        const parts = s.split(/\s+\/\s+/);
-        return `<div class="resp-wrap">${parts.map((pt, i) => `<div class="${i === 0 ? 'resp-main' : 'resp-sub'}">${esc(pt)}</div>`).join('')}</div>`;
-      }
-      if (key === 'brightness') {
-        const wrapB = (headHtml, subTxt) => `<div class="b-wrap"><div class="b-main">${headHtml}</div>${subTxt ? `<div class="b-sub">${esc(subTxt)}</div>` : ''}</div>`;
-        if (s.includes('/')) {
-          const parts = s.split(/\s*\/\s*/);
-          const a = parts[0], b = parts.slice(1).join(' / ');
-          const ma = a.match(/^([\d,]+)\s*(.*)$/);
-          const head = ma ? esc(ma[1]) + (ma[2] ? `<small>${esc(ma[2])}</small>` : '') : esc(a);
-          return wrapB(head, b);
-        }
-        const m = s.match(/^([\d,]+)\s*(.*)$/);
-        if (m && m[2]) {
-          const tail = m[2];
-          const tag = (tail.match(/^(峰值|典型|标准|SDR|HDR)/) || [null, ''])[1] || '';
-          const paren = (tail.match(/[（(].*?[）)]/) || [''])[0];
-          return wrapB(esc(m[1]) + (tag ? `<small>${esc(tag)}</small>` : ''), paren || tail);
-        }
-        return wrapB(esc(s), '');
-      }
-      if (key === 'hdr') {
-        const parts = s.split(/\s*·\s*/).filter(Boolean);
-        const pm = parts[0].match(/^(.*?)[（(](.*?)[）)]$/);
-        const mainFinal = (pm ? pm[1] : parts[0]).replace('DisplayHDR True Black ', 'True Black ');
-        const extra = pm ? [pm[2], ...parts.slice(1)] : parts.slice(1);
-        const weak = /^(不支持|无 VESA|仅 HDR)/.test(mainFinal);
-        return `<div class="hdr-wrap"><div class="hdr-main${weak ? ' weak' : ''}">${esc(mainFinal)}</div>${extra.map((e) => `<div class="hdr-sub">${esc(e)}</div>`).join('')}</div>`;
-      }
-      if (key === 'gamut') {
-        const parts = s.split(' / ');
-        return `<div class="gamut-wrap">${parts.map((pt, i) => `<div class="${i === 0 ? 'g-main' : 'g-sub'}">${esc(pt)}</div>`).join('')}</div>`;
-      }
-      if (key === 'port') {
-        return `<div class="port-wrap">${s.split(/\s*·\s*/).filter(Boolean).map((pt) => `<span class="port-pill">${esc(pt)}</span>`).join('')}</div>`;
-      }
-    }
-    return esc(s);
   }
 
   /* ---------- 语义化排序解析（修复 MB/GB、TB/年、分辨率等伪数值排序） ---------- */
@@ -216,7 +58,6 @@
     // SSD 缓存/DRAM：统一为 MB（避免 256MB > 4GB 错误）
     if (catId === 'ssd' && fieldKey === 'dram') {
       if (/^无/.test(s)) return { type: 'num', v: 0 };
-      if (/^独立 DRAM$/.test(s)) return { type: 'num', v: 0.5 }; // 已知有 DRAM、官方未列容量
       const m = s.match(/([\d.]+)\s*(GB|MB)/i);
       if (m) {
         const n = parseFloat(m[1]);
@@ -253,11 +94,10 @@
 
   // 各板块默认列对齐（优先使用 specs.js 中字段自身的 align / sortable）
   const LEFT_FIELDS = {
-    motherboard: new Set(['support', 'usb']),
+    ssd: new Set(['media', 'interface', 'proto', 'nand', 'dram', 'seq', 'rand']),
     monitor: new Set(['hdr', 'gamut', 'port']),
     psu: new Set(['conn']),
     cooling: new Set(['spec', 'socket']),
-    minipc: new Set(['cpu', 'gpu', 'ram', 'ai', 'storage', 'power', 'lan', 'ports', 'size']),
   };
   const NOSORT_FIELDS = {
     cpu: new Set(['memory', 'igpu']),
@@ -265,7 +105,6 @@
     monitor: new Set(['panel', 'hdr', 'gamut', 'port']),
     psu: new Set(['cert', 'conn']),
     cooling: new Set(['spec', 'socket']),
-    minipc: new Set(['cpu', 'gpu', 'ai', 'storage', 'power', 'ports', 'size']),
   };
   function fieldAlign(catId, f) {
     if (f.align) return f.align;
@@ -287,7 +126,7 @@
     nav.appendChild(b);
   }
   CATS.forEach((c) => addNavButton(c.id, c.name, c.products.length));
-  if (DATA.knowledge && DATA.knowledge.minipc && !CATS.some((c) => c.id === 'minipc')) addNavButton('minipc', '迷你主机');
+  if (DATA.knowledge && DATA.knowledge.minipc) addNavButton('minipc', '迷你主机');
   if (DATA.compat) addNavButton('compat', '装机搭配');
   if (DATA.benchmarks && DATA.benchmarks.length) addNavButton('benchmarks', '跑分榜');
   addNavButton('about', '关于');
@@ -313,7 +152,7 @@
       </div>
       <div class="side-block">
         <div class="side-title">口径</div>
-        <p class="side-copy">规格取厂商官网 / 官方数据表；跑分与评测取 PassMark、Geekbench 6、Blender Open Data、RTINGS（显示器）；价格仅收录厂商官网一手标价或官方首发建议零售价（标注核对日期），不抓第三方实时电商价。</p>
+        <p class="side-copy">规格取厂商官网 / 官方数据表；跑分与评测取 PassMark、Geekbench 6、Blender Open Data、RTINGS（显示器）；价格为首发官方建议零售价，非当前成交价。</p>
       </div>
       <div class="side-block">
         <div class="side-title">提示</div>
@@ -335,21 +174,6 @@
     cards.appendChild(el);
   });
 
-  // 首页更新动态
-  if (DATA.meta && DATA.meta.changelog && DATA.meta.changelog.length) {
-    const wrap = document.getElementById('overview-cards').parentElement;
-    const log = document.createElement('div');
-    log.className = 'section-title changelog-title';
-    log.innerHTML = '<h2>最近更新</h2><span>仅记录已核对并发布的改动</span>';
-    const ul = document.createElement('div');
-    ul.className = 'panel pad-card changelog';
-    ul.innerHTML = DATA.meta.changelog.map((e) => `
-      <div class="changelog-row"><span class="cl-date">${esc(e.date)}</span><div><b>${esc(e.title)}</b><p>${esc(e.desc)}</p></div></div>
-    `).join('');
-    wrap.appendChild(log);
-    wrap.appendChild(ul);
-  }
-
   // 首页统计
   document.getElementById('stat-models').textContent = totalModels;
   document.getElementById('stat-cats').textContent = CATS.length;
@@ -365,7 +189,7 @@
   }
   function renderChipsetPanel(cs) {
     if (!cs || !cs.rows || !cs.rows.length) return '';
-    let h = `<details class="panel chipset-fold">
+    let h = `<details class="panel chipset-fold" open>
       <summary>
         <span>${esc(cs.title)}</span>
         <span class="hint">${esc(cs.subtitle || '点击折叠/展开')}</span>
@@ -449,49 +273,54 @@
     }
 
     const kicker = c.name === c.cnName ? c.name : c.name.toUpperCase() + ' · ' + c.cnName;
-    const filterDefs = [...(c.filters || [{ key: 'brand', label: '品牌' }])];
-    if (!filterDefs.some((f) => f.key === 'year')) filterDefs.push({ key: 'year', label: '上市年份' });
+    const filterDefs = c.filters || [{ key: 'brand', label: '品牌' }];
     const filterLabelMap = Object.fromEntries(filterDefs.map((f) => [f.key, f.label]));
 
-    function renderFilterGroup(f) {
-      let vals = [...new Set(c.products.map((p) => p[f.key]).filter(Boolean))];
-      if (f.key === 'year') vals = vals.sort((a, b) => String(b).localeCompare(String(a)));
-      let s = `<span class="flabel">${esc(f.label)}</span>`;
-      s += `<button class="chip active" type="button" data-filter="${esc(f.key)}" data-val="all">全部</button>`;
-      vals.forEach((v) => {
-        s += `<button class="chip" type="button" data-filter="${esc(f.key)}" data-val="${esc(v)}">${esc(v)}</button>`;
+    // 收集筛选组候选值（支持字符串或字符串数组，如 formCats / atxCats）
+    function getFilterValues(f) {
+      const vals = [];
+      const seen = new Set();
+      c.products.forEach((p) => {
+        const raw = p[f.key];
+        const list = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+        list.forEach((v) => {
+          if (v && !seen.has(v)) {
+            seen.add(v);
+            vals.push(v);
+          }
+        });
       });
+      return vals;
+    }
+
+    function renderFilterGroup(f) {
+      const vals = getFilterValues(f);
+      let s = `<div class="filter-row" data-group="${esc(f.key)}"><span class="flabel">${esc(f.label)}</span><div class="chip-grid">`;
+      s += `<button class="chip active" type="button" data-filter="${esc(f.key)}" data-val="all">全部<span class="chip-n"></span></button>`;
+      vals.forEach((v) => {
+        s += `<button class="chip" type="button" data-filter="${esc(f.key)}" data-val="${esc(v)}">${esc(v)}<span class="chip-n"></span></button>`;
+      });
+      s += `</div></div>`;
       return s;
     }
 
-    // ===== 侧栏：筛选器 + 核心导读 + 量化维度 + 板块知识 =====
+    // 默认直接展开核心筛选组（最多前 3 组），其余折叠到「更多筛选」
+    const OPEN_GROUPS = Math.min(filterDefs.length, 3);
+    const primaryFilters = filterDefs.slice(0, OPEN_GROUPS);
+    const extraFilters = filterDefs.slice(OPEN_GROUPS);
+
+    // ===== 侧栏：核心筛选 + 可选更多筛选 + 量化维度 + 板块知识 =====
     let sideHtml = `<div class="side-block">
       <div class="side-title">筛选<span class="side-count">${c.products.length} 型号</span></div>
-      <div class="filters filters-main">${renderFilterGroup(filterDefs[0])}`;
-    if (filterDefs.length > 1) {
-      sideHtml += `<button class="filter-toggle" type="button" aria-expanded="false">更多筛选（${filterDefs.length - 1} 组） ▾</button>`;
+      <div class="filters filters-main">${primaryFilters.map(renderFilterGroup).join('')}`;
+    if (extraFilters.length) {
+      sideHtml += `<button class="filter-toggle" type="button" aria-expanded="false">更多筛选（${extraFilters.length} 组） ▾</button>`;
     }
     sideHtml += `</div>`;
-    if (filterDefs.length > 1) {
-      sideHtml += `<div class="filters filters-more" style="display:none">`;
-      filterDefs.slice(1).forEach((f) => {
-        sideHtml += `<div class="filter-row">${renderFilterGroup(f)}</div>`;
-      });
-      sideHtml += `</div>`;
+    if (extraFilters.length) {
+      sideHtml += `<div class="filters filters-more" style="display:none">${extraFilters.map(renderFilterGroup).join('')}</div>`;
     }
     sideHtml += `</div>`;
-
-    if (c.primer) {
-      sideHtml += `<details class="side-fold primer-fold">
-        <summary><span>核心导读</span><span class="hint">是什么 / 看什么 / 怎么选</span></summary>
-        <div class="primer">
-          <div class="primer-row"><span class="pl">是什么</span><span class="pv">${esc(c.primer.what)}</span></div>
-          <div class="primer-row"><span class="pl">核心看什么</span><span class="pv">${esc(c.primer.core)}</span></div>
-          <div class="primer-row"><span class="pl">平台差异</span><span class="pv">${esc(c.primer.diff)}</span></div>
-          <div class="primer-row"><span class="pl">怎么选</span><span class="pv">${esc(c.primer.choose)}</span></div>
-        </div>
-      </details>`;
-    }
 
     sideHtml += `<details class="side-fold dims-fold">
       <summary><span>量化维度</span><span class="hint">${c.dimensions.length} 个 · 怎么读</span></summary>
@@ -502,7 +331,7 @@
     sideHtml += `</div></details>`;
 
     const KN = DATA.knowledge || {};
-    const knowMap = { motherboard: KN.motherboard, ssd: KN.storage, minipc: KN.minipc };
+    const knowMap = { motherboard: KN.motherboard, ssd: KN.storage };
     const kn = knowMap[c.id];
     if (kn) {
       const ks = SRC[kn.src] || BSRC[kn.src];
@@ -525,7 +354,7 @@
 
     // ===== 主区：板块头部 +（可选芯片组速查）+ 工具栏 + 表格 =====
     const benchCols = c.benchCols || [];
-    const splitBench = benchCols.length >= 2; // 有 2 个及以上跑分源时拆成独立可排序列（CPU / GPU / 内存 / 硬盘一致）
+    const splitBench = benchCols.length >= 3; // CPU 与 GPU 均为 3 个跑分列，独立成列
 
     let html = `
       <div class="view-head work-head">
@@ -541,6 +370,21 @@
         </div>
       </div>`;
 
+    if (c.primer) {
+      html += `<details class="panel quick-guide">
+        <summary>
+          <span class="qg-label">新手速懂</span>
+          <span class="qg-text"><b>怎么选：</b>${esc(c.primer.choose)}</span>
+          <span class="hint">展开全部 ▾</span>
+        </summary>
+        <div class="qg-grid">
+          <div class="qg-item"><span class="pl">是什么</span><span class="pv">${esc(c.primer.what)}</span></div>
+          <div class="qg-item"><span class="pl">核心看什么</span><span class="pv">${esc(c.primer.core)}</span></div>
+          <div class="qg-item"><span class="pl">平台/代际差异</span><span class="pv">${esc(c.primer.diff)}</span></div>
+          <div class="qg-item"><span class="pl">怎么选</span><span class="pv">${esc(c.primer.choose)}</span></div>
+        </div>
+      </details>`;
+    }
     if (c.chipsets) html += renderChipsetPanel(c.chipsets);
     if (c.brandGuide) html += renderBrandGuide(c.brandGuide);
 
@@ -553,9 +397,6 @@
         <div class="toolbar-controls">
           <input class="search-box" type="search" placeholder="搜索型号 / 品牌 / 参数…" aria-label="搜索 ${esc(c.name)}">
           <button class="reset-btn" type="button" style="display:none">重置</button>
-          <button class="tool-btn" type="button" data-export="csv" title="导出当前筛选结果为 CSV">导出 CSV</button>
-          <button class="tool-btn" type="button" data-export="md" title="复制当前筛选结果为 Markdown 表格">复制 MD</button>
-          <button class="tool-btn" type="button" data-export="link" title="复制含当前筛选条件的链接">复制链接</button>
           <span class="toolbar-hint">悬停型号看说明 · 点击 ↗ 核对原文</span>
         </div>
       </div>
@@ -563,21 +404,14 @@
       <div class="panel table-panel cat-${c.id}${splitBench ? ' bench-split' : ''}"><div class="table-wrap"><table class="spec">
         <caption class="sr-only">${esc(c.name)} 型号规格对比表</caption>
         <thead><tr>
-          <th scope="col" class="col-cmp" title="勾选 2–4 款，横向对比"><span class="th-in"><span class="th-label">对比</span></span></th>
           <th scope="col" class="col-model sortable" data-sort="name" aria-sort="none"><span class="th-in"><span class="th-label">型号</span><span class="th-unit">&nbsp;</span></span><span class="sort-arrow"></span></th>`;
 
     c.fields.forEach((f) => {
-      const parenM = f.label.match(/[（(]([^（）()]+)[）)]/);
-      const cleanLabel = f.label.replace(/\s*[（(].*?[）)]/g, '').trim()
-        .replace(/\s*\/\s*/g, '/').replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2');
-      const unitRaw = f.unit || (parenM ? parenM[1] : '\u00a0');
-      const unit = unitRaw.replace(/\s*\/\s*/g, '/');
+      const cleanLabel = f.label.replace(/\s*[（(].*?[）)]/g, '').trim();
+      const unit = f.unit || '\u00a0';
       const align = fieldAlign(c.id, f);
       const sortable = fieldSortable(c.id, f);
       html += `<th scope="col" class="col-${esc(f.key)} col-num align-${align}${sortable ? ' sortable' : ''}"${sortable ? ` data-sort="${esc(f.key)}" aria-sort="none"` : ''} title="${esc(f.label)}"><span class="th-in"><span class="th-label">${esc(cleanLabel)}</span><span class="th-unit">${esc(unit)}</span></span>${sortable ? '<span class="sort-arrow"></span>' : ''}</th>`;
-      if (c.id === 'monitor' && f.key === 'res') {
-        html += `<th scope="col" class="col-ppi col-num sortable" data-sort="ppi" aria-sort="none" title="由分辨率与对角尺寸计算，PPI = √(W²+H²) / 英寸"><span class="th-in"><span class="th-label">PPI</span><span class="th-unit">派生</span></span><span class="sort-arrow"></span></th>`;
-      }
     });
 
     if (splitBench) {
@@ -585,10 +419,8 @@
         const shortTag = /PassMark/i.test(b.short) ? 'PM'
           : /GB6/i.test(b.short) ? 'G6'
           : /Blender/i.test(b.short) ? 'BL'
-          : /顺序读/.test(b.short) ? '读速'
-          : /延迟/.test(b.short) ? '延迟'
           : b.short.slice(0, 3);
-        html += `<th scope="col" class="col-bench col-num sortable" data-sort="bench${bi}" aria-sort="none" title="${esc(b.short)}"><span class="th-in"><span class="th-label">${esc(shortTag)}</span><span class="th-unit">${esc(b.unit || '\u00a0')}</span></span><span class="sort-arrow"></span></th>`;
+        html += `<th scope="col" class="col-bench col-num sortable" data-sort="bench${bi}" aria-sort="none" title="${esc(b.short)}"><span class="th-in"><span class="th-label">${esc(shortTag)}</span><span class="th-unit">&nbsp;</span></span><span class="sort-arrow"></span></th>`;
       });
     } else if (benchCols.length) {
       const benchShort = benchCols.map((b) => {
@@ -600,31 +432,24 @@
       const benchTitle = benchCols.map((b) => b.short).join(' / ');
       html += `<th scope="col" class="col-bench col-num sortable" data-sort="bench" aria-sort="none" title="${esc(benchTitle)}"><span class="th-in"><span class="th-label">跑分</span><span class="th-unit">${esc(benchShort)}</span></span><span class="sort-arrow"></span></th>`;
     }
-    if (c.id === 'monitor') {
-      html += `<th scope="col" class="col-refs"><span class="th-in"><span class="th-label">口碑 / 讨论</span><span class="th-unit">延伸核对</span></span></th>`;
-    }
     html += `<th scope="col" class="col-src"><span class="th-in"><span class="th-label">来源</span><span class="th-unit">&nbsp;</span></span></th></tr></thead><tbody>`;
 
     // 同步建立结构化行索引（杜绝空格子串撞车）
-    // 3 = 对比勾选 + 型号 + 官方来源；显示器额外 2 列 = 派生 PPI + 口碑/讨论
-    const totalCols = 3 + c.fields.length + (c.id === 'monitor' ? 2 : 0) + (splitBench ? benchCols.length : (benchCols.length ? 1 : 0));
+    const totalCols = 2 + c.fields.length + (splitBench ? benchCols.length : (benchCols.length ? 1 : 0));
     const rowRecords = [];
 
     c.products.forEach((p, idx) => {
-      const brandShort = String(p.brand).replace(/^([\u4e00-\u9fa5]+)\s+[A-Z][A-Za-z]+$/, '$1');
-      const metaBits = [c.id === 'ssd' ? null : p.form, p.socket, p.year].filter(Boolean).join(' · ');
+      const metaBits = [p.form, p.socket, p.year].filter(Boolean).join(' · ');
       const badges = [
         p.gen ? `<span class="gen">${esc(p.gen)}</span>` : '',
-        p.tag ? `<span class="tag${p.tagHot ? ' hot' : ''}">${esc(p.tag)}</span>` : '',
-        Number(String(p.year || '').slice(0, 4)) >= 2026 ? '<span class="new">2026 NEW</span>' : ''
+        p.tag ? `<span class="tag${p.tagHot ? ' hot' : ''}">${esc(p.tag)}</span>` : ''
       ].join('');
       const tip = [metaBits, p.note].filter(Boolean).join(' — ');
       const sortMap = { name: { type: 'text', v: p.name } };
 
       let rowHtml = `<tr data-idx="${idx}">`;
-      rowHtml += `<td class="cmp-cell"><input type="checkbox" class="cmp-cb" data-name="${esc(p.name)}" aria-label="加入对比：${esc(p.brand)} ${esc(p.name)}"></td>`;
       rowHtml += `<td class="model" title="${esc(tip)}">
-        <div class="mname" title="${esc(p.brand)} ${esc(p.name)}"><span class="brand">${esc(brandShort)}</span><span class="mname-t">${esc(p.name)}</span></div>
+        <div class="mname"><span class="brand">${esc(p.brand)}</span><span class="mname-t">${esc(p.name)}</span></div>
         <div class="meta"><span class="meta-text">${esc(metaBits)}</span>${badges}</div>
       </td>`;
 
@@ -632,39 +457,20 @@
         const v = p.values[f.key];
         const align = fieldAlign(c.id, f);
         sortMap[f.key] = parseSortValue(c.id, f.key, v);
-        const cn = p.cellNotes && p.cellNotes[f.key];
-        const mark = cn ? `<sup class="caveat" title="${esc(cn)}" aria-label="${esc(cn)}">*</sup>` : '';
         if (f.key === 'price') {
           const isNA = v === undefined || v === '—' || v === 'N/A';
-          const label = p.priceLabel || '官方首发价来源';
-          const cur = /CNY|¥|中国/i.test(label) ? '¥' : (/USD|\$/i.test(label) ? '$' : '');
-          const shown = isNA ? '<em>N/A</em>' : esc(cur + v);
-          const fullTitle = [label, p.priceDate ? '核对 ' + p.priceDate : '', p.priceNote || ''].filter(Boolean).join(' · ');
+          const shown = isNA ? '<em>N/A</em>' : esc(v);
           const cell = (!isNA && p.priceUrl)
-            ? `<a href="${esc(p.priceUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(fullTitle)}">${shown}</a>`
+            ? `<a href="${esc(p.priceUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(p.priceLabel || '官方首发价来源')}">${shown}</a>`
             : shown;
-          rowHtml += `<td class="val col-num align-${align} price-cell" title="${esc(fullTitle)}">${cell}${mark}</td>`;
+          rowHtml += `<td class="val col-num align-${align} price-cell" title="${esc(p.priceLabel || '')}">${cell}</td>`;
         } else if (f.key === 'rtings') {
           const isNA = v === undefined || v === 'N/A';
           const sk = p.rtingsSrc && BSRC[p.rtingsSrc];
           const shown = isNA ? '<em>N/A</em>' : (sk ? `<a href="${esc(sk.url)}" target="_blank" rel="noopener noreferrer" title="${esc(sk.label)}">${esc(v)}</a>` : esc(v));
-          rowHtml += `<td class="val col-num align-${align} rtings-cell">${shown}${mark}</td>`;
-        } else if (f.key === 'clearmr') {
-          const isNA = v === undefined || v === '—' || v === 'N/A';
-          const cmUrl = c.clearmrUrl || 'https://www.clearmr.org/certified-products/';
-          const tipCm = 'VESA ClearMR 官方公开认证表（ClearMR 等级为 CMR 清晰/模糊像素比量级，非响应时间 ms）' + (cn ? ' · ' + cn : '');
-          const shown = isNA ? '<em>—</em>' : `<a href="${esc(cmUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(tipCm)}">${esc(v)}</a>`;
-          rowHtml += `<td class="val col-num align-${align} clearmr-cell">${shown}${mark}</td>`;
+          rowHtml += `<td class="val col-num align-${align} rtings-cell">${shown}</td>`;
         } else {
-          const txt = v === undefined ? '—' : String(v);
-          const vHtml = txt === '—' ? '<em>—</em>' : formatValHtml(c.id, f.key, txt);
-          const tipAttr = (c.id === 'ssd' || c.id === 'monitor' || c.id === 'motherboard' || c.id === 'minipc') ? ` title="${esc(txt)}"` : '';
-          rowHtml += `<td class="val col-num align-${align} col-${esc(f.key)}"${tipAttr}>${vHtml}${mark}</td>`;
-        }
-        if (c.id === 'monitor' && f.key === 'res') {
-          const ppi = DERIVED.ppi(v, p.values.size);
-          sortMap.ppi = { type: ppi === null ? 'empty' : 'num', v: ppi || 0 };
-          rowHtml += `<td class="val col-num align-right col-ppi" title="派生值：PPI = √(W²+H²) / 对角英寸">${ppi === null ? '<em>—</em>' : ppi}</td>`;
+          rowHtml += `<td class="val col-num align-${align}">${v === undefined || v === '—' ? '<em>—</em>' : esc(v)}</td>`;
         }
       });
 
@@ -687,28 +493,18 @@
         sortMap.bench = parseSortValue(c.id, benchCols[0].key, p.bench && p.bench[benchCols[0].key]);
         rowHtml += `<td class="bench-cell col-num">${benchParts.join('')}</td>`;
       }
-      if (c.id === 'monitor') {
-        const refs = Array.isArray(p.refs) ? p.refs : [];
-        const rhtml = refs.length
-          ? `<div class="refs-wrap">` + refs.map((r) => `<a class="ref-chip ref-${esc(r.kind || 'forum')}" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="${esc(r.label)} · 核对于 ${esc(c.refsDate || DATA.meta.updated)}">${esc(r.short)}</a>`).join('') + `</div>`
-          : '<em>—</em>';
-        rowHtml += `<td class="refs-cell">${rhtml}</td>`;
-      }
       const s = SRC[p.src];
       rowHtml += `<td class="src"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.label)}">↗</a></td>`;
       rowHtml += `</tr>`;
       html += rowHtml;
 
       const filterMap = {};
-      filterDefs.forEach((f) => { filterMap[f.key] = p[f.key] ?? ''; });
-      filterMap.year = p.year ? String(p.year).slice(0, 4) : '未标注';
-      if (c.id === 'monitor') {
-        filterMap.resCat = DERIVED.resCat(p.values.res);
-        filterMap.hzCat = DERIVED.hzCat(p.values.refresh);
-      }
+      filterDefs.forEach((f) => {
+        const raw = p[f.key];
+        filterMap[f.key] = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+      });
       const searchText = [
         p.name, p.brand, p.form, p.socket, p.chipset, p.gen, p.tag, p.note,
-        ...(Array.isArray(p.refs) ? p.refs.map((r) => r.label + ' ' + r.short) : []),
         ...Object.values(p.values || {})
       ].filter(Boolean).join(' ').toLowerCase();
       rowRecords.push({ idx, filterMap, sortMap, searchText });
@@ -716,21 +512,12 @@
 
     html += `<tr class="empty-row" style="display:none"><td colspan="${totalCols}">没有符合当前筛选或搜索条件的型号</td></tr>`;
     html += `</tbody></table></div></div>`;
-    if (c.products.some((p) => p.cellNotes && Object.keys(p.cellNotes).length)) {
-      html += `<div class="count price-note">* 表示有口径说明（悬停星号查看）：官方数据表与营销页数值可能存在差异，本站优先采用官方数据表精确值。</div>`;
-    }
-    if (c.fields.some((f) => f.key === 'price')) {
-      html += `<div class="count price-note">价格口径：仅收录厂商官网一手标价或官方首发建议零售价，并标注核对日期；N/A 表示尚未核实，不抓第三方实时电商价，也不代表无价。</div>`;
-    }
-    if (c.id === 'monitor') {
-      html += `<div class="count price-note refs-note">口碑 / 讨论图例：<span class="ref-chip ref-review">实测</span> 第三方评测 / 设置指南（各站方法独立，分数不混算） · <span class="ref-chip ref-forum">讨论</span> 社区帖子 / 用户视频（个体体验参考，非故障率或热度统计） · 链接核对于 ${esc(c.refsDate || DATA.meta.updated)}</div>`;
-    }
     if (c.priceNote) html += `<div class="count price-note">${esc(c.priceNote)}</div>`;
     if (c.benchNote) html += `<div class="count price-note">${esc(c.benchNote)}</div>`;
 
     host.innerHTML = html;
 
-    const tbody = host.querySelector('.table-panel tbody');
+    const tbody = host.querySelector('tbody');
     const emptyRow = host.querySelector('.empty-row');
     const trNodes = [...tbody.querySelectorAll('tr[data-idx]')];
     const trByIdx = new Map(trNodes.map((tr) => [parseInt(tr.dataset.idx, 10), tr]));
@@ -742,20 +529,64 @@
     // 更多筛选展开/收起
     const ft = pane.querySelector('.filter-toggle');
     const fm = pane.querySelector('.filters-more');
+    function updateToggleLabel(open) {
+      if (!ft) return;
+      const activeExtra = extraFilters.filter((f) => state[f.key] !== 'all').length;
+      const suffix = activeExtra ? ` · 已选 ${activeExtra}` : '';
+      ft.textContent = open ? `收起筛选${suffix} ▴` : `更多筛选（${extraFilters.length} 组${suffix}） ▾`;
+      ft.setAttribute('aria-expanded', String(open));
+      ft.classList.toggle('active', open || activeExtra > 0);
+    }
     if (ft && fm) {
       ft.addEventListener('click', () => {
         const open = fm.style.display !== 'none';
         fm.style.display = open ? 'none' : '';
-        ft.textContent = open ? `更多筛选（${filterDefs.length - 1} 组） ▾` : '收起筛选 ▴';
-        ft.setAttribute('aria-expanded', String(!open));
-        ft.classList.toggle('active', !open);
+        updateToggleLabel(!open);
       });
     }
 
-    // 筛选 + 搜索状态
+    // 筛选 + 搜索状态（支持数组多值 & 实时分面计数 + 0 结果自动禁用）
     const state = {};
     filterDefs.forEach((f) => { state[f.key] = 'all'; });
     let query = '';
+
+    function matchesFilters(rec, ignoreKey) {
+      return filterDefs.every((f) => {
+        if (f.key === ignoreKey) return true;
+        const selected = state[f.key];
+        if (selected === 'all') return true;
+        return rec.filterMap[f.key].includes(selected);
+      });
+    }
+
+    function updateFacetCounts() {
+      const q = query.trim().toLowerCase();
+      filterDefs.forEach((f) => {
+        const candidates = rowRecords.filter((rec) => (!q || rec.searchText.includes(q)) && matchesFilters(rec, f.key));
+        const counts = new Map();
+        candidates.forEach((rec) => {
+          rec.filterMap[f.key].forEach((val) => {
+            counts.set(val, (counts.get(val) || 0) + 1);
+          });
+        });
+        pane.querySelectorAll('.chip[data-filter="' + CSS.escape(f.key) + '"]').forEach((chip) => {
+          const val = chip.dataset.val;
+          const nEl = chip.querySelector('.chip-n');
+          if (val === 'all') {
+            if (nEl) nEl.textContent = ` ${candidates.length}`;
+            chip.disabled = false;
+            chip.classList.remove('is-empty');
+            return;
+          }
+          const n = counts.get(val) || 0;
+          if (nEl) nEl.textContent = ` ${n}`;
+          const isActive = state[f.key] === val;
+          chip.disabled = n === 0 && !isActive;
+          chip.classList.toggle('is-empty', n === 0 && !isActive);
+        });
+      });
+      if (ft && fm) updateToggleLabel(fm.style.display !== 'none');
+    }
 
     function renderActiveTags() {
       const tags = [];
@@ -790,20 +621,19 @@
       const q = query.trim().toLowerCase();
       let visible = 0;
       rowRecords.forEach((rec) => {
-        const matchChips = filterDefs.every((f) => state[f.key] === 'all' || rec.filterMap[f.key] === state[f.key]);
-        const matchQuery = !q || rec.searchText.includes(q);
-        const show = matchChips && matchQuery;
+        const show = matchesFilters(rec, null) && (!q || rec.searchText.includes(q));
         trByIdx.get(rec.idx).style.display = show ? '' : 'none';
         if (show) visible++;
       });
       emptyRow.style.display = visible === 0 ? '' : 'none';
       if (countEl) countEl.textContent = visible === c.products.length ? String(c.products.length) : visible + ' / ' + c.products.length;
+      updateFacetCounts();
       renderActiveTags();
-      syncUrl();
     }
 
     pane.querySelectorAll('.chip').forEach((chip) => {
       chip.addEventListener('click', () => {
+        if (chip.disabled) return;
         const key = chip.dataset.filter, val = chip.dataset.val;
         state[key] = val;
         pane.querySelectorAll('.chip[data-filter="' + CSS.escape(key) + '"]').forEach((x) => x.classList.remove('active'));
@@ -826,6 +656,9 @@
       });
       applyFilter();
     });
+
+    // 初始化实时分面计数
+    updateFacetCounts();
 
     // 排序：升序 → 降序 → 取消（语义比较，空值/N/A 永远排最后）
     const origOrder = rowRecords.slice();
@@ -872,289 +705,14 @@
 
         ordered.forEach((rec) => tbody.appendChild(trByIdx.get(rec.idx)));
         tbody.appendChild(emptyRow);
-        syncUrl();
       });
     });
-
-    host.querySelectorAll('.cmp-cb').forEach((cb) => {
-      cb.addEventListener('change', () => toggleCompare(c.id, cb.dataset.name, cb.checked));
-    });
-    host.querySelectorAll('[data-export]').forEach((btn) => {
-      btn.addEventListener('click', () => exportData(c.id, btn.dataset.export));
-    });
-
-    const ui = CAT_UI[c.id] = {
-      cat: c,
-      get visibleRows() {
-        const q = query.trim().toLowerCase();
-        return rowRecords
-          .filter((rec) => filterDefs.every((f) => state[f.key] === 'all' || rec.filterMap[f.key] === state[f.key])
-            && (!q || rec.searchText.includes(q)))
-          .map((rec) => c.products[rec.idx]);
-      },
-      columns() {
-        const cols = [{ key: 'brand', label: '品牌' }, { key: 'name', label: '型号' }];
-        c.fields.forEach((f) => cols.push({ key: f.key, label: f.label + (f.unit ? ' (' + f.unit + ')' : '') }));
-        if (c.id === 'monitor') {
-          const i = cols.findIndex((x) => x.key === 'res');
-          cols.splice(i + 1, 0, { key: 'ppi', label: 'PPI (派生)' });
-          cols.push({ key: 'refs', label: '口碑与讨论' });
-        }
-        benchCols.forEach((b) => cols.push({ key: 'bench_' + b.key, label: b.short }));
-        cols.push({ key: 'src', label: '官方来源' });
-        return cols;
-      },
-      cell(p, key) {
-        if (key === 'brand') return p.brand;
-        if (key === 'name') return p.name;
-        if (key === 'ppi') { const v = DERIVED.ppi(p.values.res, p.values.size); return v === null ? '—' : String(v); }
-        if (key.startsWith('bench_')) return (p.bench && p.bench[key.slice(6)]) || 'N/A';
-        if (key === 'src') return (SRC[p.src] && SRC[p.src].url) || '';
-        if (key === 'refs') return Array.isArray(p.refs) && p.refs.length ? p.refs.map((r) => r.label + ' ' + r.url).join(' ; ') : '—';
-        const v = p.values[key];
-        if (key === 'price') {
-          if (v === undefined || v === null || v === '—' || v === 'N/A') return 'N/A';
-          const label = p.priceLabel || '';
-          const cur = /CNY|¥|中国/i.test(label) ? '¥' : (/USD|\$/i.test(label) ? '$' : '');
-          return cur + String(v);
-        }
-        return v === undefined || v === null ? '—' : String(v);
-      },
-      params() {
-        const qp = new URLSearchParams();
-        filterDefs.forEach((f) => { if (state[f.key] !== 'all') qp.set(f.key, state[f.key]); });
-        if (query.trim()) qp.set('q', query.trim());
-        if (sortState.key && sortState.dir) qp.set('sort', sortState.key + ':' + sortState.dir);
-        const sel = cmpSelection[c.id] || [];
-        if (sel.length) qp.set('cmp', sel.join(','));
-        return qp;
-      },
-      restore(params) {
-        filterDefs.forEach((f) => {
-          const v = params.get(f.key);
-          if (v) {
-            state[f.key] = v;
-            pane.querySelectorAll('.chip[data-filter="' + CSS.escape(f.key) + '"]').forEach((x) => {
-              x.classList.toggle('active', x.dataset.val === v);
-            });
-          }
-        });
-        query = params.get('q') || '';
-        searchInput.value = query;
-        const sp = params.get('sort');
-        if (sp) {
-          const [key, d] = sp.split(':');
-          const th = host.querySelector('th.sortable[data-sort="' + CSS.escape(key) + '"]');
-          if (th && (d === '1' || d === '-1')) { th.click(); if (d === '-1') th.click(); }
-        }
-        const cp = params.get('cmp');
-        if (cp) setCompare(c.id, cp.split(',').filter(Boolean));
-        applyFilter();
-      },
-      syncCheckboxes() {
-        const sel = cmpSelection[c.id] || [];
-        host.querySelectorAll('.cmp-cb').forEach((cb) => { cb.checked = sel.includes(cb.dataset.name); });
-      }
-    };
-    ui.syncCheckboxes();
   }
 
   CATS.forEach(renderCategory);
 
-  /* ---------- URL 状态同步（#板块?筛选&排序&对比） ---------- */
-  let activeView = 'home';
-  function syncUrl(replace = true) {
-    const method = replace ? 'replaceState' : 'pushState';
-    if (activeView === 'home' || !CAT_UI[activeView]) {
-      if (location.hash) history[method](null, '', location.pathname);
-      return;
-    }
-    const qs = CAT_UI[activeView].params().toString();
-    const hash = '#' + activeView + (qs ? '?' + qs : '');
-    if (location.hash !== hash) history[method](null, '', location.pathname + hash);
-  }
-
-  /* ---------- 多选横向对比（2–4 款，不自动判定最优） ---------- */
-  const cmpBar = document.getElementById('compareBar');
-  const cmpModal = document.getElementById('compareModal');
-
-  function setCompare(catId, names, silent) {
-    const valid = (CAT_UI[catId] ? CAT_UI[catId].cat.products : []).map((p) => p.name);
-    cmpSelection[catId] = [...new Set(names)].filter((n) => valid.includes(n)).slice(0, 4);
-    if (CAT_UI[catId]) CAT_UI[catId].syncCheckboxes();
-    renderCompareBar();
-    if (cmpModal && cmpModal.classList.contains('open')) renderCompareModal();
-    if (!silent) syncUrl();
-  }
-
-  function toggleCompare(catId, name, checked) {
-    const cur = cmpSelection[catId] || [];
-    if (checked) {
-      if (cur.length >= 4) {
-        showToast('最多同时对比 4 款，请先移除一款');
-        if (CAT_UI[catId]) CAT_UI[catId].syncCheckboxes();
-        return;
-      }
-      setCompare(catId, [...cur, name]);
-    } else {
-      setCompare(catId, cur.filter((n) => n !== name));
-    }
-  }
-
-  function renderCompareBar() {
-    if (!cmpBar) return;
-    const catId = activeView;
-    const sel = (catId && cmpSelection[catId]) || [];
-    if (!sel.length || !CAT_UI[catId]) { cmpBar.hidden = true; return; }
-    const cat = CAT_UI[catId].cat;
-    cmpBar.hidden = false;
-    cmpBar.innerHTML = `
-      <div class="cmp-bar-inner">
-        <span class="cmp-bar-title">对比 ${cat.name} · ${sel.length}/4</span>
-        <div class="cmp-chips">${sel.map((n) => `<span class="cmp-chip">${esc(n)}<button type="button" data-rm="${esc(n)}" aria-label="移除 ${esc(n)}">×</button></span>`).join('')}</div>
-        <div class="cmp-bar-actions">
-          <button class="cmp-btn primary" type="button" id="cmpGo" ${sel.length < 2 ? 'disabled' : ''}>横向对比</button>
-          <button class="cmp-btn" type="button" id="cmpClear">清空</button>
-        </div>
-      </div>`;
-    cmpBar.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => toggleCompare(catId, b.dataset.rm, false)));
-    cmpBar.querySelector('#cmpClear').addEventListener('click', () => setCompare(catId, []));
-    cmpBar.querySelector('#cmpGo').addEventListener('click', openCompareModal);
-  }
-
-  function openCompareModal() {
-    const sel = (cmpSelection[activeView] || []);
-    if (sel.length < 2 || !cmpModal) return;
-    renderCompareModal();
-    cmpModal.classList.add('open');
-    cmpModal.setAttribute('aria-hidden', 'false');
-  }
-
-  if (cmpModal) cmpModal.addEventListener('click', (e) => { if (e.target === cmpModal) closeCompareModal(); });
-
-  function closeCompareModal() {
-    if (!cmpModal) return;
-    cmpModal.classList.remove('open');
-    cmpModal.setAttribute('aria-hidden', 'true');
-  }
-
-  function renderCompareModal() {
-    if (!cmpModal) return;
-    const catId = activeView, ui = CAT_UI[catId];
-    if (!ui) return;
-    const cat = ui.cat;
-    const sel = cmpSelection[catId] || [];
-    const items = sel.map((n) => cat.products.find((p) => p.name === n)).filter(Boolean);
-    const cols = ui.columns().filter((c) => c.key !== 'src' && c.key !== 'refs');
-
-    let head = `<tr><th>对比项</th>${items.map((p) => `<th><span class="brand">${esc(p.brand)}</span><br>${esc(p.name)}</th>`).join('')}</tr>`;
-    let rows = '';
-    cols.forEach((col) => {
-      const vals = items.map((p) => ui.cell(p, col.key));
-      const diff = new Set(vals).size > 1;
-      const dir = (catId === 'minipc' && (col.key === 'price' || col.key === 'ai' || col.key === 'ram'))
-        ? ({ price: '— 原币标价（人民币 ¥ 与美元 $ 不换算汇率、不混比大小；含首发 MSRP 与当前商城价差异）', ai: '— 精度与统计口径不同（FP4 PFLOP ≠ 平台总 TOPS ≠ 纯 NPU TOPS）', ram: '↑ 内存容量仅供参考（另须区分板载不可换统一内存与可插拔 SO-DIMM 及带宽）' })[col.key]
-        : FIELD_DIR[col.key];
-      rows += `<tr class="${diff ? 'diff' : 'same'}"><th scope="row">${esc(col.label)}${dir ? `<small title="${esc(dir)}"> ${dir.split(' ')[0]}</small>` : ''}</th>${vals.map((v) => `<td>${v === '—' || v === 'N/A' ? '<em>' + esc(v) + '</em>' : esc(v)}</td>`).join('')}</tr>`;
-    });
-    rows += `<tr><th scope="row">官方来源</th>${items.map((p) => {
-      const s = SRC[p.src];
-      return `<td>${s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.label)}">官方 ↗</a>` : '—'}</td>`;
-    }).join('')}</tr>`;
-
-    const dirLegend = [...new Set(cols.map((col) => {
-      if (catId === 'minipc') return ({ price: '价格：人民币 ¥ 与美元 $ 按官方原币记录、不换算汇率、不做跨币种大小比较（含首发 MSRP 与当前商城价差异，且海外价为含内存 SSD 整机口径）', ai: 'AI 算力：FP4 稀疏峰值（如 1 PFLOP ≈ 1000 TOPS）、平台总 TOPS 与纯 NPU TOPS 是不同口径，不能直接横比', ram: '内存：先看板载统一内存（不可升级）还是 SO-DIMM（可插拔），再看内存带宽' })[col.key] || '';
-      return FIELD_DIR[col.key] || '';
-    }).filter(Boolean))].map((d) => `<li>${esc(d)}</li>`).join('');
-    cmpModal.innerHTML = `
-      <div class="cmp-dialog" role="dialog" aria-modal="true" aria-label="${esc(cat.name)}横向对比">
-        <div class="cmp-dialog-hd">
-          <div><h3>${esc(cat.name)} · 横向对比（${items.length} 款）</h3><p>仅高亮不同值；不自动判定「最优」，跨代 / 跨介质指标请按口径阅读。</p></div>
-          <button class="cmp-close" type="button" aria-label="关闭对比">×</button>
-        </div>
-        <div class="cmp-dialog-body"><table class="cmp-table"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
-        <div class="cmp-dialog-ft">
-          <details><summary>口径与方向说明</summary><ul>${dirLegend || '<li>本板块以文本规格为主，请逐项核对官方来源。</li>'}</ul></details>
-          <div class="cmp-dialog-btns">
-            <button class="cmp-btn" type="button" id="cmpCopyMd">复制为 Markdown</button>
-            <button class="cmp-btn" type="button" id="cmpCopyLink">复制对比链接</button>
-          </div>
-        </div>
-      </div>`;
-    cmpModal.querySelector('.cmp-close').addEventListener('click', closeCompareModal);
-    cmpModal.querySelector('#cmpCopyMd').addEventListener('click', () => {
-      const lines = [];
-      lines.push('| 对比项 | ' + items.map((p) => p.name).join(' | ') + ' |');
-      lines.push('| --- | ' + items.map(() => '---').join(' | ') + ' |');
-      cols.forEach((col) => lines.push('| ' + col.label + ' | ' + items.map((p) => ui.cell(p, col.key)).join(' | ') + ' |'));
-      copyText(lines.join('\n'), '已复制对比 Markdown');
-    });
-    cmpModal.querySelector('#cmpCopyLink').addEventListener('click', () => {
-      copyText(location.href, '已复制对比链接');
-    });
-  }
-
-  /* ---------- 导出 CSV / Markdown / 链接 ---------- */
-  let toastTimer = null;
-  function showToast(msg) {
-    let el = document.getElementById('hwToast');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'hwToast';
-      el.className = 'hw-toast';
-      document.body.appendChild(el);
-    }
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
-  }
-
-  function copyText(text, okMsg) {
-    const fallback = () => {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); showToast(okMsg); } catch (_) { showToast('复制失败，请手动复制'); }
-      ta.remove();
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(fallback);
-    } else fallback();
-  }
-
-  function exportData(catId, kind) {
-    const ui = CAT_UI[catId];
-    if (!ui) return;
-    const rows = ui.visibleRows;
-    const cols = ui.columns();
-    if (kind === 'link') { copyText(location.href, '已复制含当前筛选条件的链接'); return; }
-    if (kind === 'csv') {
-      const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
-      const body = [cols.map((c) => q(c.label)).join(','), ...rows.map((p) => cols.map((c) => q(ui.cell(p, c.key))).join(','))].join('\r\n');
-      const blob = new Blob(['\ufeff' + body], { type: 'text/csv;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'hardware-specs-' + catId + '.csv';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      showToast('已导出 ' + rows.length + ' 行 CSV');
-      return;
-    }
-    if (kind === 'md') {
-      const lines = [];
-      lines.push('| ' + cols.map((c) => c.label).join(' | ') + ' |');
-      lines.push('| ' + cols.map(() => '---').join(' | ') + ' |');
-      rows.forEach((p) => lines.push('| ' + cols.map((c) => ui.cell(p, c.key).replace(/\|/g, '\\|')).join(' | ') + ' |'));
-      copyText(lines.join('\n'), '已复制 ' + rows.length + ' 行 Markdown');
-    }
-  }
-
-  /* ---------- 迷你主机（兜底：仅当 minipc 尚未成为正式分类时渲染科普卡） ---------- */
-  if (DATA.knowledge && DATA.knowledge.minipc && !CATS.some((c) => c.id === 'minipc')) {
+  /* ---------- 迷你主机 ---------- */
+  if (DATA.knowledge && DATA.knowledge.minipc) {
     const mp = DATA.knowledge.minipc;
     const miniHost = document.querySelector('#view-minipc .wrap');
     const ms = SRC[mp.src] || BSRC[mp.src];
@@ -1373,15 +931,8 @@
   scrim.addEventListener('click', closeDrawer);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
 
-  function parseHash() {
-    const raw = location.hash.replace(/^#/, '');
-    const i = raw.indexOf('?');
-    return { id: i < 0 ? raw : raw.slice(0, i), params: new URLSearchParams(i < 0 ? '' : raw.slice(i + 1)) };
-  }
-
-  function switchView(id, pushHistory, params) {
+  function switchView(id, pushHistory) {
     if (!validViews.includes(id)) id = 'home';
-    activeView = id;
     document.querySelectorAll('section.view').forEach((v) => v.classList.remove('active'));
     const target = document.getElementById('view-' + id);
     if (target) target.classList.add('active');
@@ -1396,18 +947,18 @@
     });
     if (crumbEl) crumbEl.textContent = crumbNames[id] || '总览';
     closeDrawer();
-    if (CAT_UI[id] && params) CAT_UI[id].restore(params);
-    if (pushHistory) syncUrl(false);
-    renderCompareBar();
-    closeCompareModal();
+    if (pushHistory) {
+      const hash = id === 'home' ? location.pathname + location.search : '#' + id;
+      if (location.hash !== (id === 'home' ? '' : '#' + id)) {
+        history.pushState(null, '', hash);
+      }
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  window.addEventListener('hashchange', () => { const h = parseHash(); switchView(h.id || 'home', false, h.params); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCompareModal(); });
-  document.getElementById('btn-explore').addEventListener('click', () => switchView(CATS[0].id, true, new URLSearchParams()));
-  document.getElementById('btn-about').addEventListener('click', () => switchView('about', true, new URLSearchParams()));
+  window.addEventListener('hashchange', () => switchView(location.hash.replace('#', '') || 'home', false));
+  document.getElementById('btn-explore').addEventListener('click', () => switchView(CATS[0].id, true));
+  document.getElementById('btn-about').addEventListener('click', () => switchView('about', true));
 
-  const initHash = parseHash();
-  switchView(initHash.id || 'home', false, initHash.params);
+  switchView(location.hash.replace('#', '') || 'home', false);
 })();

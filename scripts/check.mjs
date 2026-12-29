@@ -53,34 +53,10 @@ for (const c of D.categories) {
     // 5. 价格字段校验
     if (p.values.price !== undefined) {
       const pv = String(p.values.price);
-      if (!/^\d+(\.\d+)?$/.test(pv) && pv !== 'N/A') errors.push(`价格格式异常: ${c.name}/${p.name} = ${pv}`);
+      if (!/^\d+$/.test(pv) && pv !== 'N/A') errors.push(`价格格式异常: ${c.name}/${p.name} = ${pv}`);
       if (pv !== 'N/A') {
         if (!/^https:\/\//.test(p.priceUrl || '')) errors.push(`价格来源缺失: ${c.name}/${p.name}`);
         if (!p.priceLabel) errors.push(`价格口径标签缺失: ${c.name}/${p.name}`);
-        if (p.priceDate && !/^\d{4}-\d{2}-\d{2}$/.test(p.priceDate)) errors.push(`价格核对日期格式异常: ${c.name}/${p.name}`);
-        // USD 标签若混入“中国/¥/CNY”会被前端渲染成 ¥ 符号，提前拦截
-        if (/USD/i.test(p.priceLabel || '') && /CNY|¥|中国/.test(p.priceLabel || '')) {
-          errors.push(`价格币种标签冲突（USD 标签含 ¥/CNY/中国）: ${c.name}/${p.name}`);
-        }
-      }
-    }
-
-    // 5b. ClearMR 与口碑/讨论延伸链接校验
-    if (p.values.clearmr !== undefined) {
-      const cv = String(p.values.clearmr);
-      if (cv !== '—' && !/^\d+$/.test(cv)) errors.push(`ClearMR 格式异常: ${c.name}/${p.name} = ${cv}`);
-    }
-    if (p.refs !== undefined) {
-      if (!Array.isArray(p.refs)) errors.push(`refs 必须为数组: ${c.name}/${p.name}`);
-      else {
-        const seenRefUrl = new Set();
-        for (const r of p.refs) {
-          if (!r || !r.label || !r.short || !/^https:\/\//.test(r.url || '') || !['review', 'forum'].includes(r.kind)) {
-            errors.push(`refs 条目格式异常: ${c.name}/${p.name} -> ${JSON.stringify(r)}`);
-          }
-          if (seenRefUrl.has(r.url)) errors.push(`refs 链接重复: ${c.name}/${p.name} -> ${r.url}`);
-          seenRefUrl.add(r.url);
-        }
       }
     }
 
@@ -91,6 +67,13 @@ for (const c of D.categories) {
         if (typeof v !== 'string' || (!/^[\d,]+/.test(v) && !v.endsWith('*'))) {
           errors.push(`跑分格式异常: ${c.name}/${p.name}.${k} = ${v}`);
         }
+      }
+    }
+
+    // 6.5 多值筛选数组校验
+    for (const f of c.filters || []) {
+      if (Array.isArray(p[f.key]) && p[f.key].length === 0) {
+        errors.push(`筛选标签为空: ${c.name}/${p.name}.${f.key}`);
       }
     }
   }
@@ -137,61 +120,11 @@ if (D.knowledge) {
   }
 }
 
-// 9b. 硬盘命名与口径注释
-if (byId.ssd) {
-  for (const p of byId.ssd.products) {
-    if (!/\d+(GB|TB)/i.test(p.name)) errors.push(`硬盘型号名缺容量档: ${p.name}`);
-    if (p.cellNotes) {
-      for (const k of Object.keys(p.cellNotes)) {
-        if (!byId.ssd.fields.some((f) => f.key === k)) errors.push(`口径注释字段无效: ${p.name} -> ${k}`);
-      }
-    }
-  }
-}
-
-// 9c. 显示器口碑/认证字段约束
-if (byId.monitor) {
-  if (!byId.monitor.fields.some((f) => f.key === 'clearmr')) errors.push('显示器缺少 clearmr 字段');
-  for (const p of byId.monitor.products) {
-    for (const k of Object.keys(p.cellNotes || {})) {
-      if (!byId.monitor.fields.some((f) => f.key === k)) errors.push(`显示器口径注释字段无效: ${p.name} -> ${k}`);
-    }
-  }
-}
-
-// 9d. 迷你主机字段与跨币种价格排序约束
-if (byId.minipc) {
-  const priceField = byId.minipc.fields.find((f) => f.key === 'price');
-  if (!priceField || priceField.sortable !== false) errors.push('迷你主机混有人民币与美元标价，price 字段必须 sortable: false');
-  for (const p of byId.minipc.products) {
-    for (const k of Object.keys(p.cellNotes || {})) {
-      if (!byId.minipc.fields.some((f) => f.key === k)) errors.push(`迷你主机口径注释字段无效: ${p.name} -> ${k}`);
-    }
-  }
-}
-
 // 10. 孤儿来源提醒
 const orphanSrc = Object.keys(D.sources).filter((k) => !usedSrc.has(k));
 const orphanBench = Object.keys(D.benchSources).filter((k) => !usedBench.has(k));
 if (orphanSrc.length) warnings.push(`未引用官方源 (${orphanSrc.length}): ${orphanSrc.join(', ')}`);
 if (orphanBench.length) warnings.push(`未引用跑分源 (${orphanBench.length}): ${orphanBench.join(', ')}`);
-
-// 11. README 统计与数据一致
-const readmePath = path.join(ROOT, 'README.md');
-if (fs.existsSync(readmePath)) {
-  const readme = fs.readFileSync(readmePath, 'utf8');
-  const m = readme.match(/\*\*(\d+)\s*板块\s*\/\s*(\d+)\s*型号\s*\/\s*(\d+)\s*官方源\s*\/\s*(\d+)\s*跑分源\*\*/);
-  const actual = [
-    D.categories.length,
-    D.categories.reduce((n, c) => n + c.products.length, 0),
-    Object.keys(D.sources).length,
-    Object.keys(D.benchSources).length
-  ];
-  if (!m) warnings.push('README 未找到「板块 / 型号 / 官方源 / 跑分源」统计行');
-  else if (m.slice(1).map(Number).join('/') !== actual.join('/')) {
-    errors.push(`README 统计与数据不一致：README=${m.slice(1).join('/')}，实际=${actual.join('/')}`);
-  }
-}
 
 if (warnings.length) {
   console.warn('[check] 提示 ' + warnings.length + ' 条:');
