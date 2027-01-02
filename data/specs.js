@@ -2188,4 +2188,308 @@ const DATA = {
   ]
 };
 
+/* 外设三板块：键盘 / 鼠标 / 耳机 —— 追加到 DATA，原有 8 板块不变 */
+
+Object.assign(DATA.sources, {
+  key_q1max: { label: 'Keychron 官网 · Q1 Max', url: 'https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard' },
+  key_k2he: { label: 'Keychron 官网 · K2 HE', url: 'https://www.keychron.com/products/keychron-k2-he-wireless-magnetic-switch-keyboard' },
+  key_k8pro: { label: 'Keychron 官网 · K8 Pro', url: 'https://www.keychron.com/products/keychron-k8-pro-qmk-via-wireless-mechanical-keyboard' },
+  key_azoth: { label: 'ASUS ROG 官网 · Azoth 规格', url: 'https://rog.asus.com/keyboards/keyboards/compact/rog-azoth-model/spec/' },
+  key_huntsman: { label: 'Razer 官网 · Huntsman V3 Pro TKL', url: 'https://cn.razerzone.com/gaming-keyboards/razer-huntsman-v3-pro-tenkeyless' },
+  key_bwv4: { label: 'Razer 支持中心 · BlackWidow V4 Pro 75%', url: 'https://mysupport.razer.com/app/answers/detail/a_id/14583' },
+  key_80he: { label: 'Wooting 官网 · 80HE', url: 'https://wooting.io/wooting-80he' },
+  key_air75v2: { label: 'NuPhy 官网 · Air75 V2', url: 'https://nuphy.com/products/air75-v2' },
+  key_mxmech: { label: 'Logitech 支持 · MX Mechanical 规格', url: 'https://support.logi.com/hc/en-us/articles/5216332603799-Specification-MX-Mechanical' },
+  key_mxmechmini: { label: 'Logitech 支持 · MX Mechanical Mini 规格', url: 'https://support.logi.com/hc/zh-tw/articles/8341383994391-%E8%A6%8F%E6%A0%BC-%E9%81%A9%E7%94%A8%E6%96%BC-Mac-%E7%9A%84-MX-Mechanical-Mini' },
+  ms_s2dex: { label: 'Logitech G 官网 · PRO X SUPERLIGHT 2 DEX', url: 'https://www.logitechg.com/en-gb/shop/p/pro-x-superlight-2-dex' },
+  ms_s2: { label: 'Logitech G 官网 · PRO X SUPERLIGHT 2', url: 'https://www.logitechg.com/en-sa/products/gaming-mice/pro-x2-superlight-wireless-mouse.html' },
+  ms_mx3s: { label: 'Logitech 支持 · MX Master 3S 规格', url: 'https://support.logi.com/hc/en-nz/articles/5218070669847-Specification-MX-Master-3S' },
+  ms_mxany3s: { label: 'Logitech 官网 · MX Anywhere 3S 规格', url: 'https://www.logitech.com/zh-hk/products/mice/mx-anywhere-3s-business.910-006960.html' },
+  ms_harpe: { label: 'ASUS 商城 · ROG Harpe Ace Aim Lab', url: 'https://shop.asus.com/tw/rog-harpe-ace-aim-lab-edition.html' },
+  ms_viperv3: { label: 'Razer 官网 · Viper V3 Pro', url: 'https://www.razer.com/gaming-mice/razer-viper-v3-pro' },
+  ms_dav3: { label: 'Razer 官网 · DeathAdder V3 Pro', url: 'https://www.razer.com/gaming-mice/razer-deathadder-v3-pro' },
+  ms_aerox5: { label: 'SteelSeries 官网 · Aerox 5 Wireless', url: 'https://steelseries.com/gaming-mice/aerox-5' },
+  ms_haste2: { label: 'HyperX 支持中心 · Pulsefire Haste 2 规格', url: 'https://supportcenter.hyperx.com/zh_CN/articles/pulsefire-haste-2/hyperx-pulsefire-haste-2-specifications/68d691647579af534d677269' },
+  ms_haste2w: { label: 'HyperX 支持中心 · Pulsefire Haste 2 Wireless 规格', url: 'https://supportcenter.hyperx.com/zh_CN/articles/pulsefire-haste-2-wireless/hyperx-pulsefire-haste-2-wireless-specifications/68d690b01498c079f6b105b8' },
+  hs_xm5: { label: 'Sony 官网 · WH-1000XM5 规格', url: 'https://www.sony.com/electronics/support/wireless-headphones-bluetooth-headphones/wh-1000xm5/specifications' },
+  hs_xm6: { label: 'Sony 官网 · WH-1000XM6 规格', url: 'https://www.sony.com.hk/zh/headphones/products/wh-1000xm6/spec?sku=wh1000xm6-pme' },
+  hs_hd660s2: { label: 'Sennheiser 支持 · HD 660 S2 规格', url: 'https://support.sennheiser-hearing.com/hc/zh-cn/articles/38293792552861-HD-660-S2-%E8%A7%84%E6%A0%BC' },
+  hs_m4: { label: 'Sennheiser 支持 · MOMENTUM 4 规格', url: 'https://support.sennheiser-hearing.com/hc/zh-cn/articles/37791406604189-MOMENTUM-4-%E6%97%A0%E7%BA%BF%E8%A7%84%E6%A0%BC' },
+  hs_dt770: { label: 'beyerdynamic 官网 · DT 770 PRO', url: 'https://north-america.beyerdynamic.com/p/dt-770-pro' },
+  hs_m50x: { label: '铁三角官网 · ATH-M50x', url: 'https://www.audio-technica.com.cn/index.php?op=productdetails&pid=927&cid=31&sid=55' },
+  hs_novapro: { label: 'SteelSeries 官网 · Arctis Nova Pro Wireless', url: 'https://steelseries.com/gaming-headsets/arctis-nova-pro' },
+  hs_blackshark: { label: 'Razer 支持中心 · BlackShark V2 Pro (2023)', url: 'https://mysupport.razer.com/app/answers/detail/a_id/13060/' },
+  hs_cloud3: { label: 'HyperX 官网 · Cloud III Wireless 规格', url: 'https://hyperx.com/products/hyperx-cloud-iii-wireless-gaming-headset' },
+  hs_prox2: { label: 'Logitech 支持 · G PRO X 2 规格', url: 'https://support.logi.com/hc/en-gb/articles/11491199246615-Specification-Logitech-G-PRO-X-2' }
+});
+
+DATA.categories.push(
+  {
+    id: 'keyboard',
+    name: '键盘',
+    cnName: '机械与薄膜键盘',
+    tagline: '配列 · 轴体 · 连接与回报率',
+    summary: '配列、轴体类型、连接方式、回报率、键帽、重量与续航 —— 决定手感、桌面占用与多设备切换体验。',
+    intro: '键盘先看配列（全尺寸 / TKL / 75% / 60%），再看轴体（机械、矮轴、磁轴 / 光轴）与连接方式；无线回报率、键帽材质与续航决定日常使用与竞技表现。',
+    primer: {
+      what: '键盘是把按键动作转为输入的设备。机械轴按触发原理分传统机械、矮轴、磁轴（霍尔效应，可调触发点）与光轴，手感与响应特性差别明显。',
+      core: '配列决定桌面空间与数字键区；连接分有线、2.4G、蓝牙（多设备切换）；回报率（Hz）越高输入延迟越低；键帽常见双色注塑 PBT（抗打油）与 ABS（透光更好）；无线续航通常与背光强相关。',
+      diff: '竞技向选 1000–8000 Hz 回报率与磁轴/光轴快速触发；办公多设备选蓝牙+Logi Bolt 三设备切换与长续航；客制化关注热插拔、Gasket 结构与 PBT 键帽。',
+      choose: '需要小键盘选全尺寸；游戏留鼠标空间选 TKL / 75%；经常切换 Mac/Windows 优先多设备蓝牙；重视手感可换轴则认准「热插拔」版本（部分型号仅特定版本支持）。'
+    },
+    dimensions: [
+      { k: '配列', d: '全尺寸 / 80% TKL / 75% / 60%，决定键数与桌面占用。' },
+      { k: '轴体', d: '机械轴、矮轴、磁轴、光轴；影响手感、触发方式与可替换性。' },
+      { k: '连接', d: '有线、2.4G 无线、蓝牙；决定延迟与多设备切换能力。' },
+      { k: '回报率', d: 'Hz，越高通常输入延迟越低；蓝牙常低于有线/2.4G。' },
+      { k: '键帽与重量', d: 'PBT/ABS 影响抗油与透光；重量影响便携与桌面稳定性。' },
+      { k: '续航', d: '无线型号在关灯与开灯下差异极大，以官方测试条件为准。' }
+    ],
+    filters: [
+      { key: 'brand', label: '品牌' },
+      { key: 'layout', label: '配列' },
+      { key: 'connect', label: '连接' }
+    ],
+    fields: [
+      { key: 'layout', label: '配列', align: 'center', sortable: false },
+      { key: 'switch', label: '轴体', align: 'left', sortable: false },
+      { key: 'connect', label: '连接', align: 'left', sortable: false },
+      { key: 'polling', label: '回报率', unit: 'Hz', align: 'center' },
+      { key: 'keycap', label: '键帽', align: 'left', sortable: false },
+      { key: 'weight', label: '重量', unit: 'g', align: 'center' },
+      { key: 'battery', label: '续航', align: 'left', sortable: false }
+    ],
+    products: [
+      {
+        name: 'Q1 Max', brand: 'Keychron', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2023, src: 'key_q1max',
+        values: { layout: '75%', switch: 'Gateron Jupiter 轴（热插拔 MX）', connect: '2.4G / 蓝牙 / 有线', polling: '1,000', keycap: 'KSA 双色注塑 PBT', weight: '1724', battery: '180 小时（关灯）' },
+        note: '全铝机身；官方实验室续航 180 小时（关灯）/ 100 小时（最低 RGB）；1000 Hz 仅 2.4G 与有线，蓝牙 90 Hz。'
+      },
+      {
+        name: 'K2 HE', brand: 'Keychron', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2025, src: 'key_k2he',
+        values: { layout: '75%', switch: 'Gateron 双轨磁轴（热插拔）', connect: '2.4G / 蓝牙 / 有线', polling: '1,000', keycap: '双色注塑 PBT', weight: '980', battery: '110 小时（关灯）' },
+        note: '支持 Rapid Trigger 与 0.2–3.8 mm 可调触发点；仅兼容 Gateron 双轨磁轴；蓝牙 125 Hz。'
+      },
+      {
+        name: 'K8 Pro', brand: 'Keychron', layout: '80% TKL', connect: '蓝牙 / 有线', year: 2022, src: 'key_k8pro',
+        values: { layout: '80% TKL', switch: 'Gateron G Pro（热插拔版）', connect: '蓝牙 / 有线', polling: '1,000（有线）', keycap: '双色注塑 PBT', weight: '990', battery: '260 小时（关灯）' },
+        note: 'QMK/VIA；蓝牙 90 Hz；仅标注 Hot-Swappable 的版本支持热插拔；铝框版约 1146 g。'
+      },
+      {
+        name: 'ROG Azoth', brand: 'ASUS', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2023, src: 'key_azoth',
+        values: { layout: '75%', switch: 'ROG NX 机械轴（热插拔）', connect: '2.4G / 蓝牙 5.1 / 有线', polling: '1,000', keycap: '双色注塑 PBT', weight: '1186', battery: '2,000+ 小时（2.4G 关灯关 RGB）' },
+        note: 'Gasket 结构 + 2 英寸 OLED 屏 + 附带润轴工具包；重量为不含线 PBT 键帽版本。'
+      },
+      {
+        name: 'Huntsman V3 Pro Tenkeyless', brand: 'Razer', layout: '80% TKL', connect: '有线', year: 2024, src: 'key_huntsman',
+        values: { layout: '80% TKL（87 键）', switch: '第二代 Razer 模拟光轴', connect: '可拆卸 Type-C 有线', polling: '1,000', keycap: '双色注塑 PBT', weight: '—', battery: '—' },
+        note: '支持 0.1–4.0 mm 可调触发与快速触发；官方中文规格页未列重量。'
+      },
+      {
+        name: 'BlackWidow V4 Pro 75%', brand: 'Razer', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2024, src: 'key_bwv4',
+        values: { layout: '75%', switch: '第三代 Razer 机械橙轴（热插拔）', connect: '2.4G / 蓝牙 5.1 / 有线', polling: '4,000（无线）', keycap: '双色注塑 PBT', weight: '1247', battery: '2,100 小时（省电模式）' },
+        note: '2 英寸 OLED + 命令旋钮；无线最高 4000 Hz，有线 1000 Hz；4200 mAh 电池。'
+      },
+      {
+        name: '80HE', brand: 'Wooting', layout: '80% TKL', connect: '有线', year: 2024, src: 'key_80he',
+        values: { layout: '80% TKL', switch: 'Lekker L60 v2 霍尔磁轴', connect: '有线 USB-C', polling: '8,000', keycap: '双色注塑 PBT', weight: '790', battery: '—' },
+        note: '0.1 mm 精度可调触发；790 g 为 PCR ABS 外壳版，锌合金版 2160 g；支持 Rapid Trigger。'
+      },
+      {
+        name: 'Air75 V2', brand: 'NuPhy', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2023, src: 'key_air75v2',
+        values: { layout: '75% 矮轴（84 键）', switch: 'Gateron 矮轴 KS-33（热插拔）', connect: '2.4G / 蓝牙 5.1 / 有线', polling: '1,000', keycap: '双色注塑 PBT', weight: '598', battery: '220 小时（关灯）' },
+        note: 'QMK/VIA；开灯实验室 35–57 小时；蓝牙 125 Hz；铝框 + 超薄矮轴，可架在笔记本键盘上使用。'
+      },
+      {
+        name: 'MX Mechanical', brand: 'Logitech', layout: '全尺寸', connect: 'Logi Bolt / 蓝牙', year: 2022, src: 'key_mxmech',
+        values: { layout: '全尺寸', switch: '罗技矮轴机械（多轴体可选，不可热插拔）', connect: 'Logi Bolt / 蓝牙低功耗', polling: '—', keycap: '—', weight: '828', battery: '15 天（开背光）/ 10 个月（关背光）' },
+        note: '触发键程 1.3 mm、触发力 55 g；官方未标回报率与键帽材质；另有 75% 的 Mini 版本。'
+      },
+      {
+        name: 'MX Mechanical Mini', brand: 'Logitech', layout: '75%', connect: 'Logi Bolt / 蓝牙', year: 2022, src: 'key_mxmechmini',
+        values: { layout: '75% 紧凑', switch: '罗技矮轴机械（多轴体可选，不可热插拔）', connect: 'Logi Bolt / 蓝牙低功耗', polling: '—', keycap: '—', weight: '612', battery: '15 天（开背光）/ 10 个月（关背光）' },
+        note: '适用于 Mac 版本规格；与全尺寸版同为 1500 mAh 电池，取消数字键区与部分功能键。'
+      }
+    ]
+  },
+  {
+    id: 'mouse',
+    name: '鼠标',
+    cnName: '鼠标',
+    tagline: '传感器 · 重量 · 回报率与续航',
+    summary: '传感器、最高 DPI、重量、回报率、连接方式、续航与微动 —— 影响操控精度、长时间使用疲劳度与无线延迟。',
+    intro: '竞技鼠标看轻量化、传感器与无线回报率（1K/4K/8K）；办公鼠标看人体工学、静音微动、跨设备切换与续航。重量与 DPI 不应单独作为优劣判据。',
+    primer: {
+      what: '鼠标把桌面位移转为光标输入。光学传感器以 DPI/CPI、追踪速度（IPS）与加速度（G）衡量；微动决定按键手感与寿命。',
+      core: '重量（g）影响快速甩枪与长时间负担；回报率（Hz）决定上报频率，8K 需配合接收器与 USB 带宽；连接方式分有线、2.4G 低延迟与蓝牙多设备；无线续航与灯效强相关。',
+      diff: '对称模具适合抓握/指握，右手非对称（人体工学）适合趴握；办公向 Darkfield 传感器可在玻璃上追踪；轻量化 <60 g 与 8K 回报率是电竞旗舰常见组合，但并非人人适合。',
+      choose: 'FPS 竞技优先 60 g 上下、原生 4K/8K 与稳定无线；办公多设备选蓝牙+Logi Bolt 与 70 天级续航；手型较大、长时间办公优先人体工学造型而非极致轻量。'
+    },
+    dimensions: [
+      { k: '传感器', d: '决定追踪精度、IPS 与最大加速度；同为光学传感器口径各厂不同。' },
+      { k: '最高 DPI', d: '并非越高越好，过高会放大手抖；日常常用 400–1600 DPI。' },
+      { k: '重量', d: '不含线/接收器为准；越轻越易快速移动，但稳定性与手感因人而异。' },
+      { k: '回报率', d: 'Hz，1K=1 ms；4K/8K 需接收器与主机支持。' },
+      { k: '连接与续航', d: '2.4G 低延迟、蓝牙省电多设备；续航多基于关灯条件。' },
+      { k: '微动', d: '机械、光学或光机混合；影响手感、防双击与点击寿命。' }
+    ],
+    filters: [
+      { key: 'brand', label: '品牌' },
+      { key: 'connect', label: '连接' },
+      { key: 'shape', label: '造型' }
+    ],
+    fields: [
+      { key: 'sensor', label: '传感器', align: 'left', sortable: false },
+      { key: 'dpi', label: '最高 DPI', align: 'center' },
+      { key: 'weight', label: '重量', unit: 'g', align: 'center' },
+      { key: 'polling', label: '回报率', unit: 'Hz', align: 'center', sortable: false },
+      { key: 'connect', label: '连接', align: 'left', sortable: false },
+      { key: 'battery', label: '续航', align: 'left', sortable: false },
+      { key: 'switches', label: '微动', align: 'left', sortable: false }
+    ],
+    products: [
+      {
+        name: 'G PRO X SUPERLIGHT 2 DEX', brand: 'Logitech G', connect: '2.4G / 有线', shape: '右手人体工学', year: 2024, src: 'ms_s2dex',
+        values: { sensor: 'HERO 2', dpi: '44,000', weight: '60', polling: '8,000（LIGHTSPEED）', connect: 'LIGHTSPEED 2.4G / 有线', battery: '95 小时', switches: 'LIGHTFORCE 光机混合' },
+        note: '右手非对称模具；有线回报率 1000 Hz，8K 需固件更新；支持 POWERPLAY 无线充电（另购）。'
+      },
+      {
+        name: 'G PRO X SUPERLIGHT 2', brand: 'Logitech G', connect: '2.4G / 有线', shape: '对称', year: 2023, src: 'ms_s2',
+        values: { sensor: 'HERO 2', dpi: '44,000', weight: '60', polling: '8,000', connect: 'LIGHTSPEED 2.4G', battery: '95 小时', switches: 'LIGHTFORCE 光机混合' },
+        note: '对称经典轻量化旗舰；>888 IPS / >88 G；8K 回报率需 G HUB 固件更新。'
+      },
+      {
+        name: 'MX Master 3S', brand: 'Logitech', connect: 'Logi Bolt / 蓝牙', shape: '右手人体工学', year: 2022, src: 'ms_mx3s',
+        values: { sensor: 'Darkfield 高精度', dpi: '8,000', weight: '141', polling: '—', connect: 'Logi Bolt / 蓝牙低功耗', battery: '70 天（官方Bluetooth 版）', switches: '静音微动（降噪 90%）' },
+        note: '可在玻璃表面追踪；7 个可自定义按键 + 电磁滚轮 + 侧滚轮；官方规格表未列回报率。'
+      },
+      {
+        name: 'MX Anywhere 3S', brand: 'Logitech', connect: 'Logi Bolt / 蓝牙', shape: '对称便携', year: 2022, src: 'ms_mxany3s',
+        values: { sensor: 'Darkfield 高精度', dpi: '8,000', weight: '99', polling: '88–133（蓝牙）', connect: 'Logi Bolt / 蓝牙低功耗', battery: '70 天', switches: '静音微动' },
+        note: '便携办公，支持玻璃追踪与最多 3 台蓝牙设备切换；蓝牙回报率 88–133 Hz。'
+      },
+      {
+        name: 'ROG Harpe Ace Aim Lab Edition', brand: 'ASUS', connect: '2.4G / 蓝牙 / 有线', shape: '对称', year: 2023, src: 'ms_harpe',
+        values: { sensor: 'ROG AimPoint', dpi: '36,000', weight: '54', polling: '1,000', connect: '2.4G / 蓝牙 5.1 / 有线', battery: '90 小时（关灯）', switches: 'ROG 70M 机械微动' },
+        note: '650 IPS / 50 G；重量不含线与接收器；预设呼吸灯效下 79 小时。'
+      },
+      {
+        name: 'Viper V3 Pro', brand: 'Razer', connect: '2.4G / 有线', shape: '对称', year: 2024, src: 'ms_viperv3',
+        values: { sensor: 'Focus Pro 35K Gen-2', dpi: '35,000', weight: '54', polling: '8,000', connect: 'HyperSpeed 2.4G / 有线', battery: '95 小时', switches: '—' },
+        note: '白色特别版 55 g；8K 需 HyperPolling 无线接收器；官方页面未在主规格区列微动型号。'
+      },
+      {
+        name: 'DeathAdder V3 Pro', brand: 'Razer', connect: '2.4G / 有线', shape: '右手人体工学', year: 2023, src: 'ms_dav3',
+        values: { sensor: 'Focus Pro 30K', dpi: '30,000', weight: '64', polling: '8,000（需另配接收器）', connect: 'HyperSpeed 2.4G / 有线', battery: '90 小时', switches: '第三代 Razer 光学微动' },
+        note: '750 IPS / 70 G；默认无线 1000 Hz，升级 4000/8000 Hz 需另购 HyperPolling Dongle。'
+      },
+      {
+        name: 'Aerox 5 Wireless', brand: 'SteelSeries', connect: '2.4G / 蓝牙', shape: '右手人体工学', year: 2022, src: 'ms_aerox5',
+        values: { sensor: 'TrueMove Air', dpi: '18,000', weight: '74', polling: '1,000', connect: '2.4G / 蓝牙 5.0', battery: '180 小时（蓝牙）/ 80 小时（默认 2.4G）', switches: 'Golden Micro IP54 机械微动' },
+        note: '9 键可编程 + IP54 AquaBarrier 防护；400 IPS / 40 G；默认 2.4G 模式下 80 小时。'
+      },
+      {
+        name: 'Pulsefire Haste 2', brand: 'HyperX', connect: '有线', shape: '对称', year: 2023, src: 'ms_haste2',
+        values: { sensor: 'HyperX 26K', dpi: '26,000', weight: '52–53', polling: '8,000', connect: 'USB-A 有线', battery: '—', switches: 'HyperX 机械微动（1 亿次）' },
+        note: '650 IPS / 50 G；默认 1000 Hz，组合键或 NGENUITY 可切换至 8000 Hz；重量不含线。'
+      },
+      {
+        name: 'Pulsefire Haste 2 Wireless', brand: 'HyperX', connect: '2.4G / 蓝牙 / 有线', shape: '对称', year: 2023, src: 'ms_haste2w',
+        values: { sensor: 'HyperX 26K', dpi: '26,000', weight: '60–61', polling: '1,000', connect: '2.4G / 蓝牙 5.0 / 有线', battery: '100 小时（关灯 2.4G）', switches: 'HyperX 机械微动（1 亿次）' },
+        note: '与有线版同用 26K 传感器；续航基于关闭灯效、2.4G 1000 Hz 连续使用条件。'
+      }
+    ]
+  },
+  {
+    id: 'headset',
+    name: '耳机',
+    cnName: '耳机与耳麦',
+    tagline: '形态 · 单元 · 阻抗与降噪',
+    summary: '形态、驱动单元、连接、主动降噪、阻抗、续航、重量与麦克风 —— 区分监听、通勤降噪与游戏耳麦的核心参数。',
+    intro: '耳机按用途分监听（开放式/封闭式有线）、无线降噪通勤与游戏耳麦。阻抗需与前端匹配；无线续航与降噪开启状态强相关，麦克风是否可拆影响适用场景。',
+    primer: {
+      what: '耳机把电信号转为声音。动圈单元最常见；开放式声场自然但漏音，封闭隔音好；主动降噪（ANC）通过反相声波抵消低频环境噪声。',
+      core: '阻抗（Ω）与灵敏度共同决定推动难度：300 Ω 监听通常需耳放，32–64 Ω 易推；驱动单元尺寸不等于音质；蓝牙版本/编解码（LDAC、aptX）影响无线音质；续航常基于中等音量与 ANC 状态。',
+      diff: '监听耳机（HD 660 S2、DT 770 PRO、ATH-M50x）追求平直还原、无麦克风；降噪耳机（WH-1000XM5/6、MOMENTUM 4）适合通勤差旅；游戏耳麦（Nova Pro、BlackShark V2 Pro、Cloud III）强调定位、通话与长续航。',
+      choose: '安静环境听音选开放式监听；嘈杂通勤选 ANC 头戴；游戏语音优先可拆麦与 2.4G 低延迟；高阻抗型号务必先确认前端推力，别只看单元尺寸。'
+    },
+    dimensions: [
+      { k: '形态', d: '头戴开放式 / 封闭式 / 入耳 / 真无线；影响声场、隔音与便携。' },
+      { k: '驱动单元', d: '常见动圈单元尺寸与材质；尺寸不能直接等同音质。' },
+      { k: '连接', d: '有线 3.5/6.3 mm、蓝牙、2.4G 低延迟；游戏常需双无线。' },
+      { k: '降噪', d: 'ANC 主动降噪与通透模式；监听耳机一般不支持。' },
+      { k: '阻抗', d: 'Ω，与灵敏度共同决定前端推力需求；无线型号口径依开机/关机而异。' },
+      { k: '续航与麦克风', d: '无线播放小时数；可拆麦更适配桌面与多路语音。' }
+    ],
+    filters: [
+      { key: 'brand', label: '品牌' },
+      { key: 'type', label: '形态' },
+      { key: 'connect', label: '连接' },
+      { key: 'anc', label: '主动降噪' }
+    ],
+    fields: [
+      { key: 'type', label: '形态', align: 'center', sortable: false },
+      { key: 'driver', label: '驱动单元', align: 'left', sortable: false },
+      { key: 'connect', label: '连接', align: 'left', sortable: false },
+      { key: 'anc', label: '主动降噪', align: 'center', sortable: false },
+      { key: 'impedance', label: '阻抗', unit: 'Ω', align: 'center', sortable: false },
+      { key: 'battery', label: '续航', align: 'left', sortable: false },
+      { key: 'weight', label: '重量', unit: 'g', align: 'center' },
+      { key: 'mic', label: '麦克风', align: 'center', sortable: false }
+    ],
+    products: [
+      {
+        name: 'WH-1000XM5', brand: 'Sony', type: '头戴封闭式', connect: '蓝牙 / 3.5mm', anc: '支持', year: 2022, src: 'hs_xm5',
+        values: { type: '头戴封闭式', driver: '30mm 动圈', connect: '蓝牙 5.2 + 3.5mm', anc: '支持', impedance: '48（开机）/ 16（关机）', battery: '30 小时（ANC 开）/ 40 小时（关）', weight: '250', mic: '内置（8 麦克风）' },
+        note: '支持 LDAC / AAC / SBC；4 Hz–40,000 Hz（JEITA）；官方规格注明阻抗随有线连接开机状态变化。'
+      },
+      {
+        name: 'WH-1000XM6', brand: 'Sony', type: '头戴封闭式', connect: '蓝牙 / 3.5mm', anc: '支持', year: 2025, src: 'hs_xm6',
+        values: { type: '头戴封闭式', driver: '30mm 动圈', connect: '蓝牙 5.3 + 3.5mm', anc: '支持', impedance: '48（开机）/ 16（关机）', battery: '30 小时（ANC 开）/ 40 小时（关）', weight: '254', mic: '内置（MEMS 全向）' },
+        note: '支持 LDAC / LC3 / AAC / SBC；多点连接；自适应降噪优化器；4 Hz–40,000 Hz（JEITA）。'
+      },
+      {
+        name: 'HD 660 S2', brand: 'Sennheiser', type: '头戴开放式', connect: '有线', anc: '不支持', year: 2023, src: 'hs_hd660s2',
+        values: { type: '头戴开放式', driver: '38mm 动圈', connect: '有线 6.3mm / 4.4mm 平衡', anc: '不支持', impedance: '300', battery: '—', weight: '260', mic: '无' },
+        note: '8–41,500 Hz，104 dB SPL；高阻抗监听，需搭配耳放或高推力前端；不含麦克风。'
+      },
+      {
+        name: 'MOMENTUM 4 Wireless', brand: 'Sennheiser', type: '头戴封闭式', connect: '蓝牙 / 3.5mm', anc: '支持', year: 2022, src: 'hs_m4',
+        values: { type: '头戴封闭式', driver: '42mm 动圈', connect: '蓝牙 5.2 + 3.5mm', anc: '支持（混合自适应）', impedance: '470（有源）/ 60（无源）', battery: '60 小时（蓝牙 + ANC）', weight: '—', mic: '内置（每侧 2 麦克风波束成形）' },
+        note: '支持 aptX Adaptive / AAC / SBC；6 Hz–22 kHz；官方规格表未列重量。'
+      },
+      {
+        name: 'DT 770 PRO (250Ω)', brand: 'beyerdynamic', type: '头戴封闭式', connect: '有线', anc: '不支持', year: 1985, src: 'hs_dt770',
+        values: { type: '头戴封闭式', driver: '动圈（官方未标尺寸）', connect: '有线 3.5mm / 6.35mm', anc: '不支持', impedance: '250', battery: '—', weight: '270', mic: '无' },
+        note: '5–35,000 Hz，96 dB SPL；另有 32 Ω / 80 Ω 版本；重量为不含线 250 Ω 版本。'
+      },
+      {
+        name: 'ATH-M50x', brand: 'Audio-Technica', type: '头戴封闭式', connect: '有线', anc: '不支持', year: 2014, src: 'hs_m50x',
+        values: { type: '头戴封闭式', driver: '45mm 动圈（CCAW 音圈）', connect: '有线 3.5mm / 6.3mm', anc: '不支持', impedance: '38', battery: '—', weight: '285', mic: '无' },
+        note: '15–28,000 Hz，99 dB/mW；附三根可更换线材；重量不含导线与插头。'
+      },
+      {
+        name: 'Arctis Nova Pro Wireless', brand: 'SteelSeries', type: '头戴封闭式', connect: '2.4G / 蓝牙 / 3.5mm', anc: '支持', year: 2022, src: 'hs_novapro',
+        values: { type: '头戴封闭式', driver: '40mm 钕磁动圈', connect: '2.4G + 蓝牙 5.0 + 3.5mm', anc: '支持（4 麦克风混合）', impedance: '38', battery: '44 小时（2.4G）/ 36 小时（2.4G+BT）双电池热插拔', weight: '336', mic: '可伸缩 ClearCast Gen 2' },
+        note: '有线频响 10–40,000 Hz，无线 10–22,000 Hz；Infinity 双电池系统可在 8 秒内热插拔实现不断电。'
+      },
+      {
+        name: 'BlackShark V2 Pro (2023)', brand: 'Razer', type: '头戴封闭式', connect: '2.4G / 蓝牙', anc: '不支持', year: 2023, src: 'hs_blackshark',
+        values: { type: '头戴封闭式', driver: '50mm 定制动圈', connect: '2.4G 无线 + 蓝牙 5.2', anc: '不支持', impedance: '32', battery: '70 小时', weight: '—', mic: '可拆卸单向麦克风' },
+        note: '12 Hz–28 kHz，100 dBSPL/mW；官方技术规格页未列重量；仅 2.4G 与蓝牙双无线，无 3.5mm 有线模式。'
+      },
+      {
+        name: 'Cloud III Wireless', brand: 'HyperX', type: '头戴封闭式', connect: '2.4G', anc: '不支持', year: 2023, src: 'hs_cloud3',
+        values: { type: '头戴封闭式', driver: '53mm 钕磁动圈', connect: '2.4G USB 无线', anc: '不支持', impedance: '64', battery: '120 小时', weight: '330', mic: '可拆卸降噪麦克风' },
+        note: '10 Hz–21 kHz；铝合金框架 + 记忆棉耳罩；重量含麦克风为 342 g；不含蓝牙。'
+      },
+      {
+        name: 'G PRO X 2 LIGHTSPEED', brand: 'Logitech G', type: '头戴封闭式', connect: '2.4G / 蓝牙 / 3.5mm', anc: '不支持', year: 2023, src: 'hs_prox2',
+        values: { type: '头戴封闭式', driver: '50mm 石墨烯动圈', connect: 'LIGHTSPEED 2.4G + 蓝牙 + 3.5mm', anc: '不支持', impedance: '38', battery: '50 小时', weight: '345', mic: '可拆卸单向麦克风（AI 降噪）' },
+        note: '20 Hz–20 kHz，87.8 dB SPL；附两组耳垫（人造皮革 + 布质）；同时支持 2.4G 与蓝牙双模。'
+      }
+    ]
+  }
+);
+
 window.HW_DATA = DATA;

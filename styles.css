@@ -35,6 +35,9 @@
 .cat-monitor { --cat: #b43b67; --cat-soft: #faeaf0; }
 .cat-psu { --cat: #b45309; --cat-soft: #fbf0e4; }
 .cat-cooling { --cat: #0f766e; --cat-soft: #e6f4f2; }
+.cat-keyboard { --cat: #4f46e5; --cat-soft: #eef2ff; }
+.cat-mouse { --cat: #be185d; --cat-soft: #fce7f3; }
+.cat-headset { --cat: #7c3aed; --cat-soft: #f3e8ff; }
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -66,6 +69,9 @@
   .cat-monitor { --cat: #f472a4; --cat-soft: rgba(244, 114, 164, .16); }
   .cat-psu { --cat: #f59e0b; --cat-soft: rgba(245, 158, 11, .16); }
   .cat-cooling { --cat: #2dd4bf; --cat-soft: rgba(45, 212, 191, .15); }
+  .cat-keyboard { --cat: #818cf8; --cat-soft: rgba(129, 140, 248, .16); }
+  .cat-mouse { --cat: #f472b6; --cat-soft: rgba(244, 114, 182, .15); }
+  .cat-headset { --cat: #a78bfa; --cat-soft: rgba(167, 139, 250, .16); }
 }
 
 * { box-sizing: border-box; }
