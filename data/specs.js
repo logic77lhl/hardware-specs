@@ -482,6 +482,8 @@ const DATA = {
   'kingston-ren-7200-48': { label: 'Kingston · FURY Renegade DDR5-7200 CL38 48GB 数据表', url: 'https://www.kingston.com/datasheets/KF572C38RSK2-48.pdf' },
   'crucial-pro-6400': { label: 'Crucial · Pro DDR5-6400 CL32 32GB', url: 'https://www.crucial.com/memory/ddr5/cp2k16g64c32u5b' },
   'corsair-lpx-3200': { label: 'Corsair · VENGEANCE LPX DDR4-3200 CL16 32GB', url: 'https://www.corsair.com/ww/en/p/memory/cmk32gx4m2e3200c16/vengeance-lpx-32gb-2-x-16gb-ddr4-dram-3200mhz-c16-memory-kit-black-cmk32gx4m2e3200c16' },
+  'kingston-ddr4-16g': { label: 'Kingston · FURY Beast DDR4-3200 16GB 数据表', url: 'https://www.kingston.com/datasheets/KF432C16BBK2_16.pdf' },
+  'gskill-ddr4-3600': { label: 'G.SKILL · Ripjaws V DDR4-3600 CL18 32GB 规格', url: 'https://www.gskill.com/specification/165/184/1697772687/F4-3600C18D-32GVW-Specification' },
   'kingston-beast-3600': { label: 'Kingston · FURY Beast DDR4-3600 CL18 32GB 数据表', url: 'https://www.kingston.com/datasheets/KF436C18BBK2_32.pdf' },
   'team-tcreate-64g': { label: 'TeamGroup · T-CREATE EXPERT DDR5-6000 CL30 64GB', url: 'https://www.teamgroupinc.com/en/product-detail/memory/T-CREATE/expert-u-dimm-ddr5-black/expert-u-dimm-ddr5-black-CTCED564G6000HC30CDC01' },
   'samsung-990pro-ds': { label: 'Samsung · 990 PRO 数据表（1TB/2TB/4TB）', url: 'https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_pro_datasheet_rev.2.0.pdf' },
@@ -545,7 +547,7 @@ const DATA = {
     /* 散热 */
     'noctua-nhd15': { label: 'Noctua · NH-D15 规格页', url: 'https://noctua.at/en/products/nh-d15/specifications' },
     'arctic-lf3': { label: 'ARCTIC · Liquid Freezer III 360 产品页', url: 'https://www.arctic.de/en/Liquid-Freezer-III-360/ACFRE00136A' },
-    'deepcool-ak620': { label: 'DeepCool · AK620 产品页', url: 'https://www.deepcool.com/products/Cooling/cpuaircoolers/AK620-High-Performance-CPU-Cooler-1700-AM5/2021/13067.shtml' }
+    'deepcool-ak620': { label: 'DeepCool · AK620 产品页（含 LGA1851）', url: 'https://www.deepcool.com/products/Cooling/cpuaircoolers/AK620-High-Performance-CPU-Cooler-1851-1700-AM5/2024/13067.shtml' }
   },
 
   /* ============================ 板块 ============================ */
@@ -1070,6 +1072,8 @@ const DATA = {
         { name: 'Pro DDR5-6400 CL32 32GB', brand: 'Crucial', vendorTier: '原厂直营', form: '台式可更换', ddr: 'DDR5', cap: '32GB', year: '2025', src: 'crucial-pro-6400', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '6,400', cl: '32', timings: '32-40-40-103', bandwidth: '51.2 / 102.4', voltage: '1.35', height: '—', profile: 'XMP 3.0 / EXPO' }, note: '2025 低延迟 6400 CL32 套条；官方未列高度。' },
         { name: 'VENGEANCE LPX DDR4-3200 CL16 32GB', brand: 'Corsair', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR4', cap: '32GB', year: '—', src: 'corsair-lpx-3200', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '3,200', cl: '16', timings: '—', bandwidth: '25,600 (PC4)', voltage: '1.35', height: '33.53', profile: 'XMP 2.0' }, note: 'DDR4 低矮主流条；官网不提供该 SKU 的 tRCD/tRP/tRAS（随颗粒版本变化）。' },
         { name: 'FURY Beast DDR4-3600 CL18 32GB', brand: 'Kingston', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR4', cap: '32GB', year: '2022', src: 'kingston-beast-3600', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '3,600', cl: '18', timings: '18-22-22', bandwidth: '28.8 / 57.6', voltage: '1.35', height: '34', profile: 'XMP 2.0' }, note: 'DDR4 3600 CL18 低矮性价比条；官方数据表仅给三数，未列 tRAS。' },
+        { name: 'FURY Beast DDR4-3200 CL16 16GB', brand: 'Kingston', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR4', cap: '16GB', year: 2022, src: 'kingston-ddr4-16g', values: { price: 'N/A', capacity: '16GB (2×8)', speed: '3,200', cl: '16', timings: '16-18-18', bandwidth: '25.6 / 51.2', voltage: '1.35', height: '34', profile: 'XMP 2.0' }, note: 'DDR4 入门 16GB 双条装；官方数据表：XMP 3200 CL16-18-18 1.35V，默认 SPD 2400 CL17-17-17 1.2V。' },
+        { name: 'Ripjaws V DDR4-3600 CL18 32GB', brand: 'G.Skill', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR4', cap: '32GB', year: 2023, src: 'gskill-ddr4-3600', values: { price: 'N/A', capacity: '32GB (2×16)', speed: '3,600', cl: '18', timings: '18-22-22-42', bandwidth: '28.8 / 57.6', voltage: '1.35', height: '42', profile: 'XMP 2.0' }, note: 'DDR4 3600 CL18 双条装；官方规格 18-22-22-42 1.35V、片高 42mm；默认 SPD 2133。' },
         { name: 'T-CREATE EXPERT DDR5-6000 CL30 64GB', brand: 'TeamGroup', vendorTier: '一线模组厂', form: '台式可更换', ddr: 'DDR5', cap: '64GB', year: '2025', src: 'team-tcreate-64g', values: { price: 'N/A', capacity: '64GB (2×32)', speed: '6,000', cl: '30', timings: '30-39-39-76', bandwidth: '48,000 (PC5)', voltage: '1.40', height: '32', profile: 'XMP 3.0 / EXPO' }, note: '32mm 低矮无光，完整时序 + 带宽 + 尺寸齐全；XMP/EXPO 双认证。' }
       ]
     },
@@ -2030,18 +2034,18 @@ const DATA = {
         { key: 'warranty', label: '质保', unit: '年' }
       ],
       products: [
-        { name: 'Peerless Assassin 120 SE', brand: 'Thermalright', type: '风冷', year: '2022', src: 'tr-pa120se', values: { type: '双塔风冷', spec: '155mm · 2×120mm', capacity: '265', noise: '25.6', socket: '多平台', warranty: '3–6' }, note: '性价比双塔标杆；官方未标 TDP/性能指数；质保 3–6 年按地区。' },
-        { name: 'NH-U12A', brand: 'Noctua', type: '风冷', year: '2019', src: 'noctua-u12a', values: { type: '单塔风冷', spec: '158mm · 2×120mm', capacity: 'NSPR 169', noise: '22.6', socket: '多平台', warranty: '6' }, note: '单塔静音标杆；Noctua 用 NSPR 性能指数（169）而非 TDP。' },
-        { name: 'Liquid Freezer III 240', brand: 'ARCTIC', type: '水冷', year: '2024', src: 'arctic-lf3-240', values: { type: '一体式水冷', spec: '240mm · 2×120mm', capacity: 'PI 308 / NNPI 230', noise: '—', socket: '多平台', warranty: '6' }, note: '240 水冷；官方用 PI/NNPI 指数，未标 TDP 与 dBA。' },
-        { name: 'Dark Rock Pro 5', brand: 'be quiet!', type: '风冷', year: '2023', src: 'bequiet-drp5', values: { type: '双塔风冷', spec: '168mm · 120+135mm', capacity: '270', noise: '23.3', socket: '多平台', warranty: '3' }, note: '官方标 270W TDP；Quiet 模式满载 23.3 dBA；3 年质保。' },
+        { name: 'Peerless Assassin 120 SE', brand: 'Thermalright', type: '风冷', year: '2022', src: 'tr-pa120se', values: { type: '双塔风冷', spec: '155mm · 2×120mm', capacity: '265', noise: '25.6', socket: 'LGA1851 / LGA1700 / LGA1200 / LGA115x / AM5 / AM4', warranty: '3–6' }, note: '性价比双塔标杆；官方未标 TDP/性能指数；质保 3–6 年按地区。' },
+        { name: 'NH-U12A', brand: 'Noctua', type: '风冷', year: '2019', src: 'noctua-u12a', values: { type: '单塔风冷', spec: '158mm · 2×120mm', capacity: 'NSPR 169', noise: '22.6', socket: 'LGA1954 / LGA1851 / LGA1700 / LGA1200 / LGA115x / AM5 / AM4', warranty: '6' }, note: '单塔静音标杆；Noctua 用 NSPR 性能指数（169）而非 TDP。' },
+        { name: 'Liquid Freezer III 240', brand: 'ARCTIC', type: '水冷', year: '2024', src: 'arctic-lf3-240', values: { type: '一体式水冷', spec: '240mm · 2×120mm', capacity: 'PI 308 / NNPI 230', noise: '—', socket: 'LGA1851 / LGA1700 / LGA1200 / LGA115x / AM5 / AM4', warranty: '6' }, note: '240 水冷；官方用 PI/NNPI 指数，未标 TDP 与 dBA。' },
+        { name: 'Dark Rock Pro 5', brand: 'be quiet!', type: '风冷', year: '2023', src: 'bequiet-drp5', values: { type: '双塔风冷', spec: '168mm · 120+135mm', capacity: '270', noise: '23.3', socket: 'LGA1851 / LGA1700 / LGA1200 / LGA115x / AM5 / AM4', warranty: '3' }, note: '官方标 270W TDP；Quiet 模式满载 23.3 dBA；3 年质保。' },
         { name: 'NH-D15', brand: 'Noctua', type: '风冷', year: 2015, src: 'noctua-nhd15',
-          values: { type: '双塔风冷', spec: '168mm · 2×140mm', capacity: 'NSPR 183', noise: '24.6', socket: '多平台', warranty: '6' },
+          values: { type: '双塔风冷', spec: '168mm · 2×140mm', capacity: 'NSPR 183', noise: '24.6', socket: 'LGA1954 / LGA1851 / LGA1700 / LGA1200 / LGA115x / AM5 / AM4', warranty: '6' },
           note: '经典风冷标杆；Noctua 官方不标 TDP，用 NSPR 性能指数；双塔需注意内存限高。' },
         { name: 'Liquid Freezer III 360', brand: 'ARCTIC', type: '水冷', year: 2024, src: 'arctic-lf3',
-          values: { type: '一体式水冷', spec: '360mm · 3×120mm', capacity: 'PI 338 / NNPI 309', noise: '—', socket: '多平台', warranty: '6' },
+          values: { type: '一体式水冷', spec: '360mm · 3×120mm', capacity: 'PI 338 / NNPI 309', noise: '—', socket: 'LGA1851 / LGA1700 / LGA1200 / LGA115x / AM5 / AM4', warranty: '6' },
           note: '官方用 PI/NNPI 指数而非 TDP；含 60mm VRM 风扇；Intel 已在高功耗 i9 上认证。' },
         { name: 'AK620', brand: 'DeepCool', type: '风冷', year: 2021, src: 'deepcool-ak620',
-          values: { type: '双塔风冷', spec: '160mm · 2×120mm', capacity: '260', noise: '≤28', socket: '多平台', warranty: '3' },
+          values: { type: '双塔风冷', spec: '160mm · 2×120mm', capacity: '260', noise: '≤28', socket: 'LGA2066 / LGA2011 / LGA1851 / LGA1700 / LGA1200 / LGA115x / AM5 / AM4', warranty: '3' },
           note: '官方标注最大解热 260W，高性价比双塔；质保年限官网产品页未显示。' }
       ]
     }

@@ -1690,9 +1690,19 @@
     const ramCapOf = (p) => numPlain(String((p.values && p.values.capacity) || '').split('GB')[0]);
     const pctOf = (arr, v) => { if (v === null || !arr.length) return null; let n = 0; arr.forEach((x) => { if (x <= v) n += 1; }); return Math.round((n / arr.length) * 100); };
 
+    // 锚点下拉里只放「可作为桌面整机起点」的型号：移动/板载 CPU 与板载封装内存必然无解，不放进来
+    const ANCHOR_FILTER = {
+      cpu: (p) => /桌面/.test(String(p.form || '')),
+      ram: (p) => /^DDR[45]$/.test(String(p.ddr || '')) && !/板载/.test(String((p.values && p.values.capacity) || ''))
+    };
+    function anchorList(key) {
+      const ps = prodsOf(key);
+      const f = ANCHOR_FILTER[key];
+      return f ? ps.filter(f) : ps;
+    }
     function fillAnchorProducts(keepName) {
       const cat = acEl.value;
-      const list = prodsOf(cat);
+      const list = anchorList(cat);
       const prev = keepName || null;
       apEl.innerHTML = list.map((p) => `<option value="${p.name}">${esc(p.name)}${slotOf(cat).hint(p) ? ' — ' + esc(slotOf(cat).hint(p)) : ''}</option>`).join('');
       const idx = prev ? list.findIndex((p) => p.name === prev) : -1;
