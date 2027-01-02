@@ -1242,6 +1242,7 @@
       { key: 'cpu', label: 'CPU', cat: 'cpu', required: true, hint: (p) => p.socket || '板载/移动' },
       { key: 'mb', label: '主板', cat: 'motherboard', required: true, hint: (p) => `${p.socket} · ${p.ddr}` },
       { key: 'ram', label: '内存', cat: 'ram', required: true, hint: (p) => `${p.ddr} · ${p.values.speed} · ${p.values.capacity}` },
+      { key: 'ssd', label: '硬盘', cat: 'ssd', required: false, hint: (p) => `${p.values.interface} · ${p.values.proto}` },
       { key: 'gpu', label: '显卡', cat: 'gpu', required: false, hint: (p) => `${p.values.power}W` },
       { key: 'psu', label: '电源', cat: 'psu', required: false, hint: (p) => `${p.values.watt}W · ${p.values.atx}` },
       { key: 'cool', label: '散热', cat: 'cooling', required: false, hint: (p) => `${p.values.type} · ${p.values.socket}` }
@@ -1254,7 +1255,7 @@
       cpu: findIdx('cpu', 'Ryzen 7 9800X3D'),
       mb: findIdx('motherboard', 'ROG Strix X870E-E Gaming WiFi'),
       ram: findIdx('ram', 'FURY Beast DDR5-6000 CL36 16GB'),
-      gpu: 0, psu: 0, cool: 0
+      ssd: 0, gpu: 0, psu: 0, cool: 0
     };
     SLOTS.forEach((s) => { if (defaults[s.key] < 0) defaults[s.key] = 0; });
 
@@ -1273,6 +1274,25 @@
       if (range) return parseFloat(range[2]);
       const n = parseFloat(s);
       return Number.isFinite(n) ? n : null;
+    }
+    /* 主板 M.2 槽位：总数 + 最高代际（来自 "5 (3×G5 + 2×G4)" 这类官方口径） */
+    function mbM2Info(v) {
+      const s = String(v ?? '');
+      const total = parseInt(s, 10);
+      const gens = (s.match(/G(\d)/g) || []).map((x) => parseInt(x.slice(1), 10));
+      return { total: Number.isFinite(total) ? total : null, maxGen: gens.length ? Math.max(...gens) : null };
+    }
+    /* 硬盘形态与协议：M.2 / SATA / SAS，以及 NVMe 的 PCIe 代际 */
+    function ssdInfo(p) {
+      const iface = String(p.values.interface || '');
+      const proto = String(p.values.proto || '');
+      const gens = (proto.match(/PCIe\s*(\d)/gi) || []).map((x) => parseInt(String(x).replace(/\D/g, ''), 10));
+      return {
+        isM2: /M\.2/i.test(iface),
+        isSas: /SAS/i.test(proto) || /SAS/i.test(iface),
+        isSata: /SATA/i.test(proto),
+        pcieGen: gens.length ? Math.max(...gens) : null
+      };
     }
     function cpuSeries(name) {
       let m = name.match(/Ryzen\s*\d?\s*(\d{4})/i);
@@ -1354,7 +1374,7 @@
         add('unknown', `未选择${s.label}`, `缺少${s.label}，相关兼容项未核对。`);
       });
 
-      const cpu = P.cpu, mb = P.mb, ram = P.ram, gpu = P.gpu, psu = P.psu, cool = P.cool;
+      const cpu = P.cpu, mb = P.mb, ram = P.ram, gpu = P.gpu, psu = P.psu, cool = P.cool, ssd = P.ssd;
 
       /* 1. CPU × 主板插槽 */
       let socketOk = false;
@@ -1445,6 +1465,44 @@
         add('unknown', '未选择显卡', '缺少显卡型号，16-pin 供电接口与整机功耗未核对。', psu);
       }
 
+      /* 5b. 主板 × 硬盘：M.2 槽位与 PCIe 代际 / SATA 口 / SAS */
+      if (mb && ssd) {
+        const si = ssdInfo(ssd);
+        const m2 = mbM2Info(mb.values.m2);
+        const sataN = parseInt(String(mb.values.sata ?? ''), 10);
+        if (si.isSas) {
+          add('warn', 'SAS 硬盘需 HBA 卡', `${ssd.name} 为 SAS 接口硬盘，桌面主板（${mb.name}）没有 SAS 端口，需另配 SAS HBA 卡；不能直连 SATA 口。`, mb, ssd);
+        } else if (si.isM2) {
+          if (m2.total === null) {
+            add('unknown', '主板 M.2 槽位口径不足', `${mb.name} 的 M.2 字段无法解析，未判断插槽兼容。`, mb, ssd);
+          } else if (m2.total === 0) {
+            add('bad', '主板无 M.2 插槽', `${mb.name} 没有 M.2 插槽，${ssd.name} 无法直插。`, mb, ssd);
+          } else if (si.pcieGen && m2.maxGen) {
+            if (si.pcieGen > m2.maxGen) {
+              add('warn', `M.2 代际降速：PCIe ${si.pcieGen}.0 SSD 装于最高 G${m2.maxGen} 的主板`, `${ssd.name} 为 PCIe ${si.pcieGen}.0，${mb.name} M.2 标称「${mb.values.m2}」最高 G${m2.maxGen}；向下兼容可用，但会降速到 G${m2.maxGen} 运行，跑不满盘速。`, mb, ssd);
+            } else {
+              add('ok', `M.2 插槽与代际匹配：PCIe ${si.pcieGen}.0 ≤ G${m2.maxGen}`, `${mb.name} 提供 ${m2.total} 个 M.2（${mb.values.m2}），覆盖 ${ssd.name} 的 PCIe ${si.pcieGen}.0 协议。`, mb, ssd);
+            }
+          } else if (si.isSata) {
+            add('warn', 'M.2 SATA 协议需确认插槽支持', `${ssd.name} 为 M.2 形态的 SATA 协议硬盘，部分主板 M.2 槽仅支持 NVMe；请查 ${mb.name} 手册确认。`, mb, ssd);
+          } else {
+            add('unknown', 'M.2 代际未核对', '主板 M.2 代际或硬盘协议无法从官方字段解析，未比较。', mb, ssd);
+          }
+        } else if (si.isSata) {
+          if (Number.isFinite(sataN)) {
+            if (sataN > 0) {
+              add('ok', `SATA 接口可用：主板 ${sataN} 个 SATA 口`, `${ssd.name} 为 SATA 接口，${mb.name} 标称 ${sataN} 个 SATA 接口，可直连（需自备数据线）。`, mb, ssd);
+            } else {
+              add('bad', '主板无 SATA 接口', `${mb.name} 标称 SATA 数为 0，${ssd.name}（SATA 接口）无法直连。`, mb, ssd);
+            }
+          } else {
+            add('unknown', 'SATA 接口数未核对', '主板 SATA 口数量无法解析，未判断。', mb, ssd);
+          }
+        } else {
+          add('unknown', '硬盘接口无法判断', '该硬盘的形态/接口字段不在 M.2 / SATA / SAS 口径内，未核对。', mb, ssd);
+        }
+      }
+
       /* 6. 整机功耗估算（永远属于「估算建议」，不作为兼容结论） */
       const cpw = cpu ? cpuPeakPower(cpu.values.power) : null;
       const gpw = gpu ? gpuPeakPower(gpu.values.power) : null;
@@ -1473,6 +1531,22 @@
           add('ok', '散热支持该插槽', `${cool.name} 官方支持 ${cpu.socket}。`, cool, cpu);
         } else if (cs && cpu.socket) {
           add('bad', '散热不支持该插槽', `${cool.name} 标注支持「${cs}」，未包含 ${cpu.socket}。`, cool, cpu);
+        }
+        /* 解热容量 × CPU 峰值功耗（仅当解热为瓦特口径时可比较） */
+        const capRaw = String(cool.values.capacity ?? '').trim();
+        const capNum = /^\d+(\.\d+)?$/.test(capRaw) ? parseFloat(capRaw) : null;
+        if (capNum !== null) {
+          if (cpw !== null) {
+            if (capNum < cpw) {
+              add('warn', `标称解热 ${capNum}W 低于 CPU 峰值 ${cpw}W`, `${cool.name} 标称解热 ${capNum}W，${cpu.name} 官方功耗「${cpu.values.power}」（按峰值 ${cpw}W 计）；可能高温降频，非硬性不兼容，实际还取决于机箱风道与功耗墙设置。`, cool, cpu);
+            } else {
+              add('ok', `标称解热 ${capNum}W ≥ CPU 峰值 ${cpw}W`, `${cool.name} 标称解热覆盖 ${cpu.name} 峰值功耗（${cpu.values.power}）；为厂商标称口径，实际以整机实测为准。`, cool, cpu);
+            }
+          } else {
+            add('unknown', '解热容量未核对', 'CPU 功耗字段为 N/A 或缺失，未与散热解热比较。', cool, cpu);
+          }
+        } else {
+          add('unknown', '解热口径不可直接比较', `${cool.name} 的解热字段为「${capRaw}」（厂商自定单位，如 NSPR / PI），不能与瓦特直接比较。`, cool, cpu);
         }
         add('unknown', '机箱空间未核对', `${cool.name} 规格「${cool.values.spec}」能否装入，取决于机箱限高/冷排位；本站无机箱数据，不做物理装入判断。`, cool);
       }
@@ -1596,11 +1670,13 @@
     /* ---------- 锚点选配：锚定一个件，用同一套规则筛出兼容候选并按跑分排序 ---------- */
     // 键为插槽 key（与 SLOTS 对齐）；目标也为插槽 key
     const ANCHOR_PAIRS = {
-      cpu: { label: 'CPU', targets: [{ key: 'mb', label: '主板' }, { key: 'ram', label: '内存' }] },
-      mb: { label: '主板', targets: [{ key: 'cpu', label: 'CPU' }, { key: 'ram', label: '内存' }] },
+      cpu: { label: 'CPU', targets: [{ key: 'mb', label: '主板' }, { key: 'ram', label: '内存' }, { key: 'cool', label: '散热' }] },
+      mb: { label: '主板', targets: [{ key: 'cpu', label: 'CPU' }, { key: 'ram', label: '内存' }, { key: 'ssd', label: '硬盘' }] },
       ram: { label: '内存', targets: [{ key: 'cpu', label: 'CPU' }, { key: 'mb', label: '主板' }] },
+      ssd: { label: '硬盘', targets: [{ key: 'mb', label: '主板' }] },
       gpu: { label: '显卡', targets: [{ key: 'psu', label: '电源' }] },
-      psu: { label: '电源', targets: [{ key: 'gpu', label: '显卡' }] }
+      psu: { label: '电源', targets: [{ key: 'gpu', label: '显卡' }] },
+      cool: { label: '散热', targets: [{ key: 'cpu', label: 'CPU' }] }
     };
     // 候选排序口径：必须有明确官方/实测来源的字段才可排序，主板用年份，其余为空时保持原列表顺序
     const ANCHOR_SORT = {
@@ -1608,7 +1684,9 @@
       gpu: { v: (p) => numPlain(p.bench && p.bench.g3d), label: '3DMark 图形分' },
       ram: { v: (p) => numPlain(p.values && p.values.speed), label: '官方速率' },
       psu: { v: (p) => numPlain(p.values && p.values.watt), label: '额定功率' },
-      mb: { v: (p) => numPlain(p.year), label: '上市年份' }
+      mb: { v: (p) => numPlain(p.year), label: '上市年份' },
+      ssd: { v: (p) => numPlain(String(p.values && p.values.seq || '').split('/')[0]), label: '顺序读取' },
+      cool: { v: (p) => /^\d+(\.\d+)?$/.test(String(p.values && p.values.capacity || '').trim()) ? parseFloat(p.values.capacity) : null, label: '标称解热' }
     };
     function numPlain(s) {
       const n = parseFloat(String(s ?? '').replace(/,/g, ''));
