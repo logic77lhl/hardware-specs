@@ -1501,6 +1501,17 @@
         </div>
         <p class="cc-lead">仅依据本站已收录的厂商官方规格判断；不推算缺失值，不把功耗估算当成兼容结论。</p>
         <div class="cc-slots">${slotHtml}</div>
+        <div class="cc-anchor">
+          <div class="cc-anchor-bar">
+            <span class="cc-kicker">ANCHOR PICK · 锚点选配</span>
+            <select id="cc-ac" aria-label="选择锚点品类"></select>
+            <select id="cc-ap" aria-label="选择锚点型号"></select>
+            <select id="cc-at" aria-label="选择推荐目标品类"></select>
+            <button type="button" class="cc-btn" id="cc-arun">开始推荐</button>
+          </div>
+          <div class="cc-anchor-note" id="cc-anote" aria-live="polite"></div>
+          <div class="cc-anchor-out" id="cc-aout"></div>
+        </div>
         <div class="cc-verdict" id="cc-verdict" aria-live="polite"></div>
         <div class="cc-legend">
           ${Object.entries(LEVELS).map(([k, v]) => `<span class="cc-tag ${k}">${v}</span>`).join('')}
@@ -1581,7 +1592,125 @@
         navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done));
       } else fallbackCopy(url, done);
     });
+
+    /* ---------- 锚点选配：锚定一个件，用同一套规则筛出兼容候选并按跑分排序 ---------- */
+    // 键为插槽 key（与 SLOTS 对齐）；目标也为插槽 key
+    const ANCHOR_PAIRS = {
+      cpu: { label: 'CPU', targets: [{ key: 'mb', label: '主板' }, { key: 'ram', label: '内存' }] },
+      mb: { label: '主板', targets: [{ key: 'cpu', label: 'CPU' }, { key: 'ram', label: '内存' }] },
+      ram: { label: '内存', targets: [{ key: 'cpu', label: 'CPU' }, { key: 'mb', label: '主板' }] },
+      gpu: { label: '显卡', targets: [{ key: 'psu', label: '电源' }] },
+      psu: { label: '电源', targets: [{ key: 'gpu', label: '显卡' }] }
+    };
+    // 候选排序口径：必须有明确官方/实测来源的字段才可排序，主板用年份，其余为空时保持原列表顺序
+    const ANCHOR_SORT = {
+      cpu: { v: (p) => numPlain(p.bench && p.bench.pm), label: 'PassMark 多核分' },
+      gpu: { v: (p) => numPlain(p.bench && p.bench.g3d), label: '3DMark 图形分' },
+      ram: { v: (p) => numPlain(p.values && p.values.speed), label: '官方速率' },
+      psu: { v: (p) => numPlain(p.values && p.values.watt), label: '额定功率' },
+      mb: { v: (p) => numPlain(p.year), label: '上市年份' }
+    };
+    function numPlain(s) {
+      const n = parseFloat(String(s ?? '').replace(/,/g, ''));
+      return Number.isFinite(n) ? n : null;
+    }
+    const acEl = host.querySelector('#cc-ac');
+    const apEl = host.querySelector('#cc-ap');
+    const atEl = host.querySelector('#cc-at');
+    const anoteEl = host.querySelector('#cc-anote');
+    const aoutEl = host.querySelector('#cc-aout');
+
+    Object.entries(ANCHOR_PAIRS).forEach(([k, v]) => {
+      acEl.insertAdjacentHTML('beforeend', `<option value="${k}">${v.label}</option>`);
+    });
+
+    function slotOf(key) { return SLOTS.find((s) => s.key === key); }
+    function prodsOf(key) { return byId[slotOf(key).cat].products; }
+
+    function fillAnchorProducts(keepName) {
+      const cat = acEl.value;
+      const list = prodsOf(cat);
+      // 仅在显式传入 keepName 时沿用型号（初始与主核对器同步）；切换品类一律回到第一项，跨品类记忆型号无意义
+      const prev = keepName || null;
+      apEl.innerHTML = list.map((p) => `<option value="${p.name}">${esc(p.name)}${slotOf(cat).hint(p) ? ' — ' + esc(slotOf(cat).hint(p)) : ''}</option>`).join('');
+      const idx = prev ? list.findIndex((p) => p.name === prev) : -1;
+      if (idx >= 0) apEl.value = list[idx].name;
+    }
+    function fillAnchorTargets() {
+      const t = ANCHOR_PAIRS[acEl.value].targets;
+      atEl.innerHTML = t.map((x) => `<option value="${x.key}">${x.label}</option>`).join('');
+      atEl.disabled = t.length === 1;
+    }
+    // 过滤锚点模式下因第三方件缺席产生的噪音项（正式核对器里它们仍然完整保留）
+    function anchorItems(sel) {
+      return check(sel).filter((it) => !(
+        it.level === 'unknown' && /^未选择/.test(it.title)
+      ) && it.title !== '整机功耗未估算' && it.title !== '机箱空间未核对');
+    }
+    function renderAnchor() {
+      const catKey = acEl.value;
+      const tgtKey = atEl.value;
+      const anchor = prodsOf(catKey).find((p) => p.name === apEl.value);
+      if (!anchor) return;
+      const cands = [];
+      let blocked = 0;
+      prodsOf(tgtKey).forEach((p) => {
+        const sel = {}; SLOTS.forEach((s) => { sel[s.key] = -1; });
+        sel[catKey] = prodsOf(catKey).indexOf(anchor);
+        sel[tgtKey] = prodsOf(tgtKey).indexOf(p);
+        const items = anchorItems(sel);
+        if (items.some((it) => it.level === 'bad')) { blocked += 1; return; }
+        cands.push({ p, items, i: prodsOf(tgtKey).indexOf(p) });
+      });
+      const s = ANCHOR_SORT[tgtKey] || null;
+      if (s && s.v) cands.sort((a, b) => {
+        const va = s.v(a.p), vb = s.v(b.p);
+        if (va === null && vb === null) return a.i - b.i;
+        if (va === null) return 1;
+        if (vb === null) return -1;
+        return vb - va;
+      });
+      anoteEl.textContent = `锚定 ${anchor.name} → 共 ${cands.length + blocked} 款${slotOf(tgtKey).label}候选：过滤 ${blocked} 款存在「已验证不兼容」项${s ? `，按${s.label}排序` : ''}；判定依据与正式核对器为同一套规则。`;
+      aoutEl.innerHTML = cands.map(({ p, items }) => {
+        const n = (lv) => items.filter((x) => x.level === lv).length;
+        const srcs = [];
+        items.forEach((it) => it.srcs.forEach((u) => { if (!srcs.some((x) => x.url === u.url)) srcs.push(u); }));
+        return `
+        <div class="cc-cand">
+          <div class="cc-cand-head">
+            <span class="cc-cand-name">${esc(p.name)}</span>
+            <span class="cc-cand-hint">${esc(slotOf(tgtKey).hint(p) || '')}</span>
+            <span class="cc-cand-chips">
+              ${n('ok') ? `<span class="cc-chip ok">✓ ${n('ok')} 匹配</span>` : ''}
+              ${n('warn') ? `<span class="cc-chip warn">⚠ ${n('warn')} 待确认</span>` : ''}
+              ${n('est') ? `<span class="cc-chip est">≈ ${n('est')} 估算</span>` : ''}
+              ${n('unknown') ? `<span class="cc-chip unknown">? ${n('unknown')} 未核对</span>` : ''}
+            </span>
+            <button type="button" class="cc-btn ghost cc-cand-use" data-cat="${tgtKey}" data-name="${esc(p.name)}">填入核对器 →</button>
+          </div>
+          <div class="cc-cand-items">
+            ${items.map((it) => `<div class="cc-cand-item ${it.level}"><span class="cc-badge ${it.level}">${LEVELS[it.level]}</span><span class="cc-cand-item-t">${esc(it.title)}</span></div>`).join('')}
+          </div>
+          ${srcs.length ? `<div class="cc-item-src">依据：${srcs.slice(0, 4).map((u) => `<a href="${esc(u.url)}" target="_blank" rel="noopener noreferrer">${esc(u.label)} ↗</a>`).join(' · ')}</div>` : ''}
+        </div>`;
+      }).join('') || '<div class="cc-anchor-empty">没有可推荐的候选。</div>';
+      aoutEl.querySelectorAll('.cc-cand-use').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sel = currentSel();
+          sel[catKey] = Math.max(0, prodsOf(catKey).indexOf(anchor));
+          sel[btn.dataset.cat] = prodsOf(btn.dataset.cat).findIndex((x) => x.name === btn.dataset.name);
+          if (sel[btn.dataset.cat] >= 0) { applySelection(sel); render(true); verdictEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+        });
+      });
+    }
+    acEl.addEventListener('change', () => { fillAnchorTargets(); fillAnchorProducts(); renderAnchor(); });
+    apEl.addEventListener('change', renderAnchor);
+    atEl.addEventListener('change', renderAnchor);
+    host.querySelector('#cc-arun').addEventListener('click', renderAnchor);
+    fillAnchorTargets();
     applySelection(defaults);
+    fillAnchorProducts(currentSel().cpu >= 0 ? prodsOf('cpu')[currentSel().cpu].name : null);
+    renderAnchor();
   }
   function fallbackCopy(text, done) {
     try {

@@ -852,3 +852,40 @@ table.spec tbody tr.is-cmp-selected td.model { background: var(--cat-soft, var(-
   .cc-item { grid-template-columns: 1fr; gap: 6px; }
   .cc-badge { justify-self: start; }
 }
+
+/* ---------- 锚点选配 ---------- */
+.cc-anchor { border-top: 1px dashed var(--line); padding: 14px 20px 16px; }
+.cc-anchor-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cc-anchor-bar select {
+  padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: 8px;
+  background: var(--surface); color: var(--text); font-size: 11.5px; max-width: 320px;
+}
+.cc-anchor-bar .cc-kicker { flex-basis: 100%; }
+.cc-anchor-note { margin: 10px 0 0; font-size: 11px; color: var(--muted); line-height: 1.6; }
+.cc-anchor-out { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.cc-anchor-empty { font-size: 11.5px; color: var(--muted); padding: 10px 0; }
+.cc-cand {
+  border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
+  padding: 10px 12px;
+}
+.cc-cand-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cc-cand-name { font-size: 12.5px; font-weight: 700; }
+.cc-cand-hint { font-size: 10.5px; color: var(--muted); }
+.cc-cand-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.cc-chip {
+  display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 600;
+}
+.cc-chip.ok { background: var(--accent-soft); color: var(--accent); }
+.cc-chip.warn { background: var(--accent-2-soft); color: var(--accent-2); }
+.cc-chip.est { background: var(--cc-est-bg); color: var(--cc-est-fg); }
+.cc-chip.unknown { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.cc-cand-use { margin-left: auto; }
+.cc-cand-items { margin-top: 7px; display: flex; flex-direction: column; gap: 4px; }
+.cc-cand-item { display: flex; align-items: center; gap: 7px; font-size: 11px; }
+.cc-cand-item .cc-badge { font-size: 9.5px; padding: 1px 5px; }
+.cc-cand-item-t { color: var(--text); }
+@media (max-width: 720px) {
+  .cc-anchor { padding: 12px; }
+  .cc-anchor-bar select { max-width: 100%; flex: 1 1 140px; }
+  .cc-cand-use { margin-left: 0; flex-basis: 100%; }
+}
