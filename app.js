@@ -1567,25 +1567,24 @@
     host.insertAdjacentHTML('afterbegin', `
       <div class="cc-panel panel">
         <div class="cc-bar">
-          <div><div class="cc-kicker">CONFIGURATION CHECK · 装机核对</div><h3>选好型号，逐项核对</h3></div>
+          <div><div class="cc-kicker">CONFIGURATION CHECK · 装机核对</div><h3>选一个硬件，自动配出整套</h3></div>
           <div class="cc-actions">
             <button type="button" class="cc-btn" id="cc-copy">复制核对链接</button>
             <button type="button" class="cc-btn ghost" id="cc-reset">恢复示例</button>
           </div>
         </div>
-        <p class="cc-lead">仅依据本站已收录的厂商官方规格判断；不推算缺失值，不把功耗估算当成兼容结论。</p>
-        <div class="cc-slots">${slotHtml}</div>
+        <p class="cc-lead">选一个你已定的件，按同一套官方规格规则自动配出其余部件，并给出均衡度评分；也可以手动微调下方每个部件逐项核对。</p>
         <div class="cc-anchor">
           <div class="cc-anchor-bar">
-            <span class="cc-kicker">ANCHOR PICK · 锚点选配</span>
+            <span class="cc-kicker">AUTO BUILD · 选一个件，自动搭配整机</span>
             <select id="cc-ac" aria-label="选择锚点品类"></select>
             <select id="cc-ap" aria-label="选择锚点型号"></select>
-            <select id="cc-at" aria-label="选择推荐目标品类"></select>
-            <button type="button" class="cc-btn" id="cc-arun">开始推荐</button>
+            <button type="button" class="cc-btn" id="cc-arun">自动搭配 →</button>
           </div>
-          <div class="cc-anchor-note" id="cc-anote" aria-live="polite"></div>
-          <div class="cc-anchor-out" id="cc-aout"></div>
+          <div class="cc-anchor-out" id="cc-aout" aria-live="polite"></div>
         </div>
+        <div class="cc-manual-note">也可以手动微调每个部件（下面 7 项），逐项核对兼容性：</div>
+        <div class="cc-slots">${slotHtml}</div>
         <div class="cc-verdict" id="cc-verdict" aria-live="polite"></div>
         <div class="cc-legend">
           ${Object.entries(LEVELS).map(([k, v]) => `<span class="cc-tag ${k}">${v}</span>`).join('')}
@@ -1667,128 +1666,244 @@
       } else fallbackCopy(url, done);
     });
 
-    /* ---------- 锚点选配：锚定一个件，用同一套规则筛出兼容候选并按跑分排序 ---------- */
-    // 键为插槽 key（与 SLOTS 对齐）；目标也为插槽 key
-    const ANCHOR_PAIRS = {
-      cpu: { label: 'CPU', targets: [{ key: 'mb', label: '主板' }, { key: 'ram', label: '内存' }, { key: 'cool', label: '散热' }] },
-      mb: { label: '主板', targets: [{ key: 'cpu', label: 'CPU' }, { key: 'ram', label: '内存' }, { key: 'ssd', label: '硬盘' }] },
-      ram: { label: '内存', targets: [{ key: 'cpu', label: 'CPU' }, { key: 'mb', label: '主板' }] },
-      ssd: { label: '硬盘', targets: [{ key: 'mb', label: '主板' }] },
-      gpu: { label: '显卡', targets: [{ key: 'psu', label: '电源' }] },
-      psu: { label: '电源', targets: [{ key: 'gpu', label: '显卡' }] },
-      cool: { label: '散热', targets: [{ key: 'cpu', label: 'CPU' }] }
-    };
-    // 候选排序口径：必须有明确官方/实测来源的字段才可排序，主板用年份，其余为空时保持原列表顺序
-    const ANCHOR_SORT = {
-      cpu: { v: (p) => numPlain(p.bench && p.bench.pm), label: 'PassMark 多核分' },
-      gpu: { v: (p) => numPlain(p.bench && p.bench.g3d), label: '3DMark 图形分' },
-      ram: { v: (p) => numPlain(p.values && p.values.speed), label: '官方速率' },
-      psu: { v: (p) => numPlain(p.values && p.values.watt), label: '额定功率' },
-      mb: { v: (p) => numPlain(p.year), label: '上市年份' },
-      ssd: { v: (p) => numPlain(String(p.values && p.values.seq || '').split('/')[0]), label: '顺序读取' },
-      cool: { v: (p) => /^\d+(\.\d+)?$/.test(String(p.values && p.values.capacity || '').trim()) ? parseFloat(p.values.capacity) : null, label: '标称解热' }
-    };
+    /* ---------- 一键自动搭配：选一个件，自动配出整套 + 均衡度评分 ---------- */
     function numPlain(s) {
       const n = parseFloat(String(s ?? '').replace(/,/g, ''));
       return Number.isFinite(n) ? n : null;
     }
     const acEl = host.querySelector('#cc-ac');
     const apEl = host.querySelector('#cc-ap');
-    const atEl = host.querySelector('#cc-at');
-    const anoteEl = host.querySelector('#cc-anote');
     const aoutEl = host.querySelector('#cc-aout');
-
-    Object.entries(ANCHOR_PAIRS).forEach(([k, v]) => {
-      acEl.insertAdjacentHTML('beforeend', `<option value="${k}">${v.label}</option>`);
-    });
+    const AUTO_CATS = [
+      { key: 'cpu', label: 'CPU' }, { key: 'gpu', label: '显卡' }, { key: 'mb', label: '主板' },
+      { key: 'ram', label: '内存' }, { key: 'ssd', label: '硬盘' }, { key: 'cool', label: '散热' }, { key: 'psu', label: '电源' }
+    ];
+    const AUTO_ORDER = ['cpu', 'mb', 'ram', 'ssd', 'cool', 'gpu', 'psu'];
+    AUTO_CATS.forEach((c) => acEl.insertAdjacentHTML('beforeend', `<option value="${c.key}">${c.label}</option>`));
 
     function slotOf(key) { return SLOTS.find((s) => s.key === key); }
     function prodsOf(key) { return byId[slotOf(key).cat].products; }
+    const benchNum = (p, k) => numPlain(p.bench && p.bench[k]);
+    const isDesktopCpu = (p) => !/BGA|FP8|SoC/i.test(String(p.socket || ''));
+    const seqOf = (p) => numPlain(String((p.values && p.values.seq) || '').split('/')[0]);
+    const capNumOf = (p) => { const s = String((p.values && p.values.capacity) || '').trim(); return /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null; };
+    const ramCapOf = (p) => numPlain(String((p.values && p.values.capacity) || '').split('GB')[0]);
+    const pctOf = (arr, v) => { if (v === null || !arr.length) return null; let n = 0; arr.forEach((x) => { if (x <= v) n += 1; }); return Math.round((n / arr.length) * 100); };
 
     function fillAnchorProducts(keepName) {
       const cat = acEl.value;
       const list = prodsOf(cat);
-      // 仅在显式传入 keepName 时沿用型号（初始与主核对器同步）；切换品类一律回到第一项，跨品类记忆型号无意义
       const prev = keepName || null;
       apEl.innerHTML = list.map((p) => `<option value="${p.name}">${esc(p.name)}${slotOf(cat).hint(p) ? ' — ' + esc(slotOf(cat).hint(p)) : ''}</option>`).join('');
       const idx = prev ? list.findIndex((p) => p.name === prev) : -1;
       if (idx >= 0) apEl.value = list[idx].name;
     }
-    function fillAnchorTargets() {
-      const t = ANCHOR_PAIRS[acEl.value].targets;
-      atEl.innerHTML = t.map((x) => `<option value="${x.key}">${x.label}</option>`).join('');
-      atEl.disabled = t.length === 1;
-    }
-    // 过滤锚点模式下因第三方件缺席产生的噪音项（正式核对器里它们仍然完整保留）
-    function anchorItems(sel) {
-      return check(sel).filter((it) => !(
-        it.level === 'unknown' && /^未选择/.test(it.title)
-      ) && it.title !== '整机功耗未估算' && it.title !== '机箱空间未核对');
-    }
-    function renderAnchor() {
-      const catKey = acEl.value;
-      const tgtKey = atEl.value;
-      const anchor = prodsOf(catKey).find((p) => p.name === apEl.value);
-      if (!anchor) return;
-      const cands = [];
-      let blocked = 0;
-      prodsOf(tgtKey).forEach((p) => {
-        const sel = {}; SLOTS.forEach((s) => { sel[s.key] = -1; });
-        sel[catKey] = prodsOf(catKey).indexOf(anchor);
-        sel[tgtKey] = prodsOf(tgtKey).indexOf(p);
-        const items = anchorItems(sel);
-        if (items.some((it) => it.level === 'bad')) { blocked += 1; return; }
-        cands.push({ p, items, i: prodsOf(tgtKey).indexOf(p) });
-      });
-      const s = ANCHOR_SORT[tgtKey] || null;
-      if (s && s.v) cands.sort((a, b) => {
-        const va = s.v(a.p), vb = s.v(b.p);
-        if (va === null && vb === null) return a.i - b.i;
-        if (va === null) return 1;
-        if (vb === null) return -1;
-        return vb - va;
-      });
-      anoteEl.textContent = `锚定 ${anchor.name} → 共 ${cands.length + blocked} 款${slotOf(tgtKey).label}候选：过滤 ${blocked} 款存在「已验证不兼容」项${s ? `，按${s.label}排序` : ''}；判定依据与正式核对器为同一套规则。`;
-      aoutEl.innerHTML = cands.map(({ p, items }) => {
-        const n = (lv) => items.filter((x) => x.level === lv).length;
-        const srcs = [];
-        items.forEach((it) => it.srcs.forEach((u) => { if (!srcs.some((x) => x.url === u.url)) srcs.push(u); }));
-        return `
-        <div class="cc-cand">
-          <div class="cc-cand-head">
-            <span class="cc-cand-name">${esc(p.name)}</span>
-            <span class="cc-cand-hint">${esc(slotOf(tgtKey).hint(p) || '')}</span>
-            <span class="cc-cand-chips">
-              ${n('ok') ? `<span class="cc-chip ok">✓ ${n('ok')} 匹配</span>` : ''}
-              ${n('warn') ? `<span class="cc-chip warn">⚠ ${n('warn')} 待确认</span>` : ''}
-              ${n('est') ? `<span class="cc-chip est">≈ ${n('est')} 估算</span>` : ''}
-              ${n('unknown') ? `<span class="cc-chip unknown">? ${n('unknown')} 未核对</span>` : ''}
-            </span>
-            <button type="button" class="cc-btn ghost cc-cand-use" data-cat="${tgtKey}" data-name="${esc(p.name)}">填入核对器 →</button>
-          </div>
-          <div class="cc-cand-items">
-            ${items.map((it) => `<div class="cc-cand-item ${it.level}"><span class="cc-badge ${it.level}">${LEVELS[it.level]}</span><span class="cc-cand-item-t">${esc(it.title)}</span></div>`).join('')}
-          </div>
-          ${srcs.length ? `<div class="cc-item-src">依据：${srcs.slice(0, 4).map((u) => `<a href="${esc(u.url)}" target="_blank" rel="noopener noreferrer">${esc(u.label)} ↗</a>`).join(' · ')}</div>` : ''}
-        </div>`;
-      }).join('') || '<div class="cc-anchor-empty">没有可推荐的候选。</div>';
-      aoutEl.querySelectorAll('.cc-cand-use').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const sel = currentSel();
-          sel[catKey] = Math.max(0, prodsOf(catKey).indexOf(anchor));
-          sel[btn.dataset.cat] = prodsOf(btn.dataset.cat).findIndex((x) => x.name === btn.dataset.name);
-          if (sel[btn.dataset.cat] >= 0) { applySelection(sel); render(true); verdictEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+
+    function autoBuild(catKey, name) {
+      const sel = {}; SLOTS.forEach((s) => { sel[s.key] = -1; });
+      sel[catKey] = prodsOf(catKey).findIndex((p) => p.name === name);
+      if (sel[catKey] < 0) sel[catKey] = 0;
+
+      const pmArr = prodsOf('cpu').filter(isDesktopCpu).map((p) => benchNum(p, 'pm')).filter((v) => v !== null).sort((a, b) => a - b);
+      const gArr = prodsOf('gpu').map((p) => benchNum(p, 'g3d')).filter((v) => v !== null).sort((a, b) => a - b);
+      const itemsIn = (s) => check(s);
+      const badIn = (s) => itemsIn(s).some((it) => it.level === 'bad');
+      const setSel = (k, i) => { const s = Object.assign({}, sel); s[k] = i; return s; };
+      const wattNeed = (cpuIdx, gpuIdx) => {
+        const cpw = cpuPeakPower(prodsOf('cpu')[cpuIdx].values.power);
+        const gpw = gpuPeakPower(prodsOf('gpu')[gpuIdx].values.power);
+        return (cpw !== null && gpw !== null) ? Math.ceil(((cpw + gpw) * 1.3) / 50) * 50 : null;
+      };
+      const wattFeasible = (cpuIdx, gpuIdx) => {
+        if (sel.psu < 0) return true;
+        const w = numPlain(prodsOf('psu')[sel.psu].values.watt);
+        const need = wattNeed(cpuIdx, gpuIdx);
+        return w === null || need === null || need <= w;
+      };
+
+      /* 1. CPU */
+      if (sel.cpu < 0) {
+        let cands = prodsOf('cpu').map((p, i) => ({ p, i })).filter(({ p }) => isDesktopCpu(p));
+        // 主板已锚定：CPU 必须与主板插槽、支持列表及内存代际都相容（如 DDR4 主板必须选官方支持 DDR4 的 CPU）
+        const mbAnchor = sel.mb >= 0 ? prodsOf('mb')[sel.mb] : null;
+        const mbDdr = mbAnchor && /^DDR[45]$/.test(String(mbAnchor.ddr || '')) ? mbAnchor.ddr : null;
+        cands = cands.filter(({ p, i }) => {
+          if (mbDdr && !cpuMemInfo(p.values.memory).ddrs.includes(mbDdr)) return false;
+          if (badIn(setSel('cpu', i))) return false;
+          if (sel.psu >= 0 && !prodsOf('gpu').some((gp, gi) => wattFeasible(i, gi))) return false;
+          return true;
         });
+        if (!cands.length) return { error: `锚定「${name}」（${slotOf(catKey).label}）与已收录的桌面 CPU 均不兼容，无法自动搭配整机。` };
+        cands.forEach((o) => {
+          o.pm = benchNum(o.p, 'pm') || 0;
+          o.supWarn = (sel.mb >= 0 && itemsIn(setSel('cpu', o.i)).some((it) => it.level === 'warn' && /支持列表/.test(it.title))) ? 1 : 0;
+          const pc = pctOf(pmArr, benchNum(o.p, 'pm'));
+          const gp = sel.gpu >= 0 ? pctOf(gArr, benchNum(prodsOf('gpu')[sel.gpu], 'g3d')) : null;
+          o.diff = (sel.gpu >= 0 && pc !== null && gp !== null) ? Math.abs(pc - gp) : 0;
+        });
+        if (sel.gpu >= 0) cands.sort((a, b) => a.supWarn - b.supWarn || a.diff - b.diff || b.pm - a.pm);
+        else cands.sort((a, b) => a.supWarn - b.supWarn || b.pm - a.pm);
+        sel.cpu = cands[0].i;
+      }
+      const cpuP = prodsOf('cpu')[sel.cpu];
+      const cpuPct = pctOf(pmArr, benchNum(cpuP, 'pm'));
+
+      /* 2. 主板 */
+      if (sel.mb < 0) {
+        let cands = prodsOf('mb').map((p, i) => ({ p, i })).filter(({ i }) => !badIn(setSel('mb', i)));
+        if (!cands.length) return { error: `${cpuP.name}（${cpuP.socket || '板载'}）没有兼容的已收录主板，无法自动搭配。` };
+        cands.forEach((o) => {
+          const its = itemsIn(setSel('mb', o.i));
+          o.supWarn = its.some((it) => it.level === 'warn' && /支持列表/.test(it.title)) ? 1 : 0;
+          o.ssdWarn = its.some((it) => it.level === 'warn' && /M\.2|SATA/.test(it.title)) ? 1 : 0;
+          o.year = numPlain(o.p.year) || 0;
+        });
+        cands.sort((a, b) => a.supWarn - b.supWarn || a.ssdWarn - b.ssdWarn || b.year - a.year);
+        sel.mb = cands[0].i;
+      }
+
+      /* 3. 内存：优先双条套装（双通道），排除板载/区间口径 */
+      if (sel.ram < 0) {
+        let cands = prodsOf('ram').map((p, i) => ({ p, i }))
+          .filter(({ p, i }) => !/板载|–/.test(String(p.values.capacity || '')) && /\d+×\d+/.test(String(p.values.capacity || '')) && !badIn(setSel('ram', i)));
+        if (!cands.length) cands = prodsOf('ram').map((p, i) => ({ p, i })).filter(({ i }) => !badIn(setSel('ram', i)));
+        if (!cands.length) return { error: '没有兼容的已收录内存，无法自动搭配。' };
+        cands.forEach((o) => {
+          o.warn = itemsIn(setSel('ram', o.i)).filter((it) => it.level === 'warn').length;
+          o.spd = numPlain(o.p.values.speed) || 0;
+          o.cap = ramCapOf(o.p) || 0;
+          const m = String(o.p.values.capacity || '').match(/\d+×\d+/);
+          o.dual = m && m[0].split('×')[0] === '1' ? 1 : 0;
+        });
+        cands.sort((a, b) => a.warn - b.warn || a.dual - b.dual || b.spd - a.spd || b.cap - a.cap);
+        sel.ram = cands[0].i;
+      }
+
+      /* 4. 硬盘 */
+      if (sel.ssd < 0) {
+        let cands = prodsOf('ssd').map((p, i) => ({ p, i })).filter(({ i }) => !badIn(setSel('ssd', i)));
+        if (!cands.length) return { error: '没有兼容的已收录硬盘，无法自动搭配。' };
+        cands.forEach((o) => {
+          o.warn = itemsIn(setSel('ssd', o.i)).filter((it) => it.level === 'warn').length;
+          o.seq = seqOf(o.p) || 0;
+        });
+        cands.sort((a, b) => a.warn - b.warn || b.seq - a.seq);
+        sel.ssd = cands[0].i;
+      }
+
+      /* 5. 散热 */
+      if (sel.cool < 0) {
+        const cpw = cpuPeakPower(cpuP.values.power);
+        let cands = prodsOf('cool').map((p, i) => ({ p, i })).filter(({ i }) => !badIn(setSel('cool', i)));
+        if (!cands.length) return { error: '没有兼容的已收录散热器，无法自动搭配。' };
+        cands.forEach((o) => {
+          const its = itemsIn(setSel('cool', o.i));
+          o.low = its.some((it) => it.level === 'warn' && /解热.*低于/.test(it.title)) ? 1 : 0;
+          const cap = capNumOf(o.p);
+          o.capOk = (cap !== null && cpw !== null && cap >= cpw) ? 0 : 1;
+          o.cap = cap === null ? 99999 : cap;
+        });
+        cands.sort((a, b) => a.low - b.low || a.capOk - b.capOk || a.cap - b.cap);
+        sel.cool = cands[0].i;
+      }
+
+      /* 6. 显卡：桌面独显，与 CPU 库内性能百分位对齐 */
+      if (sel.gpu < 0) {
+        let cands = prodsOf('gpu').map((p, i) => ({ p, i })).filter(({ p }) => /桌面/.test(String(p.form || '')));
+        if (!cands.length) cands = prodsOf('gpu').map((p, i) => ({ p, i }));
+        if (sel.psu >= 0) {
+          const f = cands.filter(({ i }) => wattFeasible(sel.cpu, i));
+          if (f.length) cands = f;
+        }
+        cands.forEach((o) => {
+          const pc = pctOf(gArr, benchNum(o.p, 'g3d'));
+          o.diff = (pc === null || cpuPct === null) ? 999 : Math.abs(pc - cpuPct);
+          o.pc = pc;
+        });
+        cands.sort((a, b) => a.diff - b.diff);
+        sel.gpu = cands[0].i;
+      }
+
+      /* 7. 电源：≥ 1.3 × (CPU 峰值 + 显卡峰值) 且接口匹配 */
+      if (sel.psu < 0) {
+        const need = wattNeed(sel.cpu, sel.gpu);
+        let cands = prodsOf('psu').map((p, i) => ({ p, i })).filter(({ i }) => !badIn(setSel('psu', i)));
+        if (!cands.length) return { error: '没有兼容的已收录电源，无法自动搭配。' };
+        cands.forEach((o) => {
+          o.warn = itemsIn(setSel('psu', o.i)).some((it) => it.level === 'warn' && /供电|转接/.test(it.title)) ? 1 : 0;
+          o.w = numPlain(o.p.values.watt) || 0;
+        });
+        cands.sort((a, b) => {
+          if (a.warn !== b.warn) return a.warn - b.warn;
+          if (need !== null) {
+            const aOk = a.w >= need ? 0 : 1, bOk = b.w >= need ? 0 : 1;
+            if (aOk !== bOk) return aOk - bOk;
+            if (aOk === 0) return a.w - b.w;
+            return b.w - a.w;
+          }
+          return b.w - a.w;
+        });
+        sel.psu = cands[0].i;
+      }
+
+      /* 组成清单与理由 */
+      const P = {}; AUTO_ORDER.forEach((k) => { P[k] = prodsOf(k)[sel[k]]; });
+      const tag = (k) => k === catKey ? '（你指定）' : '';
+      const cpw = cpuPeakPower(cpuP.values.power);
+      const gpw = gpuPeakPower(P.gpu.values.power);
+      const need = (cpw !== null && gpw !== null) ? Math.ceil(((cpw + gpw) * 1.3) / 50) * 50 : null;
+      const gpct = pctOf(gArr, benchNum(P.gpu, 'g3d'));
+      const cap = capNumOf(P.cool);
+      const parts = [
+        { k: 'cpu', p: P.cpu, why: `性能百分位 ${cpuPct ?? '—'} · PassMark 多核 ${P.cpu.bench && P.cpu.bench.pm ? P.cpu.bench.pm : 'N/A'}${tag('cpu')}` },
+        { k: 'mb', p: P.mb, why: `插槽 ${P.mb.socket || '—'} 一致 · 支持列表覆盖 · ${P.mb.values.m2 || ''} M.2${tag('mb')}` },
+        { k: 'ram', p: P.ram, why: `${P.ram.ddr} · ${P.ram.values.speed} MT/s · ${P.ram.values.capacity}${tag('ram')}` },
+        { k: 'ssd', p: P.ssd, why: `${P.ssd.values.interface} · ${P.ssd.values.proto}${tag('ssd')}` },
+        { k: 'cool', p: P.cool, why: `${P.cool.values.type}${cap !== null && cpw !== null ? ` · 标称解热 ${cap}W ≥ CPU 峰值 ${cpw}W` : ' · 解热口径专有不可数值比较'}${tag('cool')}` },
+        { k: 'gpu', p: P.gpu, why: `3DMark 图形分 ${P.gpu.bench && P.gpu.bench.g3d ? P.gpu.bench.g3d : 'N/A'} · 百分位 ${gpct ?? '—'}（与 CPU 对齐）${tag('gpu')}` },
+        { k: 'psu', p: P.psu, why: `${P.psu.values.watt}W${need !== null ? ` ≥ 1.3 × (CPU ${cpw}W + 显卡 ${gpw}W) = ${need}W` : ''} · ${P.psu.values.conn}${tag('psu')}` }
+      ];
+      const balance = (cpuPct !== null && gpct !== null) ? Math.max(0, 100 - Math.abs(cpuPct - gpct)) : null;
+      return { sel, parts, score: { balance, cpuPct, gpct } };
+    }
+
+    function renderAuto() {
+      const r = autoBuild(acEl.value, apEl.value);
+      if (r.error) {
+        aoutEl.innerHTML = `<div class="ab-error">${esc(r.error)}</div>`;
+        return;
+      }
+      const { sel, parts, score } = r;
+      const rows = parts.map(({ k, p, why }) => {
+        const src = srcOf(p);
+        return `<div class="ab-row">
+          <span class="ab-lab">${slotOf(k).label}</span>
+          <span class="ab-name">${esc(p.name)}</span>
+          <span class="ab-why">${esc(why)}</span>
+          ${src ? `<a class="ab-src" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">官方 ↗</a>` : ''}
+        </div>`;
+      }).join('');
+      aoutEl.innerHTML = `
+        <div class="ab-head">
+          <div class="ab-score-wrap">
+            <span class="ab-num">${score.balance === null ? '—' : score.balance}</span>
+            <span class="ab-unit">/100 均衡度</span>
+          </div>
+          <div class="ab-sub">CPU 百分位 ${score.cpuPct === null ? '—' : score.cpuPct} · 显卡百分位 ${score.gpct === null ? '—' : score.gpct} · 口径：库内相对排名（PassMark 多核 / 3DMark 图形分）</div>
+          <button type="button" class="cc-btn ghost" id="cc-apply">把这套配置填入下方核对器 →</button>
+        </div>
+        <div class="ab-parts">${rows}</div>`;
+      aoutEl.querySelector('#cc-apply').addEventListener('click', () => {
+        applySelection(sel); render(true);
+        if (verdictEl && verdictEl.scrollIntoView) verdictEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
     }
-    acEl.addEventListener('change', () => { fillAnchorTargets(); fillAnchorProducts(); renderAnchor(); });
-    apEl.addEventListener('change', renderAnchor);
-    atEl.addEventListener('change', renderAnchor);
-    host.querySelector('#cc-arun').addEventListener('click', renderAnchor);
-    fillAnchorTargets();
+    acEl.addEventListener('change', () => { fillAnchorProducts(); renderAuto(); });
+    apEl.addEventListener('change', renderAuto);
+    host.querySelector('#cc-arun').addEventListener('click', renderAuto);
     applySelection(defaults);
     fillAnchorProducts(currentSel().cpu >= 0 ? prodsOf('cpu')[currentSel().cpu].name : null);
-    renderAnchor();
+    renderAuto();
   }
   function fallbackCopy(text, done) {
     try {
