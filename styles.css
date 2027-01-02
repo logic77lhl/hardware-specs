@@ -635,3 +635,132 @@ table.spec .bench-cell a:hover { color: var(--cat, var(--accent)); text-decorati
 @media (max-width: 720px) {
   .runtime-error { right: 10px; bottom: 10px; left: 10px; max-width: none; }
 }
+
+/* ---------- 型号对比工具 ---------- */
+table.spec .col-cmp, table.spec td.cmp-cell {
+  width: 34px; min-width: 34px; max-width: 34px; text-align: center; padding: 6px 4px;
+}
+table.spec thead th.col-cmp { position: sticky; left: 0; z-index: 9; background: var(--surface-2); }
+table.spec td.cmp-cell { position: sticky; left: 0; z-index: 4; background: var(--surface); box-shadow: 1px 0 0 var(--line); }
+table.spec tbody tr:hover td.cmp-cell { background: var(--surface-hover); }
+table.spec tbody tr.is-cmp-selected td.cmp-cell,
+table.spec tbody tr.is-cmp-selected td.model { background: var(--cat-soft, var(--accent-soft)); }
+.cmp-check { accent-color: var(--cat, var(--accent)); width: 15px; height: 15px; cursor: pointer; vertical-align: middle; }
+.cmp-check:disabled { opacity: .35; cursor: not-allowed; }
+
+.cmp-bar {
+  margin: 0 0 10px; border: 1px solid var(--cat, var(--accent)); border-radius: 10px;
+  background: var(--cat-soft, var(--accent-soft)); box-shadow: var(--shadow);
+}
+.cmp-bar-in { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; }
+.cmp-bar-label { font-size: 12px; font-weight: 650; color: var(--cat, var(--accent)); white-space: nowrap; }
+.cmp-bar-label b { font-family: var(--mono); }
+.cmp-bar-picks { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.cmp-pick {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 2px 9px;
+  border-radius: 999px; background: var(--surface); border: 1px solid var(--line);
+  font-size: 11.5px; max-width: 260px;
+}
+.cmp-pick-x { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
+.cmp-pick-x:hover { color: var(--danger); }
+.cmp-bar-actions { display: flex; gap: 6px; align-items: center; }
+.cmp-go, .cmp-clear, .cmp-share, .cmp-back {
+  border-radius: 8px; padding: 5px 11px; font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+.cmp-go { border: 1px solid var(--cat, var(--accent)); background: var(--cat, var(--accent)); color: #fff; }
+.cmp-go:disabled { opacity: .45; cursor: not-allowed; }
+.cmp-clear, .cmp-back { border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); }
+.cmp-clear:hover, .cmp-back:hover { border-color: var(--danger); color: var(--danger); }
+
+.cmp-panel {
+  border-top: 2px solid var(--cat, var(--accent)); border-radius: var(--radius);
+  background: var(--surface); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 14px;
+}
+.cmp-head { padding: 14px 16px 0; border-bottom: 1px solid var(--line); }
+.cmp-head-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cmp-kicker { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--cat, var(--accent)); }
+.cmp-head h3 { margin: 2px 0 4px; font-size: 17px; }
+.cmp-hint { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); }
+.cmp-head-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.cmp-share { border: 1px solid var(--cat, var(--accent)); background: var(--cat, var(--accent)); color: #fff; }
+.cmp-tabs { display: flex; gap: 4px; }
+.cmp-tab {
+  border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted);
+  font: inherit; font-size: 12.5px; font-weight: 600; padding: 7px 14px 9px; cursor: pointer;
+}
+.cmp-tab:hover { color: var(--text); }
+.cmp-tab.active { color: var(--cat, var(--accent)); border-bottom-color: var(--cat, var(--accent)); }
+
+.cmp-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.cmp-table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 12px; }
+.cmp-table th, .cmp-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; vertical-align: middle; text-align: left; }
+.cmp-table thead th {
+  position: sticky; top: 0; z-index: 5; background: var(--surface-2);
+  box-shadow: inset 0 -1px 0 var(--line); vertical-align: top;
+}
+.cmp-table thead th.cmp-row-head {
+  position: sticky; left: 0; z-index: 8; width: 150px; min-width: 150px;
+  background: var(--surface-2); box-shadow: inset 0 -1px 0 var(--line), 1px 0 0 var(--line);
+  color: var(--muted); font-size: 11px;
+}
+.cmp-table tbody th.cmp-row-label {
+  position: sticky; left: 0; z-index: 3; width: 150px; min-width: 150px;
+  background: var(--surface); box-shadow: 1px 0 0 var(--line);
+  font-weight: 600; font-size: 11.5px; color: var(--muted); white-space: normal;
+}
+.cmp-table tbody tr:hover th.cmp-row-label, .cmp-table tbody tr:hover td.cmp-val { background: var(--surface-hover); }
+.cmp-table .cmp-col { min-width: 195px; width: 230px; }
+.cmp-col-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+.cmp-slot {
+  display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
+  border-radius: 6px; background: var(--cat, var(--accent)); color: #fff; font-size: 11px; font-weight: 700;
+}
+.cmp-remove { border: 0; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; padding: 0 3px; }
+.cmp-remove:hover { color: var(--danger); }
+.cmp-swap {
+  width: 100%; padding: 5px 7px; border-radius: 7px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 12px; font-weight: 650;
+}
+.cmp-swap:focus { outline: none; border-color: var(--cat, var(--accent)); box-shadow: 0 0 0 2px var(--cat-soft, var(--accent-soft)); }
+.cmp-col-meta { font-size: 10px; color: var(--faint); margin-top: 4px; min-height: 14px; }
+.cmp-src { display: inline-block; margin-top: 3px; font-size: 10.5px; color: var(--cat, var(--accent)); text-decoration: none; }
+.cmp-src:hover { text-decoration: underline; }
+
+.cmp-tag-none {
+  display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 4px;
+  background: var(--surface-2); color: var(--faint); font-size: 9px; font-weight: 500; white-space: nowrap;
+}
+.cmp-rule-note, .cmp-unit, .cmp-scope { display: block; font-size: 9.5px; font-weight: 400; color: var(--faint); margin-top: 2px; white-space: normal; }
+.cmp-scope.warn { color: var(--accent-2); }
+.cmp-val { font-family: var(--mono); font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmp-val em { font-style: normal; color: var(--faint); }
+.cmp-table tr.is-diff td.cmp-diff-cell { background: var(--cat-soft, var(--accent-soft)); }
+.cmp-raw { display: inline; }
+.cmp-delta {
+  display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 5px;
+  font-size: 10px; font-weight: 700; white-space: nowrap;
+}
+.cmp-delta.good { background: var(--accent-soft); color: var(--accent); }
+.cmp-delta.bad { background: var(--danger-soft); color: var(--danger); }
+.cmp-table a { color: var(--text); border-bottom: 1px dotted var(--faint); text-decoration: none; }
+.cmp-table a:hover { color: var(--cat, var(--accent)); }
+.cmp-empty, .cmp-foot-row td {
+  padding: 20px 14px; text-align: center; color: var(--muted); font-size: 11.5px; white-space: normal;
+}
+.cmp-foot-row td { background: var(--surface-2); font-size: 10.5px; }
+.cmp-foot { padding: 9px 16px; font-size: 10.5px; color: var(--muted); border-top: 1px solid var(--line); }
+
+@media (max-width: 600px) {
+  .cmp-bar-in { padding: 8px 10px; gap: 8px; }
+  .cmp-pick { max-width: 100%; }
+  .cmp-bar-actions { width: 100%; }
+  .cmp-go { flex: 1; }
+  .cmp-head { padding: 12px 12px 0; }
+  .cmp-head h3 { font-size: 15px; }
+  .cmp-tabs { width: 100%; }
+  .cmp-tab { flex: 1; padding: 7px 4px 9px; font-size: 12px; }
+  .cmp-table thead th.cmp-row-head, .cmp-table tbody th.cmp-row-label { width: 112px; min-width: 112px; padding: 8px 7px; }
+  .cmp-table .cmp-col { min-width: 160px; width: 180px; }
+  .cmp-val { white-space: normal; }
+  .cmp-delta { margin-left: 3px; }
+}

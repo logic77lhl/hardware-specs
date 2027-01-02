@@ -142,6 +142,138 @@
     return !NOSORT_FIELDS[catId]?.has(f.key);
   }
 
+  /* ---------- 对比工具：指标方向白名单（未列入者只展示原始值，不判优劣） ---------- */
+  const METRIC_RULES = {
+    'cpu:cores':        { dir: 'up',   note: '核心数需结合架构与功耗判断（按物理核心数比较）' },
+    'cpu:boost':        { dir: 'up' },
+    'cpu:cache':        { dir: 'up' },
+    'cpu:power':        { dir: 'none', note: '功耗与性能/散热设定相关，不做优劣判定' },
+    'cpu:price':        { dir: 'none', note: '首发价不代表性价比' },
+    'cpu:ai':           { dir: 'none', note: 'TOPS 稀疏/稠密口径可能不同' },
+    'cpu:memory':       { dir: 'none' },
+    'cpu:igpu':         { dir: 'none' },
+    'gpu:bandwidth':    { dir: 'up' },
+    'gpu:fp32':         { dir: 'up' },
+    'gpu:power':        { dir: 'none', note: '功耗需结合能效与使用场景' },
+    'gpu:price':        { dir: 'none', note: '首发价不代表性价比' },
+    'gpu:units':        { dir: 'none', note: '不同架构的并行单元数不可直接折算性能' },
+    'gpu:vram':         { dir: 'none', note: '显存容量大不等于性能强' },
+    'gpu:ai':           { dir: 'none', note: '是否含稀疏口径不同' },
+    'ram:speed':        { dir: 'up' },
+    'ram:cl':           { dir: 'down', note: 'CL 需结合速率看真实延迟' },
+    'ram:bandwidth':    { dir: 'up' },
+    'ram:voltage':      { dir: 'down' },
+    'ram:height':       { dir: 'down', note: '高度越低对机箱/散热器兼容性越友好' },
+    'ram:capacity':     { dir: 'none', note: '容量按需求选择' },
+    'ram:timings':      { dir: 'none' },
+    'ram:profile':      { dir: 'none' },
+    'ssd:seq':          { dir: 'up' },
+    'ssd:rand':         { dir: 'up' },
+    'ssd:tbw':          { dir: 'up' },
+    'ssd:warranty':     { dir: 'up' },
+    'ssd:capacity':     { dir: 'none', note: '容量按需求选择，不等于性能' },
+    'ssd:dram':         { dir: 'none' },
+    'ssd:media':        { dir: 'none' },
+    'ssd:interface':    { dir: 'none' },
+    'ssd:proto':        { dir: 'none' },
+    'ssd:nand':         { dir: 'none' },
+    'motherboard:lan':  { dir: 'up' },
+    'motherboard:wifi': { dir: 'up' },
+    'motherboard:pcie': { dir: 'up' },
+    'motherboard:m2':   { dir: 'up' },
+    'motherboard:sata': { dir: 'up' },
+    'motherboard:power':{ dir: 'none', note: '供电还需看相数与电流规格' },
+    'motherboard:sockets': { dir: 'none' },
+    'motherboard:chipset': { dir: 'none' },
+    'motherboard:support': { dir: 'none' },
+    'motherboard:usb':  { dir: 'none' },
+    'motherboard:form': { dir: 'none' },
+    'monitor:refresh':  { dir: 'up',   note: '高刷还需结合响应时间' },
+    'monitor:response': { dir: 'down' },
+    'monitor:res':      { dir: 'up' },
+    'monitor:rtings':   { dir: 'up',   note: 'RTINGS 实测总分，口径见来源' },
+    'monitor:brightness': { dir: 'none', note: '典型/峰值亮度口径不同' },
+    'monitor:size':     { dir: 'none' },
+    'monitor:panel':    { dir: 'none' },
+    'monitor:hdr':      { dir: 'none' },
+    'monitor:gamut':    { dir: 'none' },
+    'monitor:port':     { dir: 'none' },
+    'psu:watt':         { dir: 'target', note: '按整机功耗需求匹配，不按高低判优劣' },
+    'psu:warranty':     { dir: 'up' },
+    'psu:cert':         { dir: 'none', note: '80 PLUS 与 Cybenetics 认证体系不同' },
+    'psu:atx':          { dir: 'none' },
+    'psu:conn':         { dir: 'none' },
+    'psu:maker':        { dir: 'none' },
+    'cooling:noise':    { dir: 'down' },
+    'cooling:capacity': { dir: 'none', note: 'NSPR / PI 测试口径不同' },
+    'cooling:type':     { dir: 'none' },
+    'cooling:spec':     { dir: 'none' },
+    'cooling:socket':   { dir: 'none' },
+    'cooling:warranty': { dir: 'none', note: '多年份区间不可直接比较' },
+  };
+  function metricRule(catId, key) {
+    return METRIC_RULES[catId + ':' + key] || { dir: 'none' };
+  }
+  // 仅对口径明确的单值做数值解析；复合值（斜杠/区间/括号说明）一律返回 null
+  function metricNumber(catId, key, raw) {
+    if (raw === undefined || raw === null) return null;
+    const s = String(raw).trim();
+    if (!s || s === '—' || s === 'N/A' || /[≤≥<>]/.test(s)) return null;
+    if (/[\/()（）–\-]/.test(s)) {
+      if (catId === 'cpu' && key === 'cores') {
+        const m = s.match(/^(\d+)/);
+        return m ? { v: parseFloat(m[1]), approx: true } : null;
+      }
+      return null;
+    }
+    if ((catId === 'ssd' || catId === 'ram') && key === 'capacity') {
+      const m = s.match(/^([\d.]+)(TB|GB)/i);
+      return m ? { v: parseFloat(m[1]) * (m[2].toUpperCase() === 'TB' ? 1024 : 1) } : null;
+    }
+    if (catId === 'gpu' && key === 'vram') {
+      const m = s.match(/^([\d.]+)\s*GB/i);
+      return m ? { v: parseFloat(m[1]) } : null;
+    }
+    if (catId === 'monitor' && key === 'res') {
+      const m = s.match(/^(\d+)\s*[×xX]\s*(\d+)$/);
+      return m ? { v: parseInt(m[1], 10) * parseInt(m[2], 10) } : null;
+    }
+    const ps = parseSortValue(catId, key, s);
+    if (ps.type === 'num') return { v: ps.v };
+    const cleaned = s.replace(/,/g, '');
+    const m = cleaned.match(/^(-?\d+(?:\.\d+)?)$/);
+    return m ? { v: parseFloat(m[1]) } : null;
+  }
+  function benchSignature(p, bKey) {
+    const sk = p.benchSrc && p.benchSrc[bKey];
+    const s = sk && BSRC[sk];
+    return s ? String(s.label).split('·')[0].trim() : '';
+  }
+  function benchNumber(raw) {
+    if (!raw) return null;
+    const s = String(raw).trim().replace(/\*$/, '').replace(/,/g, '');
+    if (!s || s === '—' || s === 'N/A') return null;
+    const m = s.match(/^(-?\d+(?:\.\d+)?)$/);
+    return m ? parseFloat(m[1]) : null;
+  }
+  function diffBadge(base, val, dir) {
+    if (dir !== 'up' && dir !== 'down') return '';
+    if (base === null || val === null || !Number.isFinite(base) || !Number.isFinite(val)) return '';
+    const d = val - base;
+    if (Math.abs(d) < 1e-9) return '';
+    const pct = base !== 0 ? (d / Math.abs(base)) * 100 : null;
+    const good = dir === 'up' ? d > 0 : d < 0;
+    const sign = d > 0 ? '+' : '−';
+    const abs = pct !== null && Number.isFinite(pct)
+      ? (Math.abs(pct) >= 100 ? Math.round(Math.abs(pct)) : Math.abs(pct).toFixed(1)) + '%'
+      : Math.abs(d).toLocaleString();
+    const absDelta = (d > 0 ? '+' : '−') + Math.abs(d).toLocaleString();
+    return `<span class="cmp-delta ${good ? 'good' : 'bad'}" title="相对首款差值 ${esc(absDelta)}">${d > 0 ? '↑' : '↓'} ${sign}${abs}</span>`;
+  }
+  const CMP_MAX = 3;
+  const cmpByCat = {}; // catId -> { idxs: [], view: null }
+  const categoryControllers = {};
+
   /* ---------- 左侧导航 ---------- */
   const nav = document.getElementById('nav');
   function addNavButton(id, label, count) {
@@ -416,6 +548,7 @@
     if (c.brandGuide) html += renderBrandGuide(c.brandGuide);
 
     html += `
+      <div class="cmp-panel" id="cmp-panel-${esc(c.id)}" hidden></div>
       <div class="table-toolbar">
         <div class="toolbar-left">
           <div class="result-count">共 <b>${c.products.length}</b> 个型号</div>
@@ -427,10 +560,12 @@
           <span class="toolbar-hint">悬停型号看说明 · 点击 ↗ 核对原文</span>
         </div>
       </div>
+      <div class="cmp-bar" id="cmp-bar-${esc(c.id)}" hidden></div>
       <div class="scroll-hint">← 左右滑动查看全部列 →</div>
       <div class="panel table-panel cat-${c.id}${splitBench ? ' bench-split' : ''}"><div class="table-wrap"><table class="spec">
         <caption class="sr-only">${esc(c.name)} 型号规格对比表</caption>
         <thead><tr>
+          <th scope="col" class="col-cmp" title="勾选 2–${CMP_MAX} 款型号进行并排对比">对比</th>
           <th scope="col" class="col-model sortable" data-sort="name" aria-sort="none"><span class="th-in"><span class="th-label">型号</span><span class="th-unit">&nbsp;</span></span><span class="sort-arrow"></span></th>`;
 
     c.fields.forEach((f) => {
@@ -462,7 +597,7 @@
     html += `<th scope="col" class="col-src"><span class="th-in"><span class="th-label">来源</span><span class="th-unit">&nbsp;</span></span></th></tr></thead><tbody>`;
 
     // 同步建立结构化行索引（杜绝空格子串撞车）
-    const totalCols = 2 + c.fields.length + (splitBench ? benchCols.length : (benchCols.length ? 1 : 0));
+    const totalCols = 3 + c.fields.length + (splitBench ? benchCols.length : (benchCols.length ? 1 : 0));
     const rowRecords = [];
 
     c.products.forEach((p, idx) => {
@@ -475,6 +610,7 @@
       const sortMap = { name: { type: 'text', v: p.name } };
 
       let rowHtml = `<tr data-idx="${idx}">`;
+      rowHtml += `<td class="cmp-cell"><input class="cmp-check" type="checkbox" data-idx="${idx}" aria-label="加入对比：${esc(p.name)}" title="加入对比（最多 ${CMP_MAX} 款）"></td>`;
       rowHtml += `<td class="model" title="${esc(tip)}">
         <div class="mname"><span class="brand">${esc(p.brand)}</span><span class="mname-t">${esc(p.name)}</span></div>
         <div class="meta"><span class="meta-text">${esc(metaBits)}</span>${badges}</div>
@@ -763,6 +899,261 @@
         tbody.appendChild(emptyRow);
       });
     });
+
+    /* ---------- 型号对比：勾选 / 三视角 / 分享 ---------- */
+    const cmpState = cmpByCat[c.id] || (cmpByCat[c.id] = { idxs: [], view: null });
+    const cmpBar = host.querySelector('.cmp-bar');
+    const cmpPanel = host.querySelector('.cmp-panel');
+    const toolbar = host.querySelector('.table-toolbar');
+    const scrollHint = host.querySelector('.scroll-hint');
+    const tablePanelEl = host.querySelector('.table-panel');
+    const checks = [...tbody.querySelectorAll('.cmp-check')];
+
+    function selProducts() {
+      return cmpState.idxs.map((i) => c.products[i]).filter(Boolean);
+    }
+    function syncChecks() {
+      checks.forEach((cb) => {
+        const idx = parseInt(cb.dataset.idx, 10);
+        cb.checked = cmpState.idxs.includes(idx);
+        cb.disabled = !cb.checked && cmpState.idxs.length >= CMP_MAX;
+        const tr = cb.closest('tr');
+        if (tr) tr.classList.toggle('is-cmp-selected', cb.checked);
+      });
+    }
+    function syncCmpHash() {
+      const activeCat = location.hash.replace(/^#/, '').split('?')[0] || 'home';
+      if (activeCat !== c.id) return;
+      const tail = cmpState.idxs.length ? '?cmp=' + cmpState.idxs.join(',') : '';
+      const want = '#' + c.id + tail;
+      if (location.hash !== want) history.replaceState(null, '', want);
+    }
+    function setCmpOpen(open) {
+      host.classList.toggle('cmp-active', open);
+      cmpPanel.hidden = !open;
+      toolbar.hidden = open;
+      scrollHint.style.display = open ? 'none' : '';
+      tablePanelEl.style.display = open ? 'none' : '';
+      if (open) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function renderCmpBar() {
+      const n = cmpState.idxs.length;
+      if (!n) {
+        cmpBar.hidden = true;
+        cmpBar.innerHTML = '';
+        return;
+      }
+      cmpBar.hidden = false;
+      cmpBar.innerHTML = `
+        <div class="cmp-bar-in">
+          <span class="cmp-bar-label">已选 <b>${n}</b> / ${CMP_MAX} 款</span>
+          <div class="cmp-bar-picks">${cmpState.idxs.map((i) => {
+            const p = c.products[i];
+            return `<span class="cmp-pick">${esc(p.name)}<button type="button" class="cmp-pick-x" data-idx="${i}" aria-label="移除 ${esc(p.name)}">×</button></span>`;
+          }).join('')}</div>
+          <div class="cmp-bar-actions">
+            <button type="button" class="cmp-go" ${n < 2 ? 'disabled' : ''}>${n < 2 ? '再选 1 款' : '开始对比 →'}</button>
+            <button type="button" class="cmp-clear">清空</button>
+          </div>
+        </div>`;
+      cmpBar.querySelector('.cmp-go').addEventListener('click', () => {
+        if (cmpState.idxs.length < 2) return;
+        if (!cmpState.view) cmpState.view = window.matchMedia('(max-width: 600px)').matches ? 'diff' : 'spec';
+        renderCmpPanel();
+        setCmpOpen(true);
+      });
+      cmpBar.querySelector('.cmp-clear').addEventListener('click', () => {
+        cmpState.idxs = [];
+        cmpState.view = null;
+        setCmpOpen(false);
+        syncChecks(); renderCmpBar(); renderCmpPanel(); syncCmpHash();
+      });
+      cmpBar.querySelectorAll('.cmp-pick-x').forEach((b) => b.addEventListener('click', () => {
+        const idx = parseInt(b.dataset.idx, 10);
+        cmpState.idxs = cmpState.idxs.filter((x) => x !== idx);
+        if (cmpState.idxs.length < 2) setCmpOpen(false);
+        syncChecks(); renderCmpBar(); renderCmpPanel(); syncCmpHash();
+      }));
+    }
+
+    function renderCmpPanel() {
+      const ps = selProducts();
+      if (ps.length < 2) { cmpPanel.innerHTML = ''; return; }
+      const view = cmpState.view || 'spec';
+      const makeRow = (label, cells, cls, title) =>
+        `<tr class="${cls || ''}"><th scope="row" class="cmp-row-label"${title ? ` title="${esc(title)}"` : ''}>${label}</th>${cells}</tr>`;
+
+      const colsHead = cmpState.idxs.map((idx, slot) => {
+        const p = c.products[idx];
+        const s = SRC[p.src];
+        const opts = c.products.map((x, xi) => {
+          const used = cmpState.idxs.includes(xi) && xi !== idx;
+          return `<option value="${xi}"${xi === idx ? ' selected' : ''}${used ? ' disabled' : ''}>${esc(x.brand)} ${esc(x.name)}</option>`;
+        }).join('');
+        return `<th scope="col" class="cmp-col">
+          <div class="cmp-col-top"><span class="cmp-slot">${String.fromCharCode(65 + slot)}</span><button type="button" class="cmp-remove" data-remove="${slot}" aria-label="移除该型号">×</button></div>
+          <select class="cmp-swap" data-slot="${slot}" aria-label="快速切换第 ${slot + 1} 款型号">${opts}</select>
+          <div class="cmp-col-meta">${esc([p.gen, p.form, p.year].filter(Boolean).join(' · '))}</div>
+          ${s ? `<a class="cmp-src" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.label)}">官方来源 ↗</a>` : ''}
+        </th>`;
+      }).join('');
+
+      let body = '';
+      let diffCount = 0;
+      c.fields.forEach((f) => {
+        const rule = metricRule(c.id, f.key);
+        const raws = ps.map((p) => p.values[f.key]);
+        const distinct = new Set(raws.map((r) => String(r ?? ''))).size > 1;
+        if (view === 'diff' && !distinct) return;
+        if (distinct) diffCount++;
+        const nums = raws.map((r) => metricNumber(c.id, f.key, r)?.v ?? null);
+        const base = nums[0];
+        const cells = ps.map((p, i) => {
+          const raw = raws[i];
+          const na = raw === undefined || raw === '—' || raw === 'N/A';
+          const badge = distinct && i > 0 ? diffBadge(base, nums[i], rule.dir) : '';
+          return `<td class="cmp-val${distinct ? ' cmp-diff-cell' : ''}"><span class="cmp-raw">${na ? '<em>N/A</em>' : esc(raw)}</span>${badge}</td>`;
+        }).join('');
+        const tag = (rule.dir === 'none' || rule.dir === 'target') ? '<span class="cmp-tag-none">不判优劣</span>' : '';
+        const ruleNote = distinct && rule.note ? `<span class="cmp-rule-note">${esc(rule.note)}</span>` : '';
+        body += makeRow(esc(f.label) + tag + ruleNote, cells, distinct ? 'is-diff' : '');
+      });
+      if (!body) body = `<tr><td class="cmp-empty" colspan="${ps.length + 1}">所选型号在规格参数上完全一致，没有关键差异。</td></tr>`;
+
+      let benchBody = '';
+      if (benchCols.length) {
+        benchCols.forEach((b) => {
+          const raws = ps.map((p) => p.bench && p.bench[b.key]);
+          const sigs = ps.map((p) => benchSignature(p, b.key));
+          const sameScope = new Set(sigs).size === 1 && sigs[0] !== '';
+          const nums = raws.map(benchNumber);
+          const cells = ps.map((p, i) => {
+            const sk = p.benchSrc && p.benchSrc[b.key];
+            const s = sk && BSRC[sk];
+            const raw = raws[i];
+            const shown = raw
+              ? (s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.label)}">${esc(raw)}</a>` : esc(raw))
+              : '<em>N/A</em>';
+            const badge = sameScope && i > 0 ? diffBadge(nums[0], nums[i], 'up') : '';
+            return `<td class="cmp-val${sameScope ? ' cmp-diff-cell' : ''}">${shown}${badge}</td>`;
+          }).join('');
+          const scopeNote = sameScope
+            ? `<span class="cmp-scope">口径一致：${esc(sigs[0])} · ${esc(b.short)}</span>`
+            : '<span class="cmp-scope warn">来源 / 版本口径不同，不计算百分比差距</span>';
+          benchBody += makeRow(esc(b.short) + (b.unit ? `<span class="cmp-unit">${esc(b.unit)}</span>` : '') + scopeNote, cells);
+        });
+      } else if (c.id === 'monitor') {
+        const raws = ps.map((p) => p.values.rtings);
+        const nums = raws.map(benchNumber);
+        const cells = ps.map((p, i) => {
+          const sk = p.rtingsSrc && BSRC[p.rtingsSrc];
+          const s = sk && BSRC[sk];
+          const raw = raws[i];
+          const shown = raw && raw !== 'N/A'
+            ? (s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.label)}">${esc(raw)}</a>` : esc(raw))
+            : '<em>N/A</em>';
+          return `<td class="cmp-val">${shown}${i > 0 ? diffBadge(nums[0], nums[i], 'up') : ''}</td>`;
+        }).join('');
+        benchBody += makeRow('RTINGS 实测总分<span class="cmp-unit">/10</span><span class="cmp-scope">第三方实测，口径见来源</span>', cells);
+      }
+      if (!benchBody) {
+        benchBody = `<tr><td class="cmp-empty" colspan="${ps.length + 1}">该板块暂无第三方跑分数据，请切换到「规格对比」或「关键差异」。</td></tr>`;
+      } else {
+        benchBody += `<tr class="cmp-foot-row"><td colspan="${ps.length + 1}">不同测试软件、不同版本的跑分不可混比；仅在来源与版本口径一致时计算百分比差距。N/A 表示未查到可明确对应的数据，不参与计算。</td></tr>`;
+      }
+
+      const inside = view === 'bench' ? benchBody : body;
+      const hint = view === 'diff' ? `自动列出 ${diffCount} 项存在差异的指标；标「不判优劣」的指标只展示原始值。`
+        : view === 'spec' ? '全部规格逐项对比；绿色表示按指标方向更有利，灰色「不判优劣」只展示原始值。'
+        : '跑分单独展示并附测试口径与来源。';
+
+      cmpPanel.innerHTML = `
+        <div class="cmp-head">
+          <div class="cmp-head-top">
+            <div>
+              <div class="cmp-kicker">COMPARE · ${esc(c.name)} 型号对比</div>
+              <h3>并排看清差异与口径</h3>
+              <p class="cmp-hint">${esc(hint)}</p>
+            </div>
+            <div class="cmp-head-actions">
+              <button type="button" class="cmp-share">复制对比链接</button>
+              <button type="button" class="cmp-back">← 返回规格表</button>
+            </div>
+          </div>
+          <div class="cmp-tabs" role="tablist">
+            <button type="button" class="cmp-tab${view === 'spec' ? ' active' : ''}" data-view="spec" role="tab" aria-selected="${view === 'spec'}">规格对比</button>
+            <button type="button" class="cmp-tab${view === 'diff' ? ' active' : ''}" data-view="diff" role="tab" aria-selected="${view === 'diff'}">关键差异</button>
+            <button type="button" class="cmp-tab${view === 'bench' ? ' active' : ''}" data-view="bench" role="tab" aria-selected="${view === 'bench'}">性能对比</button>
+          </div>
+        </div>
+        <div class="cmp-scroll"><table class="cmp-table">
+          <thead><tr><th scope="col" class="cmp-row-head">指标</th>${colsHead}</tr></thead>
+          <tbody>${inside}</tbody>
+        </table></div>
+        ${c.benchNote ? `<div class="cmp-foot">${esc(c.benchNote)}</div>` : ''}`;
+
+      cmpPanel.querySelectorAll('.cmp-tab').forEach((t) => t.addEventListener('click', () => {
+        cmpState.view = t.dataset.view;
+        renderCmpPanel();
+      }));
+      cmpPanel.querySelectorAll('.cmp-swap').forEach((s) => s.addEventListener('change', () => {
+        const slot = parseInt(s.dataset.slot, 10);
+        cmpState.idxs[slot] = parseInt(s.value, 10);
+        syncChecks(); renderCmpBar(); renderCmpPanel(); syncCmpHash();
+      }));
+      cmpPanel.querySelectorAll('.cmp-remove').forEach((b) => b.addEventListener('click', () => {
+        const slot = parseInt(b.dataset.remove, 10);
+        cmpState.idxs.splice(slot, 1);
+        if (cmpState.idxs.length < 2) { setCmpOpen(false); cmpState.view = null; }
+        syncChecks(); renderCmpBar(); renderCmpPanel(); syncCmpHash();
+      }));
+      cmpPanel.querySelector('.cmp-back').addEventListener('click', () => setCmpOpen(false));
+      cmpPanel.querySelector('.cmp-share').addEventListener('click', (e) => {
+        syncCmpHash();
+        const btn = e.currentTarget;
+        const url = location.href;
+        const done = () => { btn.textContent = '已复制 ✓'; setTimeout(() => { btn.textContent = '复制对比链接'; }, 1800); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done).catch(() => { prompt('复制对比链接：', url); });
+        } else {
+          prompt('复制对比链接：', url);
+        }
+      });
+    }
+
+    checks.forEach((cb) => cb.addEventListener('change', () => {
+      const idx = parseInt(cb.dataset.idx, 10);
+      if (cb.checked) {
+        if (cmpState.idxs.length >= CMP_MAX) { cb.checked = false; return; }
+        cmpState.idxs.push(idx);
+      } else {
+        cmpState.idxs = cmpState.idxs.filter((x) => x !== idx);
+      }
+      if (cmpState.idxs.length < 2) setCmpOpen(false);
+      syncChecks(); renderCmpBar(); renderCmpPanel(); syncCmpHash();
+    }));
+
+    categoryControllers[c.id] = {
+      setSelection(idxs, open) {
+        cmpState.idxs = [...new Set(idxs.filter((i) => Number.isInteger(i) && i >= 0 && i < c.products.length))].slice(0, CMP_MAX);
+        syncChecks(); renderCmpBar();
+        if (open && cmpState.idxs.length >= 2) {
+          if (!cmpState.view) cmpState.view = window.matchMedia('(max-width: 600px)').matches ? 'diff' : 'spec';
+          renderCmpPanel();
+          setCmpOpen(true);
+        } else {
+          setCmpOpen(false);
+          renderCmpPanel();
+        }
+      },
+      clear() {
+        cmpState.idxs = [];
+        cmpState.view = null;
+        setCmpOpen(false);
+        syncChecks(); renderCmpBar(); renderCmpPanel();
+      }
+    };
+    syncChecks();
   }
 
   CATS.forEach(renderCategory);
@@ -987,8 +1378,29 @@
   scrim.addEventListener('click', closeDrawer);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
 
+  function parseHash() {
+    const raw = (location.hash || '').replace(/^#/, '');
+    const [view, query] = raw.split('?');
+    const cmpRaw = new URLSearchParams(query || '').get('cmp');
+    const cmpIdxs = cmpRaw
+      ? cmpRaw.split(',').map((x) => parseInt(x, 10)).filter((n) => Number.isInteger(n) && n >= 0)
+      : [];
+    return { view: view || 'home', cmpIdxs };
+  }
+  function applyRoute(pushHistory) {
+    const { view, cmpIdxs } = parseHash();
+    switchView(view, pushHistory);
+    const ctrl = categoryControllers[view];
+    if (ctrl && cmpIdxs.length) ctrl.setSelection(cmpIdxs, cmpIdxs.length >= 2);
+  }
+
   function switchView(id, pushHistory) {
     if (!validViews.includes(id)) id = 'home';
+    if (pushHistory) {
+      Object.keys(categoryControllers).forEach((k) => {
+        if (k !== id) categoryControllers[k].clear();
+      });
+    }
     document.querySelectorAll('section.view').forEach((v) => v.classList.remove('active'));
     const target = document.getElementById('view-' + id);
     if (target) target.classList.add('active');
@@ -1012,9 +1424,9 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  window.addEventListener('hashchange', () => switchView(location.hash.replace('#', '') || 'home', false));
+  window.addEventListener('hashchange', () => applyRoute(false));
   document.getElementById('btn-explore').addEventListener('click', () => switchView(CATS[0].id, true));
   document.getElementById('btn-about').addEventListener('click', () => switchView('about', true));
 
-  switchView(location.hash.replace('#', '') || 'home', false);
+  applyRoute(false);
 })();
