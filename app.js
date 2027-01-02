@@ -33,6 +33,7 @@
   const BSRC = DATA.benchSources || {};
   const CATS = DATA.categories;
   const byId = Object.fromEntries(CATS.map((c) => [c.id, c]));
+  let compatApplyRoute = null;
 
   /* ---------- 安全转义 ---------- */
   function esc(val) {
@@ -1222,6 +1223,367 @@
     });
     ch += `</div><div class="count">${esc(cp.capacityNote)}</div>`;
     compatHost.innerHTML = ch;
+    initCompatChecker(compatHost, cp);
+  }
+
+  /* ---------- 装机核对器（复用现有规格 · 四级结论 · 估算不判兼容） ---------- */
+  function initCompatChecker(host, cp) {
+    const SLOTS = [
+      { key: 'cpu', label: 'CPU', cat: 'cpu', required: true, hint: (p) => p.socket || '板载/移动' },
+      { key: 'mb', label: '主板', cat: 'motherboard', required: true, hint: (p) => `${p.socket} · ${p.ddr}` },
+      { key: 'ram', label: '内存', cat: 'ram', required: true, hint: (p) => `${p.ddr} · ${p.values.speed} · ${p.values.capacity}` },
+      { key: 'gpu', label: '显卡', cat: 'gpu', required: false, hint: (p) => `${p.values.power}W` },
+      { key: 'psu', label: '电源', cat: 'psu', required: false, hint: (p) => `${p.values.watt}W · ${p.values.atx}` },
+      { key: 'cool', label: '散热', cat: 'cooling', required: false, hint: (p) => `${p.values.type} · ${p.values.socket}` }
+    ];
+    const LEVELS = {
+      ok: '已验证兼容', bad: '已验证不兼容', warn: '条件兼容', est: '估算建议', unknown: '未知'
+    };
+    const findIdx = (catId, name) => byId[catId].products.findIndex((p) => p.name === name);
+    const defaults = {
+      cpu: findIdx('cpu', 'Ryzen 7 9800X3D'),
+      mb: findIdx('motherboard', 'ROG Strix X870E-E Gaming WiFi'),
+      ram: findIdx('ram', 'FURY Beast DDR5-6000 CL36 16GB'),
+      gpu: 0, psu: 0, cool: 0
+    };
+    SLOTS.forEach((s) => { if (defaults[s.key] < 0) defaults[s.key] = 0; });
+
+    /* 数值与规格文本解析 */
+    function cpuPeakPower(v) {
+      const s = String(v ?? '').trim();
+      if (!s || s === '—' || s === 'N/A') return null;
+      const paren = s.match(/\(([\d.]+)\s*[–-]\s*([\d.]+)\)/);
+      if (paren) return parseFloat(paren[2]);
+      const nums = s.split('/').map((x) => parseFloat(x)).filter(Number.isFinite);
+      return nums.length ? Math.max(...nums) : null;
+    }
+    function gpuPeakPower(v) {
+      const s = String(v ?? '').trim();
+      const range = s.match(/([\d.]+)\s*[–-]\s*([\d.]+)/);
+      if (range) return parseFloat(range[2]);
+      const n = parseFloat(s);
+      return Number.isFinite(n) ? n : null;
+    }
+    function cpuSeries(name) {
+      let m = name.match(/Ryzen\s*\d?\s*(\d{4})/i);
+      if (m) return { family: 'Ryzen', token: String(Math.floor(parseInt(m[1], 10) / 1000) * 1000) };
+      m = name.match(/Core\s+i[3579]-(\d{4,5})/i);
+      if (m) {
+        const n = String(m[1]);
+        return { family: 'Intel', token: String(parseInt(n.length === 5 ? n.slice(0, 2) : n[0], 10)) };
+      }
+      m = name.match(/Core\s+Ultra\s+\d+\s+(\d{3})/i);
+      if (m) return { family: 'Ultra', token: m[1][0] + '00S' };
+      return null;
+    }
+    function supportMatches(support, series) {
+      const s = String(support || '');
+      if (!series || !s) return null;
+      if (series.family === 'Ryzen') {
+        return (/\bRyzen\b/i.test(s) && new RegExp('\\b' + series.token + '\\b').test(s)) ? true : false;
+      }
+      if (series.family === 'Intel') {
+        const m = s.match(/Core\s*([\d\s/]+)代/);
+        if (!m) return false;
+        return m[1].split('/').map((x) => x.trim()).includes(series.token);
+      }
+      if (series.family === 'Ultra') return s.includes(series.token);
+      return null;
+    }
+    function cpuMemInfo(v) {
+      const s = String(v || '');
+      const ddrs = [...new Set([...s.matchAll(/DDR([45])/gi)].map((m) => 'DDR' + m[1]))];
+      const speeds = {};
+      for (const m of s.matchAll(/DDR([45])-(\d{4,5})/gi)) {
+        const k = 'DDR' + m[1];
+        speeds[k] = Math.max(speeds[k] || 0, parseInt(m[2], 10));
+      }
+      return { ddrs, speeds };
+    }
+    function platformMemSpeed(socket, ddr) {
+      const row = (cp.platforms || []).find((p) => p.name.includes(socket));
+      if (!row) return null;
+      for (const m of String(row.speed || '').matchAll(/DDR([45])-(\d{4,5})/gi)) {
+        if ('DDR' + m[1] === ddr) return parseInt(m[2], 10);
+      }
+      return null;
+    }
+    function mbMemInfo(v) {
+      const s = String(v || '');
+      const maxM = s.match(/(\d+)\s*GB/i);
+      const slotM = s.match(/(\d+)\s*槽/);
+      return { max: maxM ? parseInt(maxM[1], 10) : null, slots: slotM ? parseInt(slotM[1], 10) : null };
+    }
+    function ramMemInfo(v) {
+      const s = String(v || '');
+      const kitM = s.match(/(\d+)\s*GB\s*\((\d+)×/i);
+      if (kitM) return { cap: parseInt(kitM[1], 10), sticks: parseInt(kitM[2], 10) };
+      const capM = s.match(/(\d+)\s*GB/i);
+      return { cap: capM ? parseInt(capM[1], 10) : null, sticks: null };
+    }
+    function ramSpeed(v) {
+      const n = parseInt(String(v || '').replace(/,/g, ''), 10);
+      return Number.isFinite(n) ? n : null;
+    }
+    function srcOf(p) {
+      const s = p && SRC[p.src];
+      return s ? { label: s.label, url: s.url } : null;
+    }
+
+    /* 核对主逻辑：逐项给出级别与依据，不臆断 */
+    function check(sel) {
+      const P = {};
+      SLOTS.forEach((s) => { P[s.key] = sel[s.key] >= 0 ? (byId[s.cat].products[sel[s.key]] || null) : null; });
+      const out = [];
+      const add = (level, title, detail, ...prods) => {
+        const srcs = prods.map(srcOf).filter(Boolean);
+        out.push({ level, title, detail, srcs });
+      };
+
+      SLOTS.filter((s) => s.required && !P[s.key]).forEach((s) => {
+        add('unknown', `未选择${s.label}`, `缺少${s.label}，相关兼容项未核对。`);
+      });
+
+      const cpu = P.cpu, mb = P.mb, ram = P.ram, gpu = P.gpu, psu = P.psu, cool = P.cool;
+
+      /* 1. CPU × 主板插槽 */
+      let socketOk = false;
+      if (cpu && mb) {
+        const cs = cpu.socket || '', ms = mb.socket || '';
+        if (/^(BGA|FP8|SoC)/i.test(cs)) {
+          add('bad', 'CPU 与桌面主板不可组合', `${cpu.name} 是 ${cs} 板载/移动平台，无法安装到桌面主板 ${mb.name}（${ms}）。`, cpu, mb);
+        } else if (cs && ms && cs === ms) {
+          socketOk = true;
+          add('ok', `插槽一致：${cs}`, `${cpu.name} 与 ${mb.name} 均为 ${cs} 插槽。`, cpu, mb);
+        } else if (cs && ms) {
+          add('bad', '插槽不一致', `CPU 为 ${cs}，主板为 ${ms}，物理上无法安装。`, cpu, mb);
+        } else {
+          add('unknown', '插槽信息不足', 'CPU 或主板缺少官方插槽字段，未判断安装兼容性。', cpu, mb);
+        }
+      }
+
+      /* 2. CPU 代际 × 主板官方支持列表 */
+      if (socketOk) {
+        const series = cpuSeries(cpu.name);
+        const m = supportMatches(mb.values.support, series);
+        if (m === true) {
+          add('ok', '主板官方支持列表覆盖该 CPU', `${mb.name} 标注支持「${mb.values.support}」，覆盖 ${cpu.name} 所属系列；具体 BIOS 版本仍以主板官网为准。`, cpu, mb);
+        } else if (m === false) {
+          add('warn', '需核对主板支持列表 / BIOS', `${mb.name} 标注支持「${mb.values.support}」，未明确包含 ${cpu.name} 所属系列。同插槽不等于已验证支持，请到主板官网核对 CPU 支持表与 BIOS 版本。`, cpu, mb);
+        } else {
+          add('warn', '需核对主板支持列表', '无法从现有官方字段确认该 CPU 代际是否被主板支持，请查主板官网支持表。', cpu, mb);
+        }
+      }
+
+      /* 3. 主板 × 内存代际 / 容量 / 槽数 */
+      if (mb && ram) {
+        const md = mb.ddr, rd = ram.ddr;
+        const mbi = mbMemInfo(mb.values.sockets), rami = ramMemInfo(ram.values.capacity);
+        if (/^DDR[45]$/.test(rd) && /^DDR[45]$/.test(md)) {
+          if (rd === md) {
+            add('ok', `内存代际一致：${md}`, `${ram.name} 与 ${mb.name} 均为 ${md}。`, mb, ram);
+          } else {
+            add('bad', '内存代际不兼容', `${ram.ddr} 与主板 ${mb.ddr} 防呆缺口不同，物理不可混插。`, mb, ram);
+          }
+        } else {
+          add('bad', '内存形态不适用于桌面主板', `${ram.name} 为 ${rd}（板载/笔记本形态），不可插入桌面主板 ${mb.name}。`, mb, ram);
+        }
+        if (rami.cap && mbi.max && rami.cap > mbi.max) {
+          add('bad', '内存容量超出主板上限', `${rami.cap}GB 超过主板标称上限 ${mbi.max}GB（${mb.values.sockets}）。`, mb, ram);
+        } else if (rami.sticks && mbi.slots && rami.sticks > mbi.slots) {
+          add('bad', '内存条数超过主板插槽', `套装 ${rami.sticks} 条，主板仅 ${mbi.slots} 个内存插槽。`, mb, ram);
+        } else if (rami.cap && mbi.max) {
+          add('ok', '容量与插槽数在标称范围内', `${rami.cap}GB${rami.sticks ? `（${rami.sticks} 条）` : ''}，主板标称 ${mb.values.sockets}。`, mb, ram);
+        } else {
+          add('unknown', '容量上限未核对', '主板标称容量或内存容量无法解析，未判断容量范围。', mb, ram);
+        }
+      }
+
+      /* 4. CPU × 内存代际与官方速率 */
+      if (cpu && ram) {
+        const ci = cpuMemInfo(cpu.values.memory);
+        const rs = ramSpeed(ram.values.speed);
+        if (!ci.ddrs.includes(ram.ddr)) {
+          add('bad', 'CPU 不支持该内存代际', `${cpu.name} 官方内存规格为「${cpu.values.memory}」，不支持 ${ram.ddr}。`, cpu, ram);
+        } else {
+          const official = ci.speeds[ram.ddr] || platformMemSpeed(cpu.socket || '', ram.ddr);
+          if (official && rs && rs > official) {
+            add('warn', '高于 CPU 官方默认速率（需 XMP/EXPO）', `${rs} MT/s 高于官方默认 ${official} MT/s，需开启 XMP/EXPO；属超频，非 CPU 默认保证，稳定性取决于主板与颗粒。`, cpu, ram);
+          } else if (official && rs) {
+            add('ok', '速率在 CPU 官方默认范围内', `${rs} MT/s ≤ 官方默认 ${official} MT/s（${cpu.values.memory}）。`, cpu, ram);
+          } else {
+            add('unknown', '官方速率口径不足', 'CPU 官方字段未标明该代际默认速率，需查具体型号规格。', cpu, ram);
+          }
+        }
+      }
+
+      /* 5. 显卡 × 电源供电接口 */
+      if (gpu && psu) {
+        const gp = gpuPeakPower(gpu.values.power);
+        const conn = String(psu.values.conn || '');
+        const highPower = (gp !== null && gp >= 300) || /5090|5080|4090|4090D/i.test(gpu.name);
+        if (highPower) {
+          if (/12VHPWR|12V-2×6|12V-2x6|16-pin|PCIe 5\.1/i.test(conn)) {
+            add('ok', '电源具备 16-pin 供电接口', `${psu.name} 标注「${conn}」，覆盖高功耗显卡（${gpu.values.power}W）的供电接口形态；仍请核对原装线材与插拔到位。`, gpu, psu);
+          } else {
+            add('warn', '需核对显卡供电转接线', `${gpu.name} 功耗 ${gpu.values.power ?? '较高'}W，${psu.name} 接口仅标注「${conn}」；请确认可用的 16-pin 转接线及额定功率。`, gpu, psu);
+          }
+        }
+      } else if (gpu && !psu) {
+        add('unknown', '未选择电源', '缺少电源型号，供电接口与功率余量未核对。', gpu);
+      } else if (!gpu && psu) {
+        add('unknown', '未选择显卡', '缺少显卡型号，16-pin 供电接口与整机功耗未核对。', psu);
+      }
+
+      /* 6. 整机功耗估算（永远属于「估算建议」，不作为兼容结论） */
+      const cpw = cpu ? cpuPeakPower(cpu.values.power) : null;
+      const gpw = gpu ? gpuPeakPower(gpu.values.power) : null;
+      if (cpw !== null && gpw !== null) {
+        const est = Math.ceil((cpw + gpw + 100) * 1.2 / 10) * 10;
+        const watt = psu ? parseInt(String(psu.values.watt), 10) : null;
+        const margin = (Number.isFinite(watt) ? watt : null);
+        let detail = `CPU 峰值 ${cpw}W + 显卡 ${gpw}W + 主板/内存/存储等按 100W 预留，乘 1.2 余量 ≈ ${est}W。`;
+        if (margin !== null) {
+          detail += ` ${psu.name} 额定 ${margin}W，名义差 ${margin - est}W${margin < est ? '（余量偏紧）' : ''}。`;
+        } else {
+          detail += ' 未选择电源，未比较额定功率。';
+        }
+        detail += ' 仅为粗略估算，不能作为电源选型的充分依据；瞬时功耗、线材规格与整机实测请以官方要求为准。';
+        add('est', `整机功耗粗估 ≈ ${est}W`, detail, cpu, gpu, ...(psu ? [psu] : []));
+      } else {
+        add('unknown', '整机功耗未估算', 'CPU 或显卡功耗字段为 N/A / 未选择，缺少数据，不做推算。', ...[cpu, gpu, psu].filter(Boolean));
+      }
+
+      /* 7. 散热 × CPU 插槽 / 机箱空间 */
+      if (cool && cpu) {
+        const cs = String(cool.values.socket || '');
+        if (cs === '多平台') {
+          add('warn', '需核对散热器扣具', `${cool.name} 官方仅标注「多平台」，未逐项列出插槽；请确认包装内含 ${cpu.socket || '对应'} 扣具。`, cool, cpu);
+        } else if (cs && cpu.socket && cs.includes(cpu.socket)) {
+          add('ok', '散热支持该插槽', `${cool.name} 官方支持 ${cpu.socket}。`, cool, cpu);
+        } else if (cs && cpu.socket) {
+          add('bad', '散热不支持该插槽', `${cool.name} 标注支持「${cs}」，未包含 ${cpu.socket}。`, cool, cpu);
+        }
+        add('unknown', '机箱空间未核对', `${cool.name} 规格「${cool.values.spec}」能否装入，取决于机箱限高/冷排位；本站无机箱数据，不做物理装入判断。`, cool);
+      }
+
+      return out;
+    }
+
+    /* 面板 DOM */
+    const slotHtml = SLOTS.map((s) => {
+      const opts = byId[s.cat].products.map((p, i) =>
+        `<option value="${i}">${esc(p.name)} — ${esc(s.hint(p))}</option>`).join('');
+      return `<label class="cc-field">
+        <span class="cc-field-hd">${esc(s.label)}${s.required ? '<em>必选</em>' : '<em>可选</em>'}</span>
+        <select data-slot="${s.key}" aria-label="选择${esc(s.label)}"><option value="-1">请选择${esc(s.label)}</option>${opts}</select>
+      </label>`;
+    }).join('');
+
+    host.insertAdjacentHTML('afterbegin', `
+      <div class="cc-panel panel">
+        <div class="cc-bar">
+          <div><div class="cc-kicker">CONFIGURATION CHECK · 装机核对</div><h3>选好型号，逐项核对</h3></div>
+          <div class="cc-actions">
+            <button type="button" class="cc-btn" id="cc-copy">复制核对链接</button>
+            <button type="button" class="cc-btn ghost" id="cc-reset">恢复示例</button>
+          </div>
+        </div>
+        <p class="cc-lead">仅依据本站已收录的厂商官方规格判断；不推算缺失值，不把功耗估算当成兼容结论。</p>
+        <div class="cc-slots">${slotHtml}</div>
+        <div class="cc-verdict" id="cc-verdict" aria-live="polite"></div>
+        <div class="cc-legend">
+          ${Object.entries(LEVELS).map(([k, v]) => `<span class="cc-tag ${k}">${v}</span>`).join('')}
+        </div>
+        <div class="cc-list" id="cc-list"></div>
+      </div>
+      <div class="section-title"><h2>平台兼容资料</h2><span>下方为静态官方规格矩阵与选购参考</span></div>
+    `);
+
+    const selects = [...host.querySelectorAll('.cc-slots select')];
+    const verdictEl = host.querySelector('#cc-verdict');
+    const listEl = host.querySelector('#cc-list');
+
+    function currentSel() {
+      const s = {};
+      selects.forEach((el) => { s[el.dataset.slot] = parseInt(el.value, 10); });
+      return s;
+    }
+    function hashFor(sel) {
+      const p = new URLSearchParams();
+      SLOTS.forEach((s) => { if (sel[s.key] >= 0) p.set(s.key, String(sel[s.key])); });
+      return '#compat?' + p.toString();
+    }
+    function render(pushHash) {
+      const sel = currentSel();
+      const items = check(sel);
+      const count = (lv) => items.filter((x) => x.level === lv).length;
+      let vLevel = 'unknown', vText = '信息不足，无法给出兼容结论。';
+      if (count('bad')) {
+        vLevel = 'bad'; vText = `发现 ${count('bad')} 项已验证冲突，当前搭配不可直接使用。`;
+      } else if (count('warn')) {
+        vLevel = 'warn'; vText = `核心规格未见明确冲突，有 ${count('warn')} 项需人工确认（BIOS / 扣具 / 线材 / XMP）。`;
+      } else if (count('ok')) {
+        vLevel = 'ok'; vText = `已验证项均匹配；功耗为粗略估算，机箱等未提供数据的部分仍未核对。`;
+      }
+      verdictEl.innerHTML = `<span class="cc-badge ${vLevel}">${LEVELS[vLevel]}</span><span class="cc-verdict-text">${esc(vText)}</span>`;
+      listEl.innerHTML = items.map((it) => `
+        <div class="cc-item ${it.level}">
+          <span class="cc-badge ${it.level}">${LEVELS[it.level]}</span>
+          <div class="cc-item-body">
+            <div class="cc-item-title">${esc(it.title)}</div>
+            <div class="cc-item-detail">${esc(it.detail)}</div>
+            ${it.srcs.length ? `<div class="cc-item-src">依据：${it.srcs.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join(' · ')}</div>` : ''}
+          </div>
+        </div>`).join('');
+      if (pushHash) history.replaceState(null, '', hashFor(sel));
+    }
+    function applySelection(sel) {
+      selects.forEach((el) => {
+        const k = el.dataset.slot;
+        const v = Number.isInteger(sel[k]) && sel[k] >= 0 && sel[k] < byId[SLOTS.find((s) => s.key === k).cat].products.length ? sel[k] : -1;
+        el.value = String(v);
+      });
+      render(false);
+    }
+    compatApplyRoute = (query) => {
+      const q = new URLSearchParams(query || '');
+      const sel = {};
+      let has = false;
+      SLOTS.forEach((s) => {
+        const raw = q.get(s.key);
+        const n = raw === null ? -1 : parseInt(raw, 10);
+        sel[s.key] = Number.isInteger(n) && n >= 0 ? n : -1;
+        if (sel[s.key] >= 0) has = true;
+      });
+      applySelection(has ? sel : defaults);
+    };
+
+    selects.forEach((el) => el.addEventListener('change', () => render(true)));
+    host.querySelector('#cc-reset').addEventListener('click', () => {
+      applySelection(defaults);
+      history.replaceState(null, '', hashFor(defaults));
+    });
+    host.querySelector('#cc-copy').addEventListener('click', () => {
+      const url = location.origin + location.pathname + hashFor(currentSel());
+      const done = () => { const btn = host.querySelector('#cc-copy'); btn.textContent = '链接已复制 ✓'; setTimeout(() => { btn.textContent = '复制核对链接'; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done));
+      } else fallbackCopy(url, done);
+    });
+    applySelection(defaults);
+  }
+  function fallbackCopy(text, done) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      done();
+    } catch (_) { /* 复制受限时地址栏已同步 hash，可手动复制 */ }
   }
 
   /* ---------- 跑分榜 ---------- */
@@ -1385,13 +1747,14 @@
     const cmpIdxs = cmpRaw
       ? cmpRaw.split(',').map((x) => parseInt(x, 10)).filter((n) => Number.isInteger(n) && n >= 0)
       : [];
-    return { view: view || 'home', cmpIdxs };
+    return { view: view || 'home', cmpIdxs, query };
   }
   function applyRoute(pushHistory) {
-    const { view, cmpIdxs } = parseHash();
+    const { view, cmpIdxs, query } = parseHash();
     switchView(view, pushHistory);
     const ctrl = categoryControllers[view];
     if (ctrl && cmpIdxs.length) ctrl.setSelection(cmpIdxs, cmpIdxs.length >= 2);
+    if (view === 'compat' && compatApplyRoute) compatApplyRoute(query);
   }
 
   function switchView(id, pushHistory) {

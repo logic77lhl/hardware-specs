@@ -764,3 +764,85 @@ table.spec tbody tr.is-cmp-selected td.model { background: var(--cat-soft, var(-
   .cmp-val { white-space: normal; }
   .cmp-delta { margin-left: 3px; }
 }
+
+/* ---------- 装机核对器 ---------- */
+:root {
+  --cc-est-bg: #e8f0fa;
+  --cc-est-fg: #245fa8;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --cc-est-bg: #18283d; --cc-est-fg: #92bcf2; }
+}
+.cc-panel { overflow: hidden; margin-bottom: 22px; }
+.cc-bar {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+  padding: 18px 20px 0; flex-wrap: wrap;
+}
+.cc-kicker { font: 600 10px/1.4 var(--mono); letter-spacing: .12em; color: var(--accent); }
+.cc-bar h3 { margin: 4px 0 0; font-size: 18px; font-weight: 700; }
+.cc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.cc-btn {
+  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  padding: 7px 12px; border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+.cc-btn:hover { background: var(--accent-hover); }
+.cc-btn.ghost { background: transparent; color: var(--accent); }
+.cc-btn.ghost:hover { background: var(--accent-soft); }
+.cc-lead { margin: 8px 20px 16px; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+.cc-slots {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px;
+  padding: 14px 20px; background: var(--surface-2); border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.cc-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.cc-field-hd { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; }
+.cc-field-hd em {
+  font-style: normal; font-size: 9.5px; font-weight: 500; padding: 1px 5px; border-radius: 4px;
+  background: var(--surface); color: var(--muted); border: 1px solid var(--line);
+}
+.cc-field select {
+  width: 100%; min-width: 0; padding: 8px 9px; border: 1px solid var(--line-strong);
+  border-radius: 8px; background: var(--surface); color: var(--text); font-size: 11.5px;
+}
+.cc-verdict {
+  display: flex; align-items: center; gap: 10px; padding: 13px 20px;
+  border-bottom: 1px solid var(--line); flex-wrap: wrap;
+}
+.cc-verdict-text { font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+.cc-legend { display: flex; gap: 6px; flex-wrap: wrap; padding: 11px 20px 0; }
+.cc-list { padding: 10px 20px 16px; display: flex; flex-direction: column; gap: 8px; }
+.cc-item {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: start;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
+}
+.cc-item.ok { border-left: 3px solid var(--accent); }
+.cc-item.bad { border-left: 3px solid var(--danger); }
+.cc-item.warn { border-left: 3px solid var(--accent-2); }
+.cc-item.est { border-left: 3px solid var(--cc-est-fg); }
+.cc-item.unknown { border-left: 3px solid var(--line-strong); }
+.cc-badge {
+  display: inline-block; padding: 3px 7px; border-radius: 5px; text-align: center;
+  font-size: 10.5px; font-weight: 700; white-space: nowrap;
+}
+.cc-badge.ok { background: var(--accent-soft); color: var(--accent); }
+.cc-badge.bad { background: var(--danger-soft); color: var(--danger); }
+.cc-badge.warn { background: var(--accent-2-soft); color: var(--accent-2); }
+.cc-badge.est { background: var(--cc-est-bg); color: var(--cc-est-fg); }
+.cc-badge.unknown { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.cc-item-title { font-size: 12.5px; font-weight: 700; margin-bottom: 3px; }
+.cc-item-detail { font-size: 11.5px; color: var(--muted); line-height: 1.65; }
+.cc-item-src { margin-top: 5px; font-size: 10.5px; color: var(--faint); }
+.cc-item-src a { color: var(--muted); border-bottom: 1px dotted var(--faint); text-decoration: none; }
+.cc-item-src a:hover { color: var(--accent); }
+
+@media (max-width: 720px) {
+  .cc-bar { padding: 14px 12px 0; }
+  .cc-bar h3 { font-size: 16px; }
+  .cc-lead { margin: 8px 12px 12px; }
+  .cc-slots { grid-template-columns: 1fr; padding: 12px; }
+  .cc-verdict { padding: 12px; }
+  .cc-legend { padding: 10px 12px 0; }
+  .cc-list { padding: 10px 12px 14px; }
+  .cc-item { grid-template-columns: 1fr; gap: 6px; }
+  .cc-badge { justify-self: start; }
+}
