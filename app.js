@@ -211,6 +211,16 @@
     'cooling:spec':     { dir: 'none' },
     'cooling:socket':   { dir: 'none' },
     'cooling:warranty': { dir: 'none', note: '多年份区间不可直接比较' },
+    'keyboard:price':   { dir: 'none', note: '官网标价不代表性价比，促销与币种口径不同' },
+    'keyboard:polling': { dir: 'up',   note: '回报率高通常延迟更低，但蓝牙/2.4G/有线口径不同' },
+    'keyboard:weight':  { dir: 'none', note: '重量影响便携与桌面稳定性，不判优劣' },
+    'mouse:price':      { dir: 'none', note: '官网标价不代表性价比，促销与币种口径不同' },
+    'mouse:dpi':        { dir: 'none', note: 'DPI 过高会放大手抖，日常常用 400–1600' },
+    'mouse:weight':     { dir: 'none', note: '手感与模具、手型相关，并非越轻越好' },
+    'mouse:polling':    { dir: 'up',   note: '回报率高通常延迟更低，4K/8K 需接收器与主机支持' },
+    'headset:price':    { dir: 'none', note: '官网标价不代表音质或性价比' },
+    'headset:impedance':{ dir: 'none', note: '阻抗需与灵敏度及前端推力匹配，不判优劣' },
+    'headset:weight':   { dir: 'none', note: '重量影响佩戴舒适度，因人而异' },
   };
   function metricRule(catId, key) {
     return METRIC_RULES[catId + ':' + key] || { dir: 'none' };

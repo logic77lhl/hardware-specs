@@ -2188,69 +2188,99 @@ const DATA = {
   ]
 };
 
-/* 外设三板块：键盘 / 鼠标 / 耳机 —— 追加到 DATA，原有 8 板块不变 */
+/* 外设三板块：键盘 / 鼠标 / 耳机 —— 按「社区口碑 + 价位梯度」选品，追加到 DATA，原有 8 板块不变
+ * 说明：所有规格与价格均来自厂商官方页面；社区定位仅作选品依据的文字描述，不是官方评测分数。
+ * 价格为官网美元原价/MSRP，整数列示（精确值见 priceLabel），2027-01-02 核对，非实时成交价。
+ */
 
 Object.assign(DATA.sources, {
-  key_q1max: { label: 'Keychron 官网 · Q1 Max', url: 'https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard' },
-  key_k2he: { label: 'Keychron 官网 · K2 HE', url: 'https://www.keychron.com/products/keychron-k2-he-wireless-magnetic-switch-keyboard' },
-  key_k8pro: { label: 'Keychron 官网 · K8 Pro', url: 'https://www.keychron.com/products/keychron-k8-pro-qmk-via-wireless-mechanical-keyboard' },
-  key_azoth: { label: 'ASUS ROG 官网 · Azoth 规格', url: 'https://rog.asus.com/keyboards/keyboards/compact/rog-azoth-model/spec/' },
-  key_huntsman: { label: 'Razer 官网 · Huntsman V3 Pro TKL', url: 'https://cn.razerzone.com/gaming-keyboards/razer-huntsman-v3-pro-tenkeyless' },
-  key_bwv4: { label: 'Razer 支持中心 · BlackWidow V4 Pro 75%', url: 'https://mysupport.razer.com/app/answers/detail/a_id/14583' },
-  key_80he: { label: 'Wooting 官网 · 80HE', url: 'https://wooting.io/wooting-80he' },
+  key_c3pro: { label: 'Keychron 官网 · C3 Pro 规格', url: 'https://www.keychron.com/products/keychron-c3-pro-qmk-via-wired-mechanical-keyboard' },
+  key_aulaf75: { label: 'AULA 官网 · F75 技术规格', url: 'https://aulagear.com/products/aula-f75' },
+  key_rk61: { label: 'RK 官方商城 · RK61 规格', url: 'https://rkgamingstore.com/products/rk61-60-color-block-edition' },
+  key_v1: { label: 'Keychron 官网 · V1 规格', url: 'https://www.keychron.com/products/keychron-v1-qmk-via-custom-mechanical-keyboard' },
+  key_k2pro: { label: 'Keychron 官网 · K2 Pro 规格', url: 'https://www.keychron.com/products/keychron-k2-pro-qmk-via-wireless-mechanical-keyboard' },
   key_air75v2: { label: 'NuPhy 官网 · Air75 V2', url: 'https://nuphy.com/products/air75-v2' },
-  key_mxmech: { label: 'Logitech 支持 · MX Mechanical 规格', url: 'https://support.logi.com/hc/en-us/articles/5216332603799-Specification-MX-Mechanical' },
-  key_mxmechmini: { label: 'Logitech 支持 · MX Mechanical Mini 规格', url: 'https://support.logi.com/hc/zh-tw/articles/8341383994391-%E8%A6%8F%E6%A0%BC-%E9%81%A9%E7%94%A8%E6%96%BC-Mac-%E7%9A%84-MX-Mechanical-Mini' },
-  ms_s2dex: { label: 'Logitech G 官网 · PRO X SUPERLIGHT 2 DEX', url: 'https://www.logitechg.com/en-gb/shop/p/pro-x-superlight-2-dex' },
-  ms_s2: { label: 'Logitech G 官网 · PRO X SUPERLIGHT 2', url: 'https://www.logitechg.com/en-sa/products/gaming-mice/pro-x2-superlight-wireless-mouse.html' },
+  key_mxkeyss: { label: 'Logitech 支持 · MX Keys S 规格', url: 'https://support.logi.com/hc/en-us/articles/4409580245263-MX-Mechanical-Keyboard-Technical-Specifications' },
+  key_k2he: { label: 'Keychron 官网 · K2 HE', url: 'https://www.keychron.com/products/keychron-k2-he-wireless-magnetic-switch-keyboard' },
+  key_q1max: { label: 'Keychron 官网 · Q1 Max', url: 'https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard' },
+  key_80he: { label: 'Wooting 官网 · 80HE', url: 'https://wooting.io/wooting-80he' },
+  key_azoth: { label: 'ASUS ROG 官网 · Azoth 规格', url: 'https://rog.asus.com/keyboards/keyboards/compact/rog-azoth-model/spec/' },
+  key_hhkb: { label: 'PFU 官方商城 · HHKB Hybrid Type-S', url: 'https://store.pfu-us.ricoh.com/cg01000-297001/' },
+
+  ms_g203: { label: 'Logitech G 官网 · G203 LIGHTSYNC 规格', url: 'https://www.logitechg.com/en-sg/products/gaming-mice/g203-lightsync-rgb-gaming-mouse.910-005791.html' },
+  ms_g305: { label: 'Logitech G 官网 · G305 LIGHTSPEED', url: 'https://www.logitechg.com/en-us/products/gaming-mice/g305-lightspeed-wireless-gaming-mouse.910-005283.html' },
+  ms_dav3hs: { label: 'Razer 官网 · DeathAdder V3 HyperSpeed', url: 'https://www.razer.com/gaming-mice/razer-deathadder-v3-hyperspeed' },
   ms_mx3s: { label: 'Logitech 支持 · MX Master 3S 规格', url: 'https://support.logi.com/hc/en-nz/articles/5218070669847-Specification-MX-Master-3S' },
   ms_mxany3s: { label: 'Logitech 官网 · MX Anywhere 3S 规格', url: 'https://www.logitech.com/zh-hk/products/mice/mx-anywhere-3s-business.910-006960.html' },
+  ms_g502xplus: { label: 'Logitech 支持 · G502 X PLUS 规格', url: 'https://support.logi.com/hc/es/articles/7639125500183-Specification-G502-X-PLUS-Wireless-RGB-Gaming-Mouse' },
   ms_harpe: { label: 'ASUS 商城 · ROG Harpe Ace Aim Lab', url: 'https://shop.asus.com/tw/rog-harpe-ace-aim-lab-edition.html' },
+  ms_s2: { label: 'Logitech G 官网 · PRO X SUPERLIGHT 2', url: 'https://www.logitechg.com/en-sa/products/gaming-mice/pro-x2-superlight-wireless-mouse.html' },
+  ms_s2dex: { label: 'Logitech G 官网 · PRO X SUPERLIGHT 2 DEX', url: 'https://www.logitechg.com/en-gb/shop/p/pro-x-superlight-2-dex' },
   ms_viperv3: { label: 'Razer 官网 · Viper V3 Pro', url: 'https://www.razer.com/gaming-mice/razer-viper-v3-pro' },
   ms_dav3: { label: 'Razer 官网 · DeathAdder V3 Pro', url: 'https://www.razer.com/gaming-mice/razer-deathadder-v3-pro' },
-  ms_aerox5: { label: 'SteelSeries 官网 · Aerox 5 Wireless', url: 'https://steelseries.com/gaming-mice/aerox-5' },
-  ms_haste2: { label: 'HyperX 支持中心 · Pulsefire Haste 2 规格', url: 'https://supportcenter.hyperx.com/zh_CN/articles/pulsefire-haste-2/hyperx-pulsefire-haste-2-specifications/68d691647579af534d677269' },
-  ms_haste2w: { label: 'HyperX 支持中心 · Pulsefire Haste 2 Wireless 规格', url: 'https://supportcenter.hyperx.com/zh_CN/articles/pulsefire-haste-2-wireless/hyperx-pulsefire-haste-2-wireless-specifications/68d690b01498c079f6b105b8' },
-  hs_xm5: { label: 'Sony 官网 · WH-1000XM5 规格', url: 'https://www.sony.com/electronics/support/wireless-headphones-bluetooth-headphones/wh-1000xm5/specifications' },
-  hs_xm6: { label: 'Sony 官网 · WH-1000XM6 规格', url: 'https://www.sony.com.hk/zh/headphones/products/wh-1000xm6/spec?sku=wh1000xm6-pme' },
-  hs_hd660s2: { label: 'Sennheiser 支持 · HD 660 S2 规格', url: 'https://support.sennheiser-hearing.com/hc/zh-cn/articles/38293792552861-HD-660-S2-%E8%A7%84%E6%A0%BC' },
-  hs_m4: { label: 'Sennheiser 支持 · MOMENTUM 4 规格', url: 'https://support.sennheiser-hearing.com/hc/zh-cn/articles/37791406604189-MOMENTUM-4-%E6%97%A0%E7%BA%BF%E8%A7%84%E6%A0%BC' },
-  hs_dt770: { label: 'beyerdynamic 官网 · DT 770 PRO', url: 'https://north-america.beyerdynamic.com/p/dt-770-pro' },
+  ms_u2dw: { label: 'ZOWIE 官网 · U2-DW 规格', url: 'https://zowie.benq.com/zh-cn/mouse/u2-dw-glossy.html' },
+
+  hs_w820nb: { label: 'Edifier 官网 · W820NB 规格', url: 'https://www.edifier.com/global/p/over-ear-on-ear-headphones/w820nb' },
+  hs_w830nb: { label: 'Edifier 官网 · W830NB 规格', url: 'https://www.edifier.com.tw/products-detail/C030' },
+  hs_ch720n: { label: 'Sony 官网 · WH-CH720N', url: 'https://electronics.sony.com/audio/headphones/headband/p/whch720n-b' },
   hs_m50x: { label: '铁三角官网 · ATH-M50x', url: 'https://www.audio-technica.com.cn/index.php?op=productdetails&pid=927&cid=31&sid=55' },
-  hs_novapro: { label: 'SteelSeries 官网 · Arctis Nova Pro Wireless', url: 'https://steelseries.com/gaming-headsets/arctis-nova-pro' },
-  hs_blackshark: { label: 'Razer 支持中心 · BlackShark V2 Pro (2023)', url: 'https://mysupport.razer.com/app/answers/detail/a_id/13060/' },
-  hs_cloud3: { label: 'HyperX 官网 · Cloud III Wireless 规格', url: 'https://hyperx.com/products/hyperx-cloud-iii-wireless-gaming-headset' },
-  hs_prox2: { label: 'Logitech 支持 · G PRO X 2 规格', url: 'https://support.logi.com/hc/en-gb/articles/11491199246615-Specification-Logitech-G-PRO-X-2' }
+  hs_dt770: { label: 'beyerdynamic 官网 · DT 770 PRO', url: 'https://north-america.beyerdynamic.com/p/dt-770-pro' },
+  hs_hd560s: { label: 'Sennheiser 官网 · HD 560S', url: 'https://www.sennheiser-hearing.com/en-US/p/hd-560s/' },
+  hs_m4: { label: 'Sennheiser 支持 · MOMENTUM 4 规格', url: 'https://support.sennheiser-hearing.com/hc/zh-cn/articles/37791406604189-MOMENTUM-4-%E6%97%A0%E7%BA%BF%E8%A7%84%E6%A0%BC' },
+  hs_xm5: { label: 'Sony 官网 · WH-1000XM5 规格', url: 'https://www.sony.com/electronics/support/wireless-headphones-bluetooth-headphones/wh-1000xm5/specifications' },
+  hs_cloud3: { label: 'HyperX 官网 · Cloud III Wireless 规格', url: 'https://row.hyperx.com/products/hyperx-cloud-iii-wireless-gaming-headset' },
+  hs_prox2: { label: 'Logitech 支持 · G PRO X 2 规格', url: 'https://support.logi.com/hc/en-gb/articles/11491199246615-Specification-Logitech-G-PRO-X-2' },
+  hs_xm6: { label: 'Sony 官网 · WH-1000XM6 规格', url: 'https://www.sony.com.hk/zh/headphones/products/wh-1000xm6/spec?sku=wh1000xm6-pme' },
+  hs_qcultra2: { label: 'Bose 支持 · QC Ultra Headphones (2nd Gen) 规格', url: 'https://support.bose.com/article/product-specifications-bose-quietcomfort-ultra-headphones-2nd-gen?language=en_CA' },
+  hs_hd660s2: { label: 'Sennheiser 支持 · HD 660 S2 规格', url: 'https://support.sennheiser-hearing.com/hc/zh-cn/articles/38293792552861-HD-660-S2-%E8%A7%84%E6%A0%BC' },
+  hs_novapro: { label: 'SteelSeries 官网 · Arctis Nova Pro Wireless', url: 'https://steelseries.com/gaming-headsets/arctis-nova-pro' }
 });
+
+const PERIPH_PRICE = {
+  keychron: 'https://www.keychron.com/collections/all-keyboards',
+  aula: 'https://aulagear.com/products/aula-f75',
+  logiWork: 'https://www.logitech.com.cn/en-us/shop/work',
+  logiPlay: 'https://logi.com/en-us/shop/play',
+  razerDeals: 'https://www.razer.com/store/final-round',
+  wooting: 'https://wooting.net/zh-CN/wooting-80he-tenz',
+  pfu: 'https://store.pfu-us.ricoh.com/keyboards/?page=1',
+  senn: 'https://www.sennheiser-hearing.com/en-US/headphones/over-ear-headphones',
+  sony: 'https://electronics.sony.com/audio/headphones/headband/p/whch720n-b',
+  bose: 'https://www.bose.com/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html',
+  hyperx: 'https://row.hyperx.com/products/hyperx-cloud-iii-wireless-gaming-headset',
+  beyer: 'https://www.beyerdynamic-usa.com/'
+};
 
 DATA.categories.push(
   {
     id: 'keyboard',
     name: '键盘',
-    cnName: '机械与薄膜键盘',
-    tagline: '配列 · 轴体 · 连接与回报率',
-    summary: '配列、轴体类型、连接方式、回报率、键帽、重量与续航 —— 决定手感、桌面占用与多设备切换体验。',
-    intro: '键盘先看配列（全尺寸 / TKL / 75% / 60%），再看轴体（机械、矮轴、磁轴 / 光轴）与连接方式；无线回报率、键帽材质与续航决定日常使用与竞技表现。',
+    cnName: '按口碑与价位分档的键盘',
+    tagline: '定位档 · 官方标价 · 配列与轴体',
+    summary: '按社区口碑与入门 / 中端 / 旗舰梯度选品；配列、轴体、连接、回报率、键帽、重量与官方标价逐项可溯源。',
+    intro: '选品口径：社区常见推荐（r/MechanicalKeyboards、预算与客制化讨论）＋ 入门到旗舰价位梯度；「社区定位」仅为选品说明，非官方评测分数。所有规格与官方标价均来自厂商页面（2027-01-02 核对，非实时成交价），查不到的一律 N/A。',
     primer: {
-      what: '键盘是把按键动作转为输入的设备。机械轴按触发原理分传统机械、矮轴、磁轴（霍尔效应，可调触发点）与光轴，手感与响应特性差别明显。',
-      core: '配列决定桌面空间与数字键区；连接分有线、2.4G、蓝牙（多设备切换）；回报率（Hz）越高输入延迟越低；键帽常见双色注塑 PBT（抗打油）与 ABS（透光更好）；无线续航通常与背光强相关。',
-      diff: '竞技向选 1000–8000 Hz 回报率与磁轴/光轴快速触发；办公多设备选蓝牙+Logi Bolt 三设备切换与长续航；客制化关注热插拔、Gasket 结构与 PBT 键帽。',
-      choose: '需要小键盘选全尺寸；游戏留鼠标空间选 TKL / 75%；经常切换 Mac/Windows 优先多设备蓝牙；重视手感可换轴则认准「热插拔」版本（部分型号仅特定版本支持）。'
+      what: '键盘是把按键动作转为输入的设备。机械轴按触发原理分传统机械、矮轴、磁轴（霍尔效应，可调触发点）与光轴，手感与响应特性差别明显；静电容（Topre）另成一系。',
+      core: '配列决定桌面空间与数字键区；连接分有线、2.4G、蓝牙（多设备切换）；回报率（Hz）越高通常输入延迟越低；键帽常见双色注塑 PBT（抗打油）与 ABS（透光更好）；无线续航与背光强相关。',
+      diff: '竞技向看 1000–8000 Hz 回报率与磁轴/光轴快速触发；办公多设备看蓝牙三设备切换与长续航；客制化关注热插拔、Gasket 结构与 PBT 键帽。价格与手感、声音无线性关系。',
+      choose: '预算有限优先热插拔 + PBT 的入门客制化（C3 Pro / F75 / V1）；需要小键盘选全尺寸，游戏留鼠标空间选 TKL / 75%；重视静音与长时间打字可看低矮薄膜或静电容。'
     },
     dimensions: [
-      { k: '配列', d: '全尺寸 / 80% TKL / 75% / 60%，决定键数与桌面占用。' },
-      { k: '轴体', d: '机械轴、矮轴、磁轴、光轴；影响手感、触发方式与可替换性。' },
-      { k: '连接', d: '有线、2.4G 无线、蓝牙；决定延迟与多设备切换能力。' },
-      { k: '回报率', d: 'Hz，越高通常输入延迟越低；蓝牙常低于有线/2.4G。' },
-      { k: '键帽与重量', d: 'PBT/ABS 影响抗油与透光；重量影响便携与桌面稳定性。' },
-      { k: '续航', d: '无线型号在关灯与开灯下差异极大，以官方测试条件为准。' }
+      { k: '定位档', d: '入门 / 中端 / 旗舰，按社区常见价位与口碑梯度划分，非性能评级。' },
+      { k: '官方标价', d: '厂商官网美元原价/MSRP，整数列示，2027-01-02 核对；非实时成交价。' },
+      { k: '配列与轴体', d: '全尺寸 / TKL / 75% / 60%；机械、矮轴、磁轴、静电容；热插拔决定可换轴性。' },
+      { k: '连接与回报率', d: '有线延迟最低，蓝牙适合多设备；无线与蓝牙口径常不同。' },
+      { k: '键帽与重量', d: 'PBT 抗打油、ABS 透光更好；重量影响便携与桌面稳定性。' }
     ],
     filters: [
+      { key: 'tier', label: '定位档' },
       { key: 'brand', label: '品牌' },
       { key: 'layout', label: '配列' },
       { key: 'connect', label: '连接' }
     ],
     fields: [
+      { key: 'tier', label: '定位档', align: 'center', sortable: false },
+      { key: 'price', label: '官方标价', unit: 'USD', align: 'center' },
       { key: 'layout', label: '配列', align: 'center', sortable: false },
       { key: 'switch', label: '轴体', align: 'left', sortable: false },
       { key: 'connect', label: '连接', align: 'left', sortable: false },
@@ -2261,84 +2291,108 @@ DATA.categories.push(
     ],
     products: [
       {
-        name: 'Q1 Max', brand: 'Keychron', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2023, src: 'key_q1max',
-        values: { layout: '75%', switch: 'Gateron Jupiter 轴（热插拔 MX）', connect: '2.4G / 蓝牙 / 有线', polling: '1,000', keycap: 'KSA 双色注塑 PBT', weight: '1724', battery: '180 小时（关灯）' },
-        note: '全铝机身；官方实验室续航 180 小时（关灯）/ 100 小时（最低 RGB）；1000 Hz 仅 2.4G 与有线，蓝牙 90 Hz。'
+        name: 'C3 Pro', brand: 'Keychron', tier: '入门', layout: '80% TKL', connect: '有线', year: 2023, src: 'key_c3pro',
+        priceUrl: PERIPH_PRICE.keychron, priceLabel: 'Keychron 官网原价 $34.99（2027-01-02 核对，整数列示）',
+        values: { tier: '入门', price: '35', layout: '80% TKL', switch: 'Keychron 机械轴（非热插拔）', connect: '有线 USB-C', polling: '1,000', keycap: 'OEM 双色 ABS 透光', weight: '912', battery: '—' },
+        note: '社区口径：百元内 QMK/VIA 入门常推款（非官方评测结论）。Gasket 结构 + 消音棉；价格：官网 MSRP $34.99。'
       },
       {
-        name: 'K2 HE', brand: 'Keychron', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2025, src: 'key_k2he',
-        values: { layout: '75%', switch: 'Gateron 双轨磁轴（热插拔）', connect: '2.4G / 蓝牙 / 有线', polling: '1,000', keycap: '双色注塑 PBT', weight: '980', battery: '110 小时（关灯）' },
-        note: '支持 Rapid Trigger 与 0.2–3.8 mm 可调触发点；仅兼容 Gateron 双轨磁轴；蓝牙 125 Hz。'
+        name: 'F75', brand: 'AULA', tier: '入门', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2024, src: 'key_aulaf75',
+        priceUrl: PERIPH_PRICE.aula, priceLabel: 'AULA 官网原价 $79.99（2027-01-02 核对，整数列示）',
+        values: { tier: '入门', price: '80', layout: '75%（80 键）', switch: 'LEOBOG Reaper 线性轴（热插拔，可选多轴）', connect: '蓝牙 5.0 / 2.4G / 有线', polling: '—', keycap: 'Cherry 高度（官网未标材质）', weight: '1023', battery: '4000 mAh（官方未标小时数）' },
+        note: '社区口径：2025–2026 海外预算 75% 热门爆款（非官方评测结论）。Gasket + 出厂润轴 + 4000mAh；重量含线与接收器，官网未标回报率；价格：官网原价 $79.99。'
       },
       {
-        name: 'K8 Pro', brand: 'Keychron', layout: '80% TKL', connect: '蓝牙 / 有线', year: 2022, src: 'key_k8pro',
-        values: { layout: '80% TKL', switch: 'Gateron G Pro（热插拔版）', connect: '蓝牙 / 有线', polling: '1,000（有线）', keycap: '双色注塑 PBT', weight: '990', battery: '260 小时（关灯）' },
-        note: 'QMK/VIA；蓝牙 90 Hz；仅标注 Hot-Swappable 的版本支持热插拔；铝框版约 1146 g。'
+        name: 'RK61', brand: 'Royal Kludge', tier: '入门', layout: '60%', connect: '2.4G / 蓝牙 / 有线', year: 2021, src: 'key_rk61',
+        priceUrl: 'https://rkgamingstore.com/products/rk61-60-color-block-edition', priceLabel: 'RK 官方商城标价 CAD $73 起（非美元口径，未换算）',
+        values: { tier: '入门', price: 'N/A', layout: '60%（61 键）', switch: 'RK 线性 Creamy / 静音紫轴（热插拔）', connect: '蓝牙 / 2.4G / USB-C 有线', polling: '—', keycap: 'PBT', weight: '500', battery: '约 10 小时' },
+        note: '社区口径：入门 60% 热插拔经典款（非官方评测结论）。价格：官方商城以加元标注，本站 USD 口径不做换算，故记 N/A。'
       },
       {
-        name: 'ROG Azoth', brand: 'ASUS', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2023, src: 'key_azoth',
-        values: { layout: '75%', switch: 'ROG NX 机械轴（热插拔）', connect: '2.4G / 蓝牙 5.1 / 有线', polling: '1,000', keycap: '双色注塑 PBT', weight: '1186', battery: '2,000+ 小时（2.4G 关灯关 RGB）' },
-        note: 'Gasket 结构 + 2 英寸 OLED 屏 + 附带润轴工具包；重量为不含线 PBT 键帽版本。'
+        name: 'V1', brand: 'Keychron', tier: '中端', layout: '75%', connect: '有线', year: 2022, src: 'key_v1',
+        priceUrl: PERIPH_PRICE.keychron, priceLabel: 'Keychron 官网原价 $94.99（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '95', layout: '75% + 旋钮', switch: 'Keychron K Pro（热插拔 MX）', connect: '有线 USB-C', polling: '1,000', keycap: 'OSA 双色注塑 PBT', weight: '970', battery: '—' },
+        note: '社区口径：进入客制化玩法的经典入门板（非官方评测结论）。QMK/Launcher、螺丝卫星轴、PBT；价格：官网原价 $94.99（页面常促销 $69.99）。'
       },
       {
-        name: 'Huntsman V3 Pro Tenkeyless', brand: 'Razer', layout: '80% TKL', connect: '有线', year: 2024, src: 'key_huntsman',
-        values: { layout: '80% TKL（87 键）', switch: '第二代 Razer 模拟光轴', connect: '可拆卸 Type-C 有线', polling: '1,000', keycap: '双色注塑 PBT', weight: '—', battery: '—' },
-        note: '支持 0.1–4.0 mm 可调触发与快速触发；官方中文规格页未列重量。'
+        name: 'K2 Pro', brand: 'Keychron', tier: '中端', layout: '75%', connect: '蓝牙 / 有线', year: 2023, src: 'key_k2pro',
+        priceUrl: PERIPH_PRICE.keychron, priceLabel: 'Keychron 官网原价 $99.99（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '100', layout: '75%（84 键）', switch: 'Keychron K Pro（仅 Hot-Swappable 版热插拔）', connect: '蓝牙 5.1（3 设备）/ 有线', polling: '1,000（有线）/ 90（蓝牙）', keycap: 'OSA 双色注塑 PBT', weight: '940', battery: '260 小时（关灯）' },
+        note: '社区口径：$100 档 QMK 无线常推款（非官方评测结论）。重量为塑料框版，铝框约 1070 g；黑色非热插拔版本需注意区分；价格：官网原价 $99.99。'
       },
       {
-        name: 'BlackWidow V4 Pro 75%', brand: 'Razer', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2024, src: 'key_bwv4',
-        values: { layout: '75%', switch: '第三代 Razer 机械橙轴（热插拔）', connect: '2.4G / 蓝牙 5.1 / 有线', polling: '4,000（无线）', keycap: '双色注塑 PBT', weight: '1247', battery: '2,100 小时（省电模式）' },
-        note: '2 英寸 OLED + 命令旋钮；无线最高 4000 Hz，有线 1000 Hz；4200 mAh 电池。'
+        name: 'Air75 V2', brand: 'NuPhy', tier: '中端', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2023, src: 'key_air75v2',
+        priceUrl: 'https://nuphy.com/products/air75-v2', priceLabel: 'NuPhy 官网标价随轴体与配色浮动，未取单一口径（N/A）',
+        values: { tier: '中端', price: 'N/A', layout: '75% 矮轴（84 键）', switch: 'Gateron 矮轴 KS-33（热插拔）', connect: '2.4G / 蓝牙 5.1 / 有线', polling: '1,000', keycap: '双色注塑 PBT', weight: '598', battery: '220 小时（关灯）' },
+        note: '社区口径：矮轴便携与 Mac 配列常推款（非官方评测结论）。QMK/VIA；开灯实验室 35–57 小时，蓝牙 125 Hz；价格：官网多配置浮动，未取单一标价。'
       },
       {
-        name: '80HE', brand: 'Wooting', layout: '80% TKL', connect: '有线', year: 2024, src: 'key_80he',
-        values: { layout: '80% TKL', switch: 'Lekker L60 v2 霍尔磁轴', connect: '有线 USB-C', polling: '8,000', keycap: '双色注塑 PBT', weight: '790', battery: '—' },
-        note: '0.1 mm 精度可调触发；790 g 为 PCR ABS 外壳版，锌合金版 2160 g；支持 Rapid Trigger。'
+        name: 'MX Keys S', brand: 'Logitech', tier: '中端', layout: '全尺寸', connect: 'Logi Bolt / 蓝牙', year: 2022, src: 'key_mxkeyss',
+        priceUrl: PERIPH_PRICE.logiWork, priceLabel: '罗技官网原价 $129.99（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '130', layout: '全尺寸矮键程', switch: '罗技球形凹面薄膜（不可换轴）', connect: 'Logi Bolt / 蓝牙低功耗（3 设备）', polling: '—', keycap: '官方未标材质', weight: '—', battery: '官方未标小时数' },
+        note: '社区口径：长时间办公静音输入口碑款（非官方评测结论）。非机械键盘，主打手感与多设备切换；官网未列回报率、键帽材质与重量，均不推算；价格：官网原价 $129.99。'
       },
       {
-        name: 'Air75 V2', brand: 'NuPhy', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2023, src: 'key_air75v2',
-        values: { layout: '75% 矮轴（84 键）', switch: 'Gateron 矮轴 KS-33（热插拔）', connect: '2.4G / 蓝牙 5.1 / 有线', polling: '1,000', keycap: '双色注塑 PBT', weight: '598', battery: '220 小时（关灯）' },
-        note: 'QMK/VIA；开灯实验室 35–57 小时；蓝牙 125 Hz；铝框 + 超薄矮轴，可架在笔记本键盘上使用。'
+        name: 'K2 HE', brand: 'Keychron', tier: '中端', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2025, src: 'key_k2he',
+        priceUrl: PERIPH_PRICE.keychron, priceLabel: 'Keychron 官网原价 $129.99（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '129', layout: '75%', switch: 'Gateron 双轨磁轴（热插拔）', connect: '2.4G / 蓝牙 / 有线', polling: '1,000', keycap: '双色注塑 PBT', weight: '980', battery: '110 小时（关灯）' },
+        note: '社区口径：无线磁轴入门常推款（非官方评测结论）。Rapid Trigger、0.2–3.8 mm 可调触发；仅兼容 Gateron 双轨磁轴，蓝牙 125 Hz；价格：官网原价 $129.99。'
       },
       {
-        name: 'MX Mechanical', brand: 'Logitech', layout: '全尺寸', connect: 'Logi Bolt / 蓝牙', year: 2022, src: 'key_mxmech',
-        values: { layout: '全尺寸', switch: '罗技矮轴机械（多轴体可选，不可热插拔）', connect: 'Logi Bolt / 蓝牙低功耗', polling: '—', keycap: '—', weight: '828', battery: '15 天（开背光）/ 10 个月（关背光）' },
-        note: '触发键程 1.3 mm、触发力 55 g；官方未标回报率与键帽材质；另有 75% 的 Mini 版本。'
+        name: 'Q1 Max', brand: 'Keychron', tier: '旗舰', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2023, src: 'key_q1max',
+        priceUrl: PERIPH_PRICE.keychron, priceLabel: 'Keychron 官网原价 $229.99（2027-01-02 核对，整数列示）',
+        values: { tier: '旗舰', price: '230', layout: '75%', switch: 'Gateron Jupiter 轴（热插拔 MX）', connect: '2.4G / 蓝牙 / 有线', polling: '1,000', keycap: 'KSA 双色注塑 PBT', weight: '1724', battery: '180 小时（关灯）' },
+        note: '社区口径：全铝客制化 75% 的默认推荐（非官方评测结论）。1000 Hz 仅限 2.4G/有线，蓝牙 90 Hz；价格：官网原价 $229.99。'
       },
       {
-        name: 'MX Mechanical Mini', brand: 'Logitech', layout: '75%', connect: 'Logi Bolt / 蓝牙', year: 2022, src: 'key_mxmechmini',
-        values: { layout: '75% 紧凑', switch: '罗技矮轴机械（多轴体可选，不可热插拔）', connect: 'Logi Bolt / 蓝牙低功耗', polling: '—', keycap: '—', weight: '612', battery: '15 天（开背光）/ 10 个月（关背光）' },
-        note: '适用于 Mac 版本规格；与全尺寸版同为 1500 mAh 电池，取消数字键区与部分功能键。'
+        name: '80HE', brand: 'Wooting', tier: '旗舰', layout: '80% TKL', connect: '有线', year: 2024, src: 'key_80he',
+        priceUrl: PERIPH_PRICE.wooting, priceLabel: 'Wooting 官网价 $199.99（2027-01-02 核对，整数列示）',
+        values: { tier: '旗舰', price: '200', layout: '80% TKL', switch: 'Lekker L60 v2 霍尔磁轴', connect: '有线 USB-C', polling: '8,000', keycap: '双色注塑 PBT', weight: '790', battery: '—' },
+        note: '社区口径：竞技 FPS 磁轴键盘口碑标杆、RTINGS 2026 游戏键盘首选之一（非官方评测结论）。0.1 mm 精度可调触发；790 g 为 PCR ABS 外壳版（锌合金 2160 g）；价格：官网 $199.99。'
+      },
+      {
+        name: 'ROG Azoth', brand: 'ASUS', tier: '旗舰', layout: '75%', connect: '2.4G / 蓝牙 / 有线', year: 2023, src: 'key_azoth',
+        priceUrl: 'https://rog.asus.com/keyboards/keyboards/compact/rog-azoth-model/spec/', priceLabel: 'ROG 规格页未标价，官方商城价格随地区变动（N/A）',
+        values: { tier: '旗舰', price: 'N/A', layout: '75%', switch: 'ROG NX 机械轴（热插拔）', connect: '2.4G / 蓝牙 5.1 / 有线', polling: '1,000', keycap: '双色注塑 PBT', weight: '1186', battery: '2,000+ 小时（2.4G 关灯关 RGB）' },
+        note: '社区口径：带 OLED 与润轴工具包的高端 75% 代表（非官方评测结论）。Gasket 结构；重量为不含线 PBT 版；价格：规格页无标价，记 N/A。'
+      },
+      {
+        name: 'HHKB Professional Hybrid Type-S', brand: 'PFU', tier: '旗舰', layout: '60%', connect: 'USB-C / 蓝牙', year: 2020, src: 'key_hhkb',
+        priceUrl: PERIPH_PRICE.pfu, priceLabel: 'PFU 官方商城原价 $385.00（2027-01-02 核对，整数列示）',
+        values: { tier: '旗舰', price: '385', layout: '60%（60 键）', switch: 'Topre 静电容 45g 静音 Type-S（不可换轴）', connect: 'USB-C / 蓝牙 4.2（4 设备）', polling: '—', keycap: 'PBT', weight: '540', battery: '约 3 个月（2×AA）' },
+        note: '社区口径：程序员与打字党口碑极高的静电容「终点款」（非官方评测结论）。重量不含电池，键程 3.8 mm；价格：PFU 官方商城原价 $385.00（页面特惠 $299）。'
       }
     ]
   },
   {
     id: 'mouse',
     name: '鼠标',
-    cnName: '鼠标',
-    tagline: '传感器 · 重量 · 回报率与续航',
-    summary: '传感器、最高 DPI、重量、回报率、连接方式、续航与微动 —— 影响操控精度、长时间使用疲劳度与无线延迟。',
-    intro: '竞技鼠标看轻量化、传感器与无线回报率（1K/4K/8K）；办公鼠标看人体工学、静音微动、跨设备切换与续航。重量与 DPI 不应单独作为优劣判据。',
+    cnName: '按口碑与价位分档的鼠标',
+    tagline: '定位档 · 官方标价 · 传感器与模具',
+    summary: '按社区口碑与入门 / 中端 / 旗舰梯度选品；传感器、DPI、重量、回报率、连接、续航与官方标价均带来源。',
+    intro: '选品口径：r/MouseReview、职业选手装备与 RTINGS 实验室常推型号，覆盖入门到旗舰与对称 / 人体工学两种模具；「社区定位」仅为选品说明，非官方评测分数。所有规格与官方标价来自厂商页面（2027-01-02 核对，非实时成交价）。',
     primer: {
       what: '鼠标把桌面位移转为光标输入。光学传感器以 DPI/CPI、追踪速度（IPS）与加速度（G）衡量；微动决定按键手感与寿命。',
-      core: '重量（g）影响快速甩枪与长时间负担；回报率（Hz）决定上报频率，8K 需配合接收器与 USB 带宽；连接方式分有线、2.4G 低延迟与蓝牙多设备；无线续航与灯效强相关。',
-      diff: '对称模具适合抓握/指握，右手非对称（人体工学）适合趴握；办公向 Darkfield 传感器可在玻璃上追踪；轻量化 <60 g 与 8K 回报率是电竞旗舰常见组合，但并非人人适合。',
-      choose: 'FPS 竞技优先 60 g 上下、原生 4K/8K 与稳定无线；办公多设备选蓝牙+Logi Bolt 与 70 天级续航；手型较大、长时间办公优先人体工学造型而非极致轻量。'
+      core: '重量影响快速甩枪与长时间负担，但模具与手型比克数更关键；回报率（Hz）决定上报频率，4K/8K 需接收器与主机支持；连接方式分有线、2.4G 低延迟与蓝牙多设备；续航多基于关灯条件。',
+      diff: '对称模具适合抓握/指握，右手非对称（人体工学）适合趴握；办公向 Darkfield 可在玻璃上追踪；轻量化 <60 g 与 8K 回报率是电竞旗舰常见组合，但并非人人适合。',
+      choose: '入门选 G203 / G305 或 DeathAdder V3 HyperSpeed；办公多设备选 MX Master 3S 与 MX Anywhere 3S；竞技再考虑 GPW2 / Viper V3 Pro / U2-DW，手型与握法优先于参数。'
     },
     dimensions: [
-      { k: '传感器', d: '决定追踪精度、IPS 与最大加速度；同为光学传感器口径各厂不同。' },
-      { k: '最高 DPI', d: '并非越高越好，过高会放大手抖；日常常用 400–1600 DPI。' },
-      { k: '重量', d: '不含线/接收器为准；越轻越易快速移动，但稳定性与手感因人而异。' },
-      { k: '回报率', d: 'Hz，1K=1 ms；4K/8K 需接收器与主机支持。' },
-      { k: '连接与续航', d: '2.4G 低延迟、蓝牙省电多设备；续航多基于关灯条件。' },
-      { k: '微动', d: '机械、光学或光机混合；影响手感、防双击与点击寿命。' }
+      { k: '定位档', d: '入门 / 中端 / 旗舰，按社区常见价位与口碑梯度划分，非性能评级。' },
+      { k: '官方标价', d: '厂商官网美元原价/MSRP，整数列示，2027-01-02 核对；非实时成交价。' },
+      { k: '传感器与 DPI', d: 'DPI 并非越高越好，日常常用 400–1600；不同厂商传感器口径不同。' },
+      { k: '重量与模具', d: '不含线/接收器为准；对称与人体工学适配不同手型握法。' },
+      { k: '回报率与续航', d: '4K/8K 需接收器支持；宣传续航多为关灯实验室值。' }
     ],
     filters: [
+      { key: 'tier', label: '定位档' },
       { key: 'brand', label: '品牌' },
       { key: 'connect', label: '连接' },
       { key: 'shape', label: '造型' }
     ],
     fields: [
+      { key: 'tier', label: '定位档', align: 'center', sortable: false },
+      { key: 'price', label: '官方标价', unit: 'USD', align: 'center' },
       { key: 'sensor', label: '传感器', align: 'left', sortable: false },
       { key: 'dpi', label: '最高 DPI', align: 'center' },
       { key: 'weight', label: '重量', unit: 'g', align: 'center' },
@@ -2349,85 +2403,109 @@ DATA.categories.push(
     ],
     products: [
       {
-        name: 'G PRO X SUPERLIGHT 2 DEX', brand: 'Logitech G', connect: '2.4G / 有线', shape: '右手人体工学', year: 2024, src: 'ms_s2dex',
-        values: { sensor: 'HERO 2', dpi: '44,000', weight: '60', polling: '8,000（LIGHTSPEED）', connect: 'LIGHTSPEED 2.4G / 有线', battery: '95 小时', switches: 'LIGHTFORCE 光机混合' },
-        note: '右手非对称模具；有线回报率 1000 Hz，8K 需固件更新；支持 POWERPLAY 无线充电（另购）。'
+        name: 'G203 LIGHTSYNC', brand: 'Logitech G', tier: '入门', connect: '有线', shape: '对称', year: 2018, src: 'ms_g203',
+        priceUrl: PERIPH_PRICE.logiPlay, priceLabel: '罗技官网标价 $39.99（2027-01-02 核对，整数列示）',
+        values: { tier: '入门', price: '40', sensor: '罗技游戏级光学传感器', dpi: '8,000', weight: '85', polling: '1,000', connect: '有线 USB', battery: '—', switches: '机械微动（金属弹簧张紧）' },
+        note: '社区口径：百元内最经典的可靠入门有线鼠（国内对应 G102，非官方评测结论）。6 键可编程；价格：官网 $39.99。'
       },
       {
-        name: 'G PRO X SUPERLIGHT 2', brand: 'Logitech G', connect: '2.4G / 有线', shape: '对称', year: 2023, src: 'ms_s2',
-        values: { sensor: 'HERO 2', dpi: '44,000', weight: '60', polling: '8,000', connect: 'LIGHTSPEED 2.4G', battery: '95 小时', switches: 'LIGHTFORCE 光机混合' },
-        note: '对称经典轻量化旗舰；>888 IPS / >88 G；8K 回报率需 G HUB 固件更新。'
+        name: 'G305 LIGHTSPEED', brand: 'Logitech G', tier: '入门', connect: '2.4G', shape: '对称', year: 2018, src: 'ms_g305',
+        priceUrl: PERIPH_PRICE.logiPlay, priceLabel: '罗技官网标价 $59.99（2027-01-02 核对，整数列示）',
+        values: { tier: '入门', price: '60', sensor: 'HERO', dpi: '12,000', weight: '99', polling: '1,000', connect: 'LIGHTSPEED 2.4G', battery: '约 250 小时（1×AA）', switches: '机械微动' },
+        note: '社区口径：入门无线「闭眼买」标杆，单节 AA 供电（非官方评测结论）。重量含电池；价格：官网 $59.99。'
       },
       {
-        name: 'MX Master 3S', brand: 'Logitech', connect: 'Logi Bolt / 蓝牙', shape: '右手人体工学', year: 2022, src: 'ms_mx3s',
-        values: { sensor: 'Darkfield 高精度', dpi: '8,000', weight: '141', polling: '—', connect: 'Logi Bolt / 蓝牙低功耗', battery: '70 天（官方Bluetooth 版）', switches: '静音微动（降噪 90%）' },
-        note: '可在玻璃表面追踪；7 个可自定义按键 + 电磁滚轮 + 侧滚轮；官方规格表未列回报率。'
+        name: 'DeathAdder V3 HyperSpeed', brand: 'Razer', tier: '入门', connect: '2.4G', shape: '右手人体工学', year: 2024, src: 'ms_dav3hs',
+        priceUrl: PERIPH_PRICE.razerDeals, priceLabel: 'Razer 官网标价 US$99.99（2027-01-02 核对，整数列示）',
+        values: { tier: '入门', price: '100', sensor: 'Focus X 26K（500 IPS / 40 G）', dpi: '26,000', weight: '55', polling: '1,000（可升级 8,000，需另购接收器）', connect: 'HyperSpeed 2.4G', battery: '100 小时', switches: '第三代 Razer 光学微动' },
+        note: '社区口径：百美元档轻量化人体工学无线优选（非官方评测结论）。99.6% 分辨率精度；8K 需 HyperPolling Dongle；价格：官网 US$99.99。'
       },
       {
-        name: 'MX Anywhere 3S', brand: 'Logitech', connect: 'Logi Bolt / 蓝牙', shape: '对称便携', year: 2022, src: 'ms_mxany3s',
-        values: { sensor: 'Darkfield 高精度', dpi: '8,000', weight: '99', polling: '88–133（蓝牙）', connect: 'Logi Bolt / 蓝牙低功耗', battery: '70 天', switches: '静音微动' },
-        note: '便携办公，支持玻璃追踪与最多 3 台蓝牙设备切换；蓝牙回报率 88–133 Hz。'
+        name: 'MX Master 3S', brand: 'Logitech', tier: '中端', connect: 'Logi Bolt / 蓝牙', shape: '右手人体工学', year: 2022, src: 'ms_mx3s',
+        priceUrl: PERIPH_PRICE.logiWork, priceLabel: '罗技官网标价 $99.99（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '100', sensor: 'Darkfield 高精度（可玻璃追踪）', dpi: '8,000', weight: '141', polling: '—', connect: 'Logi Bolt / 蓝牙低功耗', battery: '70 天', switches: '静音微动（降噪 90%）' },
+        note: '社区口径：办公生产力鼠标口碑标杆（非官方评测结论）。7 键 + 电磁滚轮 + 侧滚轮；官网规格未列回报率；价格：官网 $99.99。'
       },
       {
-        name: 'ROG Harpe Ace Aim Lab Edition', brand: 'ASUS', connect: '2.4G / 蓝牙 / 有线', shape: '对称', year: 2023, src: 'ms_harpe',
-        values: { sensor: 'ROG AimPoint', dpi: '36,000', weight: '54', polling: '1,000', connect: '2.4G / 蓝牙 5.1 / 有线', battery: '90 小时（关灯）', switches: 'ROG 70M 机械微动' },
-        note: '650 IPS / 50 G；重量不含线与接收器；预设呼吸灯效下 79 小时。'
+        name: 'MX Anywhere 3S', brand: 'Logitech', tier: '中端', connect: 'Logi Bolt / 蓝牙', shape: '对称便携', year: 2022, src: 'ms_mxany3s',
+        priceUrl: PERIPH_PRICE.logiWork, priceLabel: '罗技官网原价 $89.99（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '90', sensor: 'Darkfield 高精度（可玻璃追踪）', dpi: '8,000', weight: '99', polling: '88–133（蓝牙）', connect: 'Logi Bolt / 蓝牙低功耗', battery: '70 天', switches: '静音微动' },
+        note: '社区口径：通勤与多设备办公常推便携鼠（非官方评测结论）。最多 3 台蓝牙设备切换；价格：官网原价 $89.99。'
       },
       {
-        name: 'Viper V3 Pro', brand: 'Razer', connect: '2.4G / 有线', shape: '对称', year: 2024, src: 'ms_viperv3',
-        values: { sensor: 'Focus Pro 35K Gen-2', dpi: '35,000', weight: '54', polling: '8,000', connect: 'HyperSpeed 2.4G / 有线', battery: '95 小时', switches: '—' },
-        note: '白色特别版 55 g；8K 需 HyperPolling 无线接收器；官方页面未在主规格区列微动型号。'
+        name: 'G502 X PLUS', brand: 'Logitech G', tier: '中端', connect: '2.4G', shape: '右手人体工学', year: 2023, src: 'ms_g502xplus',
+        priceUrl: PERIPH_PRICE.logiPlay, priceLabel: '罗技官网标价 $159.99（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '160', sensor: 'HERO 25K（>400 IPS / >40 G）', dpi: '25,600', weight: '106', polling: '1,000', connect: 'LIGHTSPEED 2.4G', battery: '130 小时（关灯）/ 37 小时（常亮）', switches: 'LIGHTFORCE 光机混合' },
+        note: '社区口径：经典 G502 多键位全能路线延续，适合 MMO/办公/游戏兼顾（非官方评测结论）。13 个可编程控制键、电磁无极滚轮；官网新品页已改称 HERO 44K，支持规格页为 25,600 DPI，按支持页列示；价格：官网 $159.99。'
       },
       {
-        name: 'DeathAdder V3 Pro', brand: 'Razer', connect: '2.4G / 有线', shape: '右手人体工学', year: 2023, src: 'ms_dav3',
-        values: { sensor: 'Focus Pro 30K', dpi: '30,000', weight: '64', polling: '8,000（需另配接收器）', connect: 'HyperSpeed 2.4G / 有线', battery: '90 小时', switches: '第三代 Razer 光学微动' },
-        note: '750 IPS / 70 G；默认无线 1000 Hz，升级 4000/8000 Hz 需另购 HyperPolling Dongle。'
+        name: 'ROG Harpe Ace Aim Lab Edition', brand: 'ASUS', tier: '中端', connect: '2.4G / 蓝牙 / 有线', shape: '对称', year: 2023, src: 'ms_harpe',
+        priceUrl: 'https://shop.asus.com/tw/rog-harpe-ace-aim-lab-edition.html', priceLabel: 'ROG 商城价格随地区浮动，未取美元口径（N/A）',
+        values: { tier: '中端', price: 'N/A', sensor: 'ROG AimPoint（650 IPS / 50 G）', dpi: '36,000', weight: '54', polling: '1,000', connect: '2.4G / 蓝牙 5.1 / 有线', battery: '90 小时（关灯）', switches: 'ROG 70M 机械微动' },
+        note: '社区口径：54g 三模对称电竞鼠代表（非官方评测结论）。重量不含线与接收器；价格：商城为地区币种，未取美元口径。'
       },
       {
-        name: 'Aerox 5 Wireless', brand: 'SteelSeries', connect: '2.4G / 蓝牙', shape: '右手人体工学', year: 2022, src: 'ms_aerox5',
-        values: { sensor: 'TrueMove Air', dpi: '18,000', weight: '74', polling: '1,000', connect: '2.4G / 蓝牙 5.0', battery: '180 小时（蓝牙）/ 80 小时（默认 2.4G）', switches: 'Golden Micro IP54 机械微动' },
-        note: '9 键可编程 + IP54 AquaBarrier 防护；400 IPS / 40 G；默认 2.4G 模式下 80 小时。'
+        name: 'G PRO X SUPERLIGHT 2', brand: 'Logitech G', tier: '旗舰', connect: '2.4G', shape: '对称', year: 2023, src: 'ms_s2',
+        priceUrl: PERIPH_PRICE.logiPlay, priceLabel: '罗技官网原价 $159.99（2027-01-02 核对，整数列示）',
+        values: { tier: '旗舰', price: '160', sensor: 'HERO 2（>888 IPS / >88 G）', dpi: '44,000', weight: '60', polling: '8,000', connect: 'LIGHTSPEED 2.4G', battery: '95 小时', switches: 'LIGHTFORCE 光机混合' },
+        note: '社区口径：职业赛场高频出现的「万金油」对称轻量化旗舰（非官方评测结论）。8K 需 G HUB 固件更新；价格：官网原价 $159.99（特惠 $139.99）。'
       },
       {
-        name: 'Pulsefire Haste 2', brand: 'HyperX', connect: '有线', shape: '对称', year: 2023, src: 'ms_haste2',
-        values: { sensor: 'HyperX 26K', dpi: '26,000', weight: '52–53', polling: '8,000', connect: 'USB-A 有线', battery: '—', switches: 'HyperX 机械微动（1 亿次）' },
-        note: '650 IPS / 50 G；默认 1000 Hz，组合键或 NGENUITY 可切换至 8000 Hz；重量不含线。'
+        name: 'G PRO X SUPERLIGHT 2 DEX', brand: 'Logitech G', tier: '旗舰', connect: '2.4G', shape: '右手人体工学', year: 2024, src: 'ms_s2dex',
+        priceUrl: PERIPH_PRICE.logiPlay, priceLabel: '罗技官网原价 $159.99（2027-01-02 核对，整数列示）',
+        values: { tier: '旗舰', price: '160', sensor: 'HERO 2', dpi: '44,000', weight: '60', polling: '8,000（LIGHTSPEED）', connect: 'LIGHTSPEED 2.4G / 有线', battery: '95 小时', switches: 'LIGHTFORCE 光机混合' },
+        note: '社区口径：GPW2 的右手人体工学版本，大手趴握常推（非官方评测结论）。有线 1000 Hz，8K 需固件更新；价格：官网原价 $159.99（特惠 $139.99）。'
       },
       {
-        name: 'Pulsefire Haste 2 Wireless', brand: 'HyperX', connect: '2.4G / 蓝牙 / 有线', shape: '对称', year: 2023, src: 'ms_haste2w',
-        values: { sensor: 'HyperX 26K', dpi: '26,000', weight: '60–61', polling: '1,000', connect: '2.4G / 蓝牙 5.0 / 有线', battery: '100 小时（关灯 2.4G）', switches: 'HyperX 机械微动（1 亿次）' },
-        note: '与有线版同用 26K 传感器；续航基于关闭灯效、2.4G 1000 Hz 连续使用条件。'
+        name: 'Viper V3 Pro', brand: 'Razer', tier: '旗舰', connect: '2.4G / 有线', shape: '对称', year: 2024, src: 'ms_viperv3',
+        priceUrl: PERIPH_PRICE.razerDeals, priceLabel: 'Razer 官网原价 US$159.99（2027-01-02 核对，整数列示）',
+        values: { tier: '旗舰', price: '160', sensor: 'Focus Pro 35K Gen-2（750 IPS / 70 G）', dpi: '35,000', weight: '54', polling: '8,000（需 HyperPolling 接收器）', connect: 'HyperSpeed 2.4G / 有线', battery: '95 小时', switches: '—' },
+        note: '社区口径：ProSettings.net 职业选手使用率居前的对称 FPS 旗舰（非官方评测结论）。白色版 55 g；官网主规格区未列微动型号；价格：官网原价 US$159.99。'
+      },
+      {
+        name: 'DeathAdder V3 Pro', brand: 'Razer', tier: '旗舰', connect: '2.4G / 有线', shape: '右手人体工学', year: 2023, src: 'ms_dav3',
+        priceUrl: PERIPH_PRICE.razerDeals, priceLabel: 'Razer 官网原价 US$149.99（2027-01-02 核对，整数列示）',
+        values: { tier: '旗舰', price: '150', sensor: 'Focus Pro 30K（750 IPS / 70 G）', dpi: '30,000', weight: '64', polling: '8,000（需另配接收器）', connect: 'HyperSpeed 2.4G / 有线', battery: '90 小时', switches: '第三代 Razer 光学微动' },
+        note: '社区口径：经典蝰蛇人体工学模具的轻量化旗舰（非官方评测结论）。默认无线 1000 Hz，4K/8K 需另购 HyperPolling Dongle；价格：官网原价 US$149.99。'
+      },
+      {
+        name: 'U2-DW', brand: 'ZOWIE', tier: '旗舰', connect: '2.4G', shape: '对称（右手专用）', year: 2024, src: 'ms_u2dw',
+        priceUrl: 'https://zowie.benq.com/zh-cn/mouse/u2-dw-glossy.html', priceLabel: 'ZOWIE 规格页未标价，价格随地区渠道浮动（N/A）',
+        values: { tier: '旗舰', price: 'N/A', sensor: '官方未标注型号（无驱动即插即用）', dpi: '3,200', weight: '60', polling: '4,000', connect: '2.4G（专用信号基站）', battery: '80 小时（1K）/ 24 小时（4K）', switches: '机械微动（官方未标型号）' },
+        note: '社区口径：FPS 职业圈无驱动抓握鼠代表（非官方评测结论）。DPI 为 400–3200 固定档位；60 g 为标准版（亮面版 61 g）；价格：官网未标价，记 N/A。'
       }
     ]
   },
   {
     id: 'headset',
     name: '耳机',
-    cnName: '耳机与耳麦',
-    tagline: '形态 · 单元 · 阻抗与降噪',
-    summary: '形态、驱动单元、连接、主动降噪、阻抗、续航、重量与麦克风 —— 区分监听、通勤降噪与游戏耳麦的核心参数。',
-    intro: '耳机按用途分监听（开放式/封闭式有线）、无线降噪通勤与游戏耳麦。阻抗需与前端匹配；无线续航与降噪开启状态强相关，麦克风是否可拆影响适用场景。',
+    cnName: '按口碑与价位分档的耳机',
+    tagline: '定位档 · 官方标价 · 形态与声学',
+    summary: '覆盖监听、通勤降噪与游戏耳麦，按口碑与入门 / 中端 / 旗舰梯度选品；单元、阻抗、降噪、续航与官方标价可溯源。',
+    intro: '选品口径：监听（r/headphones、音频社区常推）、通勤降噪与游戏耳麦三条主线，按入门到旗舰价位梯度收录；「社区定位」仅为选品说明，非官方评测分数。价格与规格均来自厂商页面（2027-01-02 核对，非实时成交价）。',
     primer: {
       what: '耳机把电信号转为声音。动圈单元最常见；开放式声场自然但漏音，封闭隔音好；主动降噪（ANC）通过反相声波抵消低频环境噪声。',
-      core: '阻抗（Ω）与灵敏度共同决定推动难度：300 Ω 监听通常需耳放，32–64 Ω 易推；驱动单元尺寸不等于音质；蓝牙版本/编解码（LDAC、aptX）影响无线音质；续航常基于中等音量与 ANC 状态。',
-      diff: '监听耳机（HD 660 S2、DT 770 PRO、ATH-M50x）追求平直还原、无麦克风；降噪耳机（WH-1000XM5/6、MOMENTUM 4）适合通勤差旅；游戏耳麦（Nova Pro、BlackShark V2 Pro、Cloud III）强调定位、通话与长续航。',
+      core: '阻抗（Ω）与灵敏度共同决定推动难度：300 Ω 监听通常需耳放，32–64 Ω 易推；单元尺寸不等于音质；蓝牙编解码（LDAC、aptX）影响无线音质；续航常基于中等音量与 ANC 状态。',
+      diff: '监听耳机（HD 560S、HD 660 S2、DT 770 PRO、ATH-M50x）追求还原、无麦克风；降噪耳机（WH-1000XM5/6、MOMENTUM 4、QC Ultra II）适合通勤差旅；游戏耳麦（Nova Pro、Cloud III）强调定位与通话。',
       choose: '安静环境听音选开放式监听；嘈杂通勤选 ANC 头戴；游戏语音优先可拆麦与 2.4G 低延迟；高阻抗型号务必先确认前端推力，别只看单元尺寸。'
     },
     dimensions: [
-      { k: '形态', d: '头戴开放式 / 封闭式 / 入耳 / 真无线；影响声场、隔音与便携。' },
-      { k: '驱动单元', d: '常见动圈单元尺寸与材质；尺寸不能直接等同音质。' },
-      { k: '连接', d: '有线 3.5/6.3 mm、蓝牙、2.4G 低延迟；游戏常需双无线。' },
-      { k: '降噪', d: 'ANC 主动降噪与通透模式；监听耳机一般不支持。' },
-      { k: '阻抗', d: 'Ω，与灵敏度共同决定前端推力需求；无线型号口径依开机/关机而异。' },
-      { k: '续航与麦克风', d: '无线播放小时数；可拆麦更适配桌面与多路语音。' }
+      { k: '定位档', d: '入门 / 中端 / 旗舰，按社区常见价位与口碑梯度划分，非音质评级。' },
+      { k: '官方标价', d: '厂商官网美元原价/MSRP，整数列示，2027-01-02 核对；非实时成交价。' },
+      { k: '形态与单元', d: '开放式/封闭式、有线/无线；单元尺寸不能直接等同音质。' },
+      { k: '降噪与阻抗', d: 'ANC 影响通勤体验；阻抗需与灵敏度及前端推力匹配。' },
+      { k: '续航与麦克风', d: '无线播放小时数依降噪与音量变化；可拆麦更适配桌面语音。' }
     ],
     filters: [
+      { key: 'tier', label: '定位档' },
       { key: 'brand', label: '品牌' },
       { key: 'type', label: '形态' },
       { key: 'connect', label: '连接' },
       { key: 'anc', label: '主动降噪' }
     ],
     fields: [
+      { key: 'tier', label: '定位档', align: 'center', sortable: false },
+      { key: 'price', label: '官方标价', unit: 'USD', align: 'center' },
       { key: 'type', label: '形态', align: 'center', sortable: false },
       { key: 'driver', label: '驱动单元', align: 'left', sortable: false },
       { key: 'connect', label: '连接', align: 'left', sortable: false },
@@ -2439,54 +2517,88 @@ DATA.categories.push(
     ],
     products: [
       {
-        name: 'WH-1000XM5', brand: 'Sony', type: '头戴封闭式', connect: '蓝牙 / 3.5mm', anc: '支持', year: 2022, src: 'hs_xm5',
-        values: { type: '头戴封闭式', driver: '30mm 动圈', connect: '蓝牙 5.2 + 3.5mm', anc: '支持', impedance: '48（开机）/ 16（关机）', battery: '30 小时（ANC 开）/ 40 小时（关）', weight: '250', mic: '内置（8 麦克风）' },
-        note: '支持 LDAC / AAC / SBC；4 Hz–40,000 Hz（JEITA）；官方规格注明阻抗随有线连接开机状态变化。'
+        name: 'W820NB', brand: 'Edifier', tier: '入门', type: '头戴封闭式', connect: '蓝牙 / 3.5mm', anc: '支持', year: 2021, src: 'hs_w820nb',
+        priceUrl: 'https://www.edifier.com/global/p/over-ear-on-ear-headphones/w820nb', priceLabel: 'Edifier 全球站未标美元价（国内官方定价 ¥299，不做汇率换算）',
+        values: { tier: '入门', price: 'N/A', type: '头戴封闭式', driver: '40mm 动圈（钛振膜）', connect: '蓝牙 5.0 + 3.5mm', anc: '支持（38dB 混合）', impedance: '—', battery: '29 小时（ANC 开）/ 49 小时（关）', weight: '220', mic: '内置（DNN 通话降噪）' },
+        note: '社区口径：国内 300 元内学生通勤降噪常推款（非官方评测结论）。Hi-Res 认证、80ms 游戏模式；官网未列阻抗；价格：国内官方定价 ¥299，本站 USD 口径不换算。'
       },
       {
-        name: 'WH-1000XM6', brand: 'Sony', type: '头戴封闭式', connect: '蓝牙 / 3.5mm', anc: '支持', year: 2025, src: 'hs_xm6',
-        values: { type: '头戴封闭式', driver: '30mm 动圈', connect: '蓝牙 5.3 + 3.5mm', anc: '支持', impedance: '48（开机）/ 16（关机）', battery: '30 小时（ANC 开）/ 40 小时（关）', weight: '254', mic: '内置（MEMS 全向）' },
-        note: '支持 LDAC / LC3 / AAC / SBC；多点连接；自适应降噪优化器；4 Hz–40,000 Hz（JEITA）。'
+        name: 'W830NB', brand: 'Edifier', tier: '入门', type: '头戴封闭式', connect: '蓝牙 / 3.5mm', anc: '支持', year: 2024, src: 'hs_w830nb',
+        priceUrl: 'https://www.edifier.com.tw/products-detail/C030', priceLabel: 'Edifier 官方渠道以新台币/人民币标价，未取美元口径（N/A）',
+        values: { tier: '入门', price: 'N/A', type: '头戴封闭式', driver: '40mm 动圈', connect: '蓝牙 5.4 + USB-C', anc: '支持（-45dB + 通透）', impedance: '—', battery: '54 小时（ANC 开）/ 94 小时（关）', weight: '—', mic: '内置（DNN 通话降噪）' },
+        note: '社区口径：国内长续航通勤降噪性价比款（非官方评测结论）。支持 LDAC 与空间音频；官网未列阻抗与重量；价格：地区币种，未取美元口径。'
       },
       {
-        name: 'HD 660 S2', brand: 'Sennheiser', type: '头戴开放式', connect: '有线', anc: '不支持', year: 2023, src: 'hs_hd660s2',
-        values: { type: '头戴开放式', driver: '38mm 动圈', connect: '有线 6.3mm / 4.4mm 平衡', anc: '不支持', impedance: '300', battery: '—', weight: '260', mic: '无' },
-        note: '8–41,500 Hz，104 dB SPL；高阻抗监听，需搭配耳放或高推力前端；不含麦克风。'
+        name: 'WH-CH720N', brand: 'Sony', tier: '入门', type: '头戴封闭式', connect: '蓝牙 / 3.5mm', anc: '支持', year: 2023, src: 'hs_ch720n',
+        priceUrl: PERIPH_PRICE.sony, priceLabel: 'Sony 官网原价 $179.99（2027-01-02 核对，整数列示）',
+        values: { tier: '入门', price: '180', type: '头戴封闭式', driver: '官方未标尺寸', connect: '蓝牙 5.2 + 3.5mm', anc: '支持（集成处理器 V1）', impedance: '—', battery: '35 小时（ANC 开）/ 50 小时（关）', weight: '192', mic: '内置' },
+        note: '社区口径：索尼入门降噪头戴、轻佩戴代表（非官方评测结论）。官网产品页未标单元尺寸与阻抗，不推算；价格：官网原价 $179.99（常促销 $98）。'
       },
       {
-        name: 'MOMENTUM 4 Wireless', brand: 'Sennheiser', type: '头戴封闭式', connect: '蓝牙 / 3.5mm', anc: '支持', year: 2022, src: 'hs_m4',
-        values: { type: '头戴封闭式', driver: '42mm 动圈', connect: '蓝牙 5.2 + 3.5mm', anc: '支持（混合自适应）', impedance: '470（有源）/ 60（无源）', battery: '60 小时（蓝牙 + ANC）', weight: '—', mic: '内置（每侧 2 麦克风波束成形）' },
-        note: '支持 aptX Adaptive / AAC / SBC；6 Hz–22 kHz；官方规格表未列重量。'
+        name: 'ATH-M50x', brand: 'Audio-Technica', tier: '中端', type: '头戴封闭式', connect: '有线', anc: '不支持', year: 2014, src: 'hs_m50x',
+        priceUrl: 'https://www.audio-technica.com/en-us/ath-m50x', priceLabel: '铁三角美国官网标价 $149.00（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '149', type: '头戴封闭式', driver: '45mm 动圈（CCAW 音圈）', connect: '有线 3.5mm / 6.3mm', anc: '不支持', impedance: '38', battery: '—', weight: '285', mic: '无' },
+        note: '社区口径：录音棚与入门监听长青款，直推友好（非官方评测结论）。15–28,000 Hz、99 dB/mW，附三根可换线；重量不含导线与插头；价格：官网 $149.00。'
       },
       {
-        name: 'DT 770 PRO (250Ω)', brand: 'beyerdynamic', type: '头戴封闭式', connect: '有线', anc: '不支持', year: 1985, src: 'hs_dt770',
-        values: { type: '头戴封闭式', driver: '动圈（官方未标尺寸）', connect: '有线 3.5mm / 6.35mm', anc: '不支持', impedance: '250', battery: '—', weight: '270', mic: '无' },
-        note: '5–35,000 Hz，96 dB SPL；另有 32 Ω / 80 Ω 版本；重量为不含线 250 Ω 版本。'
+        name: 'DT 770 PRO (80Ω)', brand: 'beyerdynamic', tier: '中端', type: '头戴封闭式', connect: '有线', anc: '不支持', year: 1985, src: 'hs_dt770',
+        priceUrl: PERIPH_PRICE.beyer, priceLabel: 'beyerdynamic 美国官网原价 $199.99（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '200', type: '头戴封闭式', driver: '动圈（官方未标尺寸）', connect: '有线 3.5mm / 6.35mm', anc: '不支持', impedance: '80', battery: '—', weight: '270', mic: '无' },
+        note: '社区口径：监听与播客常推封闭耳罩，80Ω 比 250Ω 更易推（非官方评测结论）。5–35,000 Hz、96 dB SPL；另有 32Ω/250Ω 版本；价格：美国官网原价 $199.99。'
       },
       {
-        name: 'ATH-M50x', brand: 'Audio-Technica', type: '头戴封闭式', connect: '有线', anc: '不支持', year: 2014, src: 'hs_m50x',
-        values: { type: '头戴封闭式', driver: '45mm 动圈（CCAW 音圈）', connect: '有线 3.5mm / 6.3mm', anc: '不支持', impedance: '38', battery: '—', weight: '285', mic: '无' },
-        note: '15–28,000 Hz，99 dB/mW；附三根可更换线材；重量不含导线与插头。'
+        name: 'HD 560S', brand: 'Sennheiser', tier: '中端', type: '头戴开放式', connect: '有线', anc: '不支持', year: 2020, src: 'hs_hd560s',
+        priceUrl: PERIPH_PRICE.senn, priceLabel: 'Sennheiser 美国官网标价 $279.95（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '280', type: '头戴开放式', driver: '120Ω 倾斜动圈（聚合物振膜）', connect: '有线 3.5mm / 6.3mm（可换线）', anc: '不支持', impedance: '120', battery: '—', weight: '—', mic: '无' },
+        note: '社区口径：平价开放式参考监听的口碑基准（非官方评测结论）。线性调音、适合安静环境；官网规格页未列重量，不推算；价格：官网 $279.95。'
       },
       {
-        name: 'Arctis Nova Pro Wireless', brand: 'SteelSeries', type: '头戴封闭式', connect: '2.4G / 蓝牙 / 3.5mm', anc: '支持', year: 2022, src: 'hs_novapro',
-        values: { type: '头戴封闭式', driver: '40mm 钕磁动圈', connect: '2.4G + 蓝牙 5.0 + 3.5mm', anc: '支持（4 麦克风混合）', impedance: '38', battery: '44 小时（2.4G）/ 36 小时（2.4G+BT）双电池热插拔', weight: '336', mic: '可伸缩 ClearCast Gen 2' },
-        note: '有线频响 10–40,000 Hz，无线 10–22,000 Hz；Infinity 双电池系统可在 8 秒内热插拔实现不断电。'
+        name: 'MOMENTUM 4 Wireless', brand: 'Sennheiser', tier: '中端', type: '头戴封闭式', connect: '蓝牙 / 3.5mm', anc: '支持', year: 2022, src: 'hs_m4',
+        priceUrl: PERIPH_PRICE.senn, priceLabel: 'Sennheiser 美国官网标价 $299.95（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '300', type: '头戴封闭式', driver: '42mm 动圈', connect: '蓝牙 5.2 + 3.5mm', anc: '支持（混合自适应）', impedance: '470（有源）/ 60（无源）', battery: '60 小时（蓝牙 + ANC）', weight: '—', mic: '内置（每侧 2 麦克风波束成形）' },
+        note: '社区口径：续航突出、声音温润的通勤降噪常推款（非官方评测结论）。支持 aptX Adaptive；官网规格未列重量；价格：官网 $299.95。'
       },
       {
-        name: 'BlackShark V2 Pro (2023)', brand: 'Razer', type: '头戴封闭式', connect: '2.4G / 蓝牙', anc: '不支持', year: 2023, src: 'hs_blackshark',
-        values: { type: '头戴封闭式', driver: '50mm 定制动圈', connect: '2.4G 无线 + 蓝牙 5.2', anc: '不支持', impedance: '32', battery: '70 小时', weight: '—', mic: '可拆卸单向麦克风' },
-        note: '12 Hz–28 kHz，100 dBSPL/mW；官方技术规格页未列重量；仅 2.4G 与蓝牙双无线，无 3.5mm 有线模式。'
+        name: 'WH-1000XM5', brand: 'Sony', tier: '中端', type: '头戴封闭式', connect: '蓝牙 / 3.5mm', anc: '支持', year: 2022, src: 'hs_xm5',
+        priceUrl: PERIPH_PRICE.sony, priceLabel: 'Sony 美国官网原价 $399.99（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '400', type: '头戴封闭式', driver: '30mm 动圈', connect: '蓝牙 5.2 + 3.5mm', anc: '支持', impedance: '48（开机）/ 16（关机）', battery: '30 小时（ANC 开）/ 40 小时（关）', weight: '250', mic: '内置（8 麦克风）' },
+        note: '社区口径：上代降噪标杆，价格回落后的通勤高性价比选择（非官方评测结论）。支持 LDAC；4 Hz–40,000 Hz（JEITA）；价格：官网原价 $399.99。'
       },
       {
-        name: 'Cloud III Wireless', brand: 'HyperX', type: '头戴封闭式', connect: '2.4G', anc: '不支持', year: 2023, src: 'hs_cloud3',
-        values: { type: '头戴封闭式', driver: '53mm 钕磁动圈', connect: '2.4G USB 无线', anc: '不支持', impedance: '64', battery: '120 小时', weight: '330', mic: '可拆卸降噪麦克风' },
-        note: '10 Hz–21 kHz；铝合金框架 + 记忆棉耳罩；重量含麦克风为 342 g；不含蓝牙。'
+        name: 'Cloud III Wireless', brand: 'HyperX', tier: '中端', type: '头戴封闭式', connect: '2.4G', anc: '不支持', year: 2023, src: 'hs_cloud3',
+        priceUrl: PERIPH_PRICE.hyperx, priceLabel: 'HyperX 官网 MSRP $149.99（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '150', type: '头戴封闭式', driver: '53mm 钕磁动圈（倾斜）', connect: '2.4G USB 无线', anc: '不支持', impedance: '64', battery: '120 小时', weight: '330', mic: '可拆卸降噪麦克风' },
+        note: '社区口径：舒适与续航见长的经典游戏耳麦（非官方评测结论）。10 Hz–21 kHz；重量不含麦 330 g（含麦 342 g）；不含蓝牙；价格：官网 MSRP $149.99（已标停产，由 Cloud III S 接替）。'
       },
       {
-        name: 'G PRO X 2 LIGHTSPEED', brand: 'Logitech G', type: '头戴封闭式', connect: '2.4G / 蓝牙 / 3.5mm', anc: '不支持', year: 2023, src: 'hs_prox2',
-        values: { type: '头戴封闭式', driver: '50mm 石墨烯动圈', connect: 'LIGHTSPEED 2.4G + 蓝牙 + 3.5mm', anc: '不支持', impedance: '38', battery: '50 小时', weight: '345', mic: '可拆卸单向麦克风（AI 降噪）' },
-        note: '20 Hz–20 kHz，87.8 dB SPL；附两组耳垫（人造皮革 + 布质）；同时支持 2.4G 与蓝牙双模。'
+        name: 'G PRO X 2 LIGHTSPEED', brand: 'Logitech G', tier: '中端', type: '头戴封闭式', connect: '2.4G / 蓝牙 / 3.5mm', anc: '不支持', year: 2023, src: 'hs_prox2',
+        priceUrl: PERIPH_PRICE.logiPlay, priceLabel: '罗技官网原价 $229.99（2027-01-02 核对，整数列示）',
+        values: { tier: '中端', price: '230', type: '头戴封闭式', driver: '50mm 石墨烯动圈', connect: 'LIGHTSPEED 2.4G + 蓝牙 + 3.5mm', anc: '不支持', impedance: '38', battery: '50 小时', weight: '345', mic: '可拆卸单向麦克风（AI 降噪）' },
+        note: '社区口径：三模兼顾游戏与语音的无线耳麦（非官方评测结论）。20 Hz–20 kHz、87.8 dB SPL，附皮革与布质两组耳垫；价格：官网原价 $229.99（特惠 $209.99）。'
+      },
+      {
+        name: 'WH-1000XM6', brand: 'Sony', tier: '旗舰', type: '头戴封闭式', connect: '蓝牙 / 3.5mm', anc: '支持', year: 2025, src: 'hs_xm6',
+        priceUrl: PERIPH_PRICE.sony, priceLabel: 'Sony 美国官网标价 $459.99（2027-01-02 核对，整数列示）',
+        values: { tier: '旗舰', price: '460', type: '头戴封闭式', driver: '30mm 动圈', connect: '蓝牙 5.3 + 3.5mm', anc: '支持（QN3 + 12 麦克风）', impedance: '48（开机）/ 16（关机）', battery: '30 小时（ANC 开）/ 40 小时（关）', weight: '254', mic: '内置（MEMS 全向）' },
+        note: '社区口径：2025–2026 通勤降噪与音质兼顾的旗舰首选（非官方评测结论）。支持 LDAC / LC3、多点连接；价格：美国官网 $459.99（中国香港/国行口径不同）。'
+      },
+      {
+        name: 'QuietComfort Ultra Headphones (2nd Gen)', brand: 'Bose', tier: '旗舰', type: '头戴封闭式', connect: '蓝牙 / 3.5mm / USB-C', anc: '支持', year: 2025, src: 'hs_qcultra2',
+        priceUrl: PERIPH_PRICE.bose, priceLabel: 'Bose 官网标价 $449.00（2027-01-02 核对，整数列示）',
+        values: { tier: '旗舰', price: '449', type: '头戴封闭式', driver: '官方未标尺寸', connect: '蓝牙 5.4 + 3.5mm + USB-C 无损', anc: '支持（CustomTune）', impedance: '—', battery: '30 小时（沉浸模式 23 小时）', weight: '264', mic: '内置' },
+        note: '社区口径：飞行高铁强消噪与佩戴舒适口碑旗舰（非官方评测结论）。无 LDAC；USB-C 可传 16-bit/44.1–48kHz 无损；官网未标单元尺寸与阻抗；价格：官网 $449.00。'
+      },
+      {
+        name: 'HD 660 S2', brand: 'Sennheiser', tier: '旗舰', type: '头戴开放式', connect: '有线', anc: '不支持', year: 2023, src: 'hs_hd660s2',
+        priceUrl: PERIPH_PRICE.senn, priceLabel: 'Sennheiser 美国官网标价 $679.95（2027-01-02 核对，整数列示）',
+        values: { tier: '旗舰', price: '680', type: '头戴开放式', driver: '38mm 动圈', connect: '有线 6.3mm / 4.4mm 平衡', anc: '不支持', impedance: '300', battery: '—', weight: '260', mic: '无' },
+        note: '社区口径：HiFi 开放式监听经典升级款（非官方评测结论）。8–41,500 Hz、104 dB SPL；300Ω 需耳放或高推力前端；价格：官网 $679.95。'
+      },
+      {
+        name: 'Arctis Nova Pro Wireless', brand: 'SteelSeries', tier: '旗舰', type: '头戴封闭式', connect: '2.4G / 蓝牙 / 3.5mm', anc: '支持', year: 2022, src: 'hs_novapro',
+        priceUrl: 'https://steelseries.com/gaming-headsets/arctis-nova-pro', priceLabel: 'SteelSeries 官网标价随地区浮动，未取美元口径（N/A）',
+        values: { tier: '旗舰', price: 'N/A', type: '头戴封闭式', driver: '40mm 钕磁动圈', connect: '2.4G + 蓝牙 5.0 + 3.5mm', anc: '支持（4 麦克风混合）', impedance: '38', battery: '44 小时（2.4G）/ 36 小时（2.4G+BT）双电池热插拔', weight: '336', mic: '可伸缩 ClearCast Gen 2' },
+        note: '社区口径：游戏耳麦旗舰，双电池不断电与双无线切换口碑突出（非官方评测结论）。有线频响 10–40,000 Hz；价格：官网地区币种，未取美元口径。'
       }
     ]
   }
